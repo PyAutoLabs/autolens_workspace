@@ -32,7 +32,7 @@ __Contents__
 - **Mapping Matrix:** The `mapping_matrix` is a matrix where each column is an image of each Gaussian linear light.
 - **Image Reconstruction:** Using the reconstructed `intensity` values we can map the reconstruction back to the image plane.
 - **Likelihood Function:** We now quantify the goodness-of-fit of our galaxy model.
-- **Chi Squared:** The first term is a $\chi^2$ statistic, which is defined above in our merit function as and is.
+- **Chi Squared:** The first term is a $\\chi^2$ statistic, which is defined above in our merit function as and is.
 - **Noise Normalization Term:** Our likelihood function assumes the imaging data consists of independent Gaussian noise in every.
 - **Calculate The Log Likelihood:** We can now, finally, compute the `log_likelihood` of the galaxy model, by combining the two terms.
 - **Fit:** Fit the lens model to the dataset.
