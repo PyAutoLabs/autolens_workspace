@@ -1,4 +1,4 @@
-"""
+r"""
 __Log Likelihood Function: Potential Correction (Gravitational Imaging)__
 
 Read the [feature introduction](https://github.com/PyAutoLabs/autolens_workspace/blob/main/notebooks/imaging/features/advanced/potential_correction/start_here.ipynb) for the shared concepts and a guide to the examples.
