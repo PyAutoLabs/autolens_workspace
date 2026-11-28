@@ -1,4 +1,4 @@
-"""
+r"""
 __Log Likelihood Function: Linear Light Profile__
 
 Read the [feature introduction](https://github.com/PyAutoLabs/autolens_workspace/blob/main/notebooks/imaging/features/linear_light_profiles/start_here.ipynb) for the shared concepts and a guide to the examples.
