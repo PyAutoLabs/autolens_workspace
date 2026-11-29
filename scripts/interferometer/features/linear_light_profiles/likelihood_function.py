@@ -1,4 +1,4 @@
-"""
+r"""
 __Log Likelihood Function: Linear Light Profile (Interferometer)__
 
 Read the [feature introduction](https://github.com/PyAutoLabs/autolens_workspace/blob/main/notebooks/interferometer/features/linear_light_profiles/start_here.ipynb) for the shared concepts and a guide to the examples.
@@ -168,13 +168,13 @@ internal value of 1.0 the image evaluated below would be ambiguous in normalisat
 print("Source Bulge Internal Intensity:")
 print(source_bulge.intensity)
 
-"""
+r"""
 __Ray Tracing__
 
-To perform lensing calculations we ray-trace every 2d (y,x) coordinate $\\theta$ from the image-plane to its
-(y,x) source-plane coordinate $\\beta$ using the summed deflection angles $\\alpha$ of the mass profiles:
+To perform lensing calculations we ray-trace every 2d (y,x) coordinate $\theta$ from the image-plane to its
+(y,x) source-plane coordinate $\beta$ using the summed deflection angles $\alpha$ of the mass profiles:
 
- $\\beta = \\theta - \\alpha(\\theta)$
+ $\beta = \theta - \alpha(\theta)$
 
 For interferometer data the only grid we need to ray-trace is the real-space grid associated with the
 `real_space_mask` — there is no blurring grid (that is an imaging-only concept used to account for flux
@@ -275,7 +275,7 @@ plt.title("Im(f) — imaginary component of transformed mapping matrix")
 plt.show()
 plt.close()
 
-"""
+r"""
 Warren & Dye 2003 (https://arxiv.org/abs/astro-ph/0302587) (hereafter WD03) introduce the linear inversion
 formalism used to compute the intensity values of the linear light profiles. WD03 indexes the transformed
 mapping matrix as $f_{ij}$ where $i$ maps over all $I$ linear basis components and $j$ maps over all $J$
@@ -293,9 +293,9 @@ the right dimensions. The `data_vector`, $D$, has dimensions `(total_linear_basi
 
 In WD03 the data vector is given by:
 
- $\\vec{D}_{i} = \\sum_{\\rm  j=1}^{J} f_{ij}\\, d_{j} / \\sigma_{j}^2 \\, ,$
+ $\vec{D}_{i} = \sum_{\rm  j=1}^{J} f_{ij}\, d_{j} / \sigma_{j}^2 \, ,$
 
-where $d_j$ are the observed visibility values, $\\sigma_j^2$ are the visibility variances, and the sum runs
+where $d_j$ are the observed visibility values, $\sigma_j^2$ are the visibility variances, and the sum runs
 over real and imaginary components. The interferometer helper handles the real/imaginary split internally.
 
 For a single-basis model $D$ is a length-1 vector — just the noise-weighted overlap of the source's
@@ -313,7 +313,7 @@ print("Data Vector D:")
 print(data_vector)
 print(data_vector.shape)
 
-"""
+r"""
 __Curvature Matrix (F)__
 
 The `curvature_matrix` $F$ has dimensions
@@ -321,7 +321,7 @@ The `curvature_matrix` $F$ has dimensions
 
 In WD03 the curvature matrix is given by:
 
- ${F}_{ik} = \\sum_{\\rm  j=1}^{J} f_{ij}\\, f_{kj} / \\sigma_{j}^2 \\, .$
+ ${F}_{ik} = \sum_{\rm  j=1}^{J} f_{ij}\, f_{kj} / \sigma_{j}^2 \, .$
 
 Because visibilities (and therefore $f$) are complex-valued, the curvature is computed separately for the
 real and imaginary parts and summed. For a single-basis model $F$ is a 1x1 matrix.
@@ -341,12 +341,12 @@ curvature_matrix = np.add(real_curvature_matrix, imag_curvature_matrix)
 print("Curvature Matrix F:")
 print(curvature_matrix)
 
-"""
+r"""
 __Reconstruction (Positive-Negative)__
 
 The following chi-squared is minimized when we perform the inversion and solve for the source intensity:
 
-$\\chi^2 = \\sum_{\\rm  j=1}^{J} \\bigg[ \\frac{(\\sum_{\\rm  i=1}^{I} s_{i} f_{ij}) - d_{j}}{\\sigma_{j}} \\bigg]^2$
+$\chi^2 = \sum_{\rm  j=1}^{J} \bigg[ \frac{(\sum_{\rm  i=1}^{I} s_{i} f_{ij}) - d_{j}}{\sigma_{j}} \bigg]^2$
 
 Where $s_i$ is the solved-for `intensity` of the $i$-th linear basis component. The solution is given by
 (equation 5 WD03):
@@ -407,7 +407,7 @@ aplt.plot_grid(
 )
 
 
-"""
+r"""
 __Likelihood Function__
 
 We now quantify the goodness-of-fit of our linear-light-profile reconstruction.
@@ -415,13 +415,13 @@ We now quantify the goodness-of-fit of our linear-light-profile reconstruction.
 The likelihood function for parametric galaxy modeling, even with linear light profiles, consists of two
 terms in the visibility plane:
 
- $-2 \\mathrm{ln} \\, \\epsilon = \\chi^2 + \\sum_{\\rm  j=1}^{J} { \\mathrm{ln}} \\left [2 \\pi (\\sigma_j)^2 \\right]  \\, .$
+ $-2 \mathrm{ln} \, \epsilon = \chi^2 + \sum_{\rm  j=1}^{J} { \mathrm{ln}} \left [2 \pi (\sigma_j)^2 \right]  \, .$
 
 We now explain each term.
 
 __Chi Squared__
 
-The first term is a $\\chi^2$ statistic computed in the visibility plane:
+The first term is a $\chi^2$ statistic computed in the visibility plane:
 
  - `model_data` = `mapped_reconstructed_visibilities`
  - `residual_map` = (`data` - `model_data`)
@@ -429,7 +429,7 @@ The first term is a $\\chi^2$ statistic computed in the visibility plane:
  - `chi_squared_map` = `normalized_residual_map` ** 2.0
  - `chi_squared` = sum(`chi_squared_map`)
 
-Visibilities are complex-valued, so we split into real and imaginary components, compute $\\chi^2$ for each,
+Visibilities are complex-valued, so we split into real and imaginary components, compute $\chi^2$ for each,
 and sum.
 """
 model_visibilities = mapped_reconstructed_visibilities
@@ -504,7 +504,7 @@ tracer_to_inversion = al.TracerToInversion(
 
 inversion = tracer_to_inversion.inversion
 
-"""
+r"""
 __Lens Modeling__
 
 To fit a lens model to data, the likelihood function illustrated in this tutorial is sampled using a
@@ -524,7 +524,7 @@ function. The pipeline:
 
   ray-trace → source-plane image (linear profile, intensity=1) → `mapping_matrix`
   → NUFFT → `transformed_mapping_matrix` → $D$ and $F$ → solve $s = F^{-1} D$
-  → `mapped_reconstructed_visibilities` → visibility-plane $\\chi^2$ → log likelihood
+  → `mapped_reconstructed_visibilities` → visibility-plane $\chi^2$ → log likelihood
 
 is the same as for CCD imaging linear light profiles, with the PSF convolution step replaced by the NUFFT
 step. The NUFFT is the operation that nufftax made fast on the GPU, which is why this entire workflow is
