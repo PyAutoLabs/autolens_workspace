@@ -37,6 +37,7 @@ numba:
   # If True, enable numba parallel compilation.
   parallel: false
 output:
+  fit_dill: false                   # Legacy fit-serialization flag mirrored from the PyAutoLens default; nothing in the current libraries reads it.
   force_pickle_overwrite: false     #   force_pickle_overwrite: false     # If True, pickle files output by a search (e.g. samples.pickle) are recreated when a new model-fit is performed.
   force_visualize_overwrite: false  # If True, visualization images output by a search (e.g. subplots of the fit) are recreated when a new model-fit is performed.
   info_whitespace_length: 80        # Length of whitespace between the parameter names and values in the model.info / result.info
