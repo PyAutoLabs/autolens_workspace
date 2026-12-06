@@ -210,18 +210,15 @@ __Verification II — Image-Plane RMS (optional)__
 The definitive check forward-solves the lens equation: from each system's model source position
 (the traced centroid above), find every image position the reconstructed mass model predicts, pair
 predictions with observations, and measure the image-plane RMS. Mahler et al. report 0.32". This
-uses the same JAX-compiled ``PointSolver`` as the cluster simulator; the one-off compile takes
-several minutes for a 149-profile tracer, so it is gated behind ``RUN_IMAGE_PLANE``.
+uses the ``CertifiedPointSolver``, as the cluster simulator does: it finds every image above its
+magnification threshold in the field or warns that it could not. Its one-off JAX compile is slow for
+a 149-profile tracer, so the check is gated behind ``RUN_IMAGE_PLANE``.
 """
 if RUN_IMAGE_PLANE:
-    import jax
-
-    al.jax.register_tracer_classes(tracer)
-
-    grid = al.Grid2D.uniform(shape_native=(200, 200), pixel_scales=0.7)
-    solver = al.PointSolver.for_grid(
-        grid=grid, pixel_scale_precision=0.01, use_jax=True
+    grid = al.Grid2D.uniform(
+        shape_native=(200, 200), pixel_scales=0.7, respect_small_datasets=False
     )
+    solver = al.CertifiedPointSolver.for_grid(grid=grid, magnification_threshold=0.1)
 
     offsets = []
     for dataset in dataset_list:
@@ -474,8 +471,10 @@ Mahler et al. fit with ``forme -1``, Lenstool's default image-plane chi-squared 
 ``sigposArcsec = 0.4427``: the source is traced back from the observed images, its predicted images
 are found by solving the lens equation, and each observed image is compared with its nearest
 predicted image. ``al.FitPositionsImagePairRepeat`` is the matching PyAutoLens likelihood: it
-forward-solves the model images with the ``PointSolver`` below and pairs each observed image with
-its nearest model image (repeats allowed). Lenstool's source-plane modes are the cheaper
+forward-solves the model images with the ``CertifiedPointSolver`` below and pairs each observed image
+with its nearest model image (repeats allowed). A solve the solver cannot certify gives a NaN log
+likelihood, so the search resamples that model (see ``scripts/cluster/modeling.py``, which also covers
+the memory an image-plane cluster fit needs). Lenstool's source-plane modes are the cheaper
 alternative; its tensor mode (``forme 8``) is the same as ``al.FitPositionsSource`` with its default
 ``"jacobian"`` weighting (see ``guides/point_solver/pairing.py``).
 
@@ -493,9 +492,11 @@ search = af.Nautilus(
     number_of_cores=4,
 )
 
-solver = al.PointSolver.for_grid(
-    grid=al.Grid2D.uniform(shape_native=(100, 100), pixel_scales=1.4),
-    pixel_scale_precision=0.025,
+solver = al.CertifiedPointSolver.for_grid(
+    grid=al.Grid2D.uniform(
+        shape_native=(100, 100), pixel_scales=1.4, respect_small_datasets=False
+    ),
+    magnification_threshold=0.1,
 )
 
 analysis_list = [

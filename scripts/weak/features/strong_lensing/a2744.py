@@ -280,11 +280,13 @@ __Analysis Factors & Factor Graph__
 One `AnalysisPoint` per strong-lensing source, plus one `AnalysisWeak` for the shear catalogue,
 combined into a single factor graph. The total log likelihood is the sum over all factors.
 """
-grid = al.Grid2D.uniform(shape_native=(120, 120), pixel_scales=1.0)
-
-solver = al.PointSolver.for_grid(
-    grid=grid, pixel_scale_precision=0.001, magnification_threshold=0.1
+grid = al.Grid2D.uniform(
+    shape_native=(120, 120), pixel_scales=1.0, respect_small_datasets=False
 )
+
+# The certified solver finds every image in the field or flags the solve; grid-based finders can miss
+# images beside cluster members (see `cluster/start_here.py`).
+solver = al.CertifiedPointSolver.for_grid(grid=grid, magnification_threshold=0.1)
 
 analysis_factor_list = [
     af.AnalysisFactor(

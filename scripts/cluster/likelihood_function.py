@@ -13,7 +13,7 @@ Cluster point-source modelling has two distinct likelihood flavours:
     forward solve) and JAX-friendly.
 
  2. **Image-plane chi²** (``FitPositionsImagePair``) — forward-solve the model's image-plane
-    positions for each source via the ``PointSolver``, pair each model position to the closest
+    positions for each source via the ``CertifiedPointSolver``, pair each model position to the closest
     observed position, and measure the image-plane residuals. More intuitive (residuals in
     arc-seconds), but slower and carries pairing pathologies the source-plane variant avoids.
 
@@ -603,15 +603,15 @@ positions for each source and compares them to the observed positions in the ima
 Mechanically:
 
  1. Take the source-plane centre (model's ``Point.centre`` per source).
- 2. Use a ``PointSolver`` to ray-trace triangles from a fine image-plane grid forward through the
-    lens until they converge to that source-plane centre — these are the **model positions**.
+ 2. Use a point solver to find every image-plane position that ray-traces to that source-plane
+    centre — these are the **model positions**.
  3. For each model position, find the closest observed position and pair them.
  4. The residual per pair is just the image-plane Euclidean distance.
 
 The chi² is then ``residual² / noise²`` — no Jacobian weighting, because the residual is
 already in the same units (arc-seconds) as the noise. At the truth, residuals are bounded by the
-``PointSolver`` precision (~0.001"), so chi² ≈ (0.001 / 0.005)² × N ≈ N × 0.04, where N is the
-number of paired images. The Jacobian-weighted source-plane chi² above is on the same scale, because
+precision of the solved image positions, which is far finer than the 0.005" noise, so the chi² is
+far below N, the number of paired images. The Jacobian-weighted source-plane chi² above is on the same scale, because
 it is the image-plane chi² to first order; the scalar magnification weighting is not.
 
 The trade-off: image-plane chi² requires a **forward solve per evaluation**, which is slow,
@@ -620,32 +620,35 @@ The source-plane chi² has none of those costs.
 
 __Point Solver Setup__
 
-The ``PointSolver`` searches for image-plane positions whose forward ray-trace lands at the
-source-plane target. Conceptually it does this by:
+We use the ``CertifiedPointSolver``, the solver for cluster-scale lenses. Conceptually it:
 
- 1. Starting from a coarse image-plane grid.
- 2. Tessellating into triangles. For each triangle, ray-trace its three vertices to the source
-    plane. If the source-plane target lies inside the traced triangle, that image-plane triangle
-    contains a model position.
- 3. Refining each containing triangle — subdivide, ray-trace the sub-triangles, repeat — until
-    the triangle size drops below a configurable ``pixel_scale_precision``.
- 4. The triangle centroid at convergence is the model position.
+ 1. Covers the field (the full extent of the grid passed to ``for_grid``) with a lattice of triangles.
+ 2. Ray-traces each triangle to the source plane and keeps every triangle whose traced image lies within
+    a proven error bound of the source-plane target. It discards only triangles proven to hold no image,
+    or proven to hold only images fainter than ``magnification_threshold``.
+ 3. Subdivides the kept triangles and repeats, down to a small stop scale.
+ 4. Finishes each final triangle with Newton steps and a test that certifies it holds exactly one image.
 
-This is iterative and the runtime scales with the source-plane precision target. The solver also
-filters out central images via ``magnification_threshold``: highly demagnified images (often the
-unobservable central image of a strong-lens configuration) are discarded so the model doesn't pair
-unphysical demagnified solutions to the observed multi-image set.
+Anything it cannot resolve raises a flag; it never drops an image silently. This is why it suits
+clusters: grid-based finders, including the triangle ``PointSolver``, lose images that fall between
+their grid points, such as images beside a cluster member or close pairs straddling a critical curve.
+The triangle ``PointSolver`` remains a good, cheap choice at galaxy scale.
 
-A standalone walkthrough of the triangle-refinement algorithm (sub-grid traversal, magnification
-filtering, multi-plane handling, JAX-compatibility) has not yet been written. The closest reference
-is ``autolens_workspace/scripts/guides/point_solver/pairing.py``, which documents the pairing
-schemes and solver settings the refinement feeds.
+``magnification_threshold`` filters out heavily demagnified images (often the unobservable central
+image of a strong-lens configuration), so the model doesn't pair unphysical demagnified solutions to the
+observed multi-image set.
+
+Inside a model-fit, a flagged solve gives a NaN log likelihood, so the search resamples that model
+(see ``cluster/modeling.py``). The pairing
+schemes the solved positions feed are documented in
+``autolens_workspace/scripts/guides/point_solver/pairing.py``.
 
 In code, the solver is constructed once and reused per evaluation:
 """
-solver = al.PointSolver.for_grid(
-    grid=al.Grid2D.uniform(shape_native=(100, 100), pixel_scales=1.0),
-    pixel_scale_precision=0.001,
+solver = al.CertifiedPointSolver.for_grid(
+    grid=al.Grid2D.uniform(
+        shape_native=(100, 100), pixel_scales=1.0, respect_small_datasets=False
+    ),
     magnification_threshold=0.1,
 )
 
@@ -657,11 +660,10 @@ For each source, call ``solver.solve(tracer, source_plane_coordinate=...)`` with
 truth source-plane centre. The solver returns the image-plane (y, x) positions of every
 multiple image whose magnification is above ``magnification_threshold``.
 
-Multi-plane ray tracing happens *inside* ``solve()`` automatically. For source_1 (z=2.0) the
-triangles are forward-traced through the z=1.0 source_0 plane before reaching z=2.0 — the same
-recursive lens equation discussed above is applied during the forward solve. The solver picks the
-right target plane via the ``plane_redshift`` argument: this is the source galaxy's redshift, and
-the solver maps it to the corresponding plane index in the tracer.
+The solver picks the right target plane via the ``plane_redshift`` argument: this is the source
+galaxy's redshift, and the solver maps it to the corresponding plane index in the tracer. Only the
+distance ratio changes between source_0 (z=1.0) and source_1 (z=2.0), because all the mass sits in
+the single lens plane at z=0.5; the ``CertifiedPointSolver`` supports one lens plane with mass.
 """
 model_positions_per_source = []
 for i, dataset in enumerate(dataset_list):
@@ -839,8 +841,7 @@ __Image-Plane Validation__
 
 Instantiate ``al.FitPositionsImagePair`` and confirm match. Note: ``FitPositionsImagePair`` uses
 the same Hungarian (linear-sum-assignment) pairing scheme as our manual implementation above, so the
-chi² values should agree to within numerical precision (the library's solver may use slightly
-different triangle precision at refinement edge cases, producing sub-percent residual differences).
+chi² values should agree to within numerical precision.
 """
 sum_library_log_likelihood_image = 0.0
 for i, dataset in enumerate(dataset_list):
@@ -868,10 +869,10 @@ __Source-Plane vs Image-Plane: When to Use Which__
 | Aspect | Source-plane (``FitPositionsSource``) | Image-plane (``FitPositionsImagePair``) |
 |---|---|---|
 | **Forward solve required?** | No | Yes (one per evaluation) |
-| **Per-evaluation cost** | Cheap (just back-projection) | Expensive (triangle refinement) |
+| **Per-evaluation cost** | Cheap (just back-projection) | Expensive (a lens-equation solve) |
 | **JAX-friendly?** | Yes | The solver is JAX-jitted, but each evaluation triggers a forward solve regardless |
 | **Noise weighting** | Lensing Jacobian maps residuals to the image-plane noise ellipse | None needed |
-| **Sensitive to ``PointSolver`` precision?** | No solver used | Bounded by precision directly |
+| **Depends on the point solver?** | No solver used | Yes: a flagged solve is resampled or re-solved |
 | **Pairing pathology** | None (uses all images) | Yes (too-many / too-few; see above) |
 | **Best for** | Fast Nautilus fits; JAX-jit'd parameter estimation | Final residual visualisation; cases where pairing is unambiguous |
 
