@@ -230,19 +230,21 @@ not include a central image.
 __Flagged Solves__
 
 When a likelihood solves the lens equation (an image-plane chi-squared), a flagged solve gives a NaN log
-likelihood instead of a score computed from an incomplete set of images:
+likelihood instead of a score computed from an incomplete set of images. The search treats the NaN as a
+failed sample and resamples that model.
 
- - Every search treats the NaN as a failed sample and resamples that model.
- - Searches that evaluate the likelihood on the host (Nautilus, emcee, dynesty and the other sampling
-   searches) first re-solve the flagged model with the solver's fallback settings (twice the search slots,
-   a finer stop scale), via ``AnalysisPoint.fallback_analysis``. Most flagged models are rescued this way;
-   only those still flagged are resampled.
+A fit of a single ``AnalysisPoint`` with a search that evaluates the likelihood on the host (Nautilus,
+emcee, dynesty and the other sampling searches) first re-solves each flagged model with the solver's
+fallback settings (more search slots and a finer stop scale), via ``AnalysisPoint.fallback_analysis``, and
+resamples only the models still flagged. The factor-graph fits in the cluster scripts resample flagged
+models directly.
 
 __Memory__
 
-The fallback is a second set of compiled likelihood functions, so cluster fits need more memory than the
-likelihood alone suggests: in testing, three cluster fits ran out of memory after the search on 16 GB
-nodes. Give cluster fits 32 GB or more (64 GB for catalogues of ~200 members).
+Image-plane cluster fits need more memory than the likelihood alone suggests, because the solver and its
+fallback are compiled functions of their own. In the solver's testing, three image-plane cluster fits ran
+out of memory after the search on 16 GB nodes. Give them 32 GB or more (64 GB for catalogues of ~200
+members). The solved source-plane search used below never calls the solver, so it needs far less.
 
 __Chi Squared__
 

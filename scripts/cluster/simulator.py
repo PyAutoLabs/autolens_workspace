@@ -24,6 +24,7 @@ __Contents__
 
 - **Multi-Plane Setup:** Why the two sources sit at different redshifts and what that buys the example.
 - **Main Lens vs Scaling Members vs Host Halo vs Source Galaxies:** Galaxies are organized into four categories.
+- **Certified Point Solver:** Why the simulator finds images with the `CertifiedPointSolver`.
 - **Dataset Paths:** The `dataset_type` describes the type of data being simulated and `dataset_name` gives it a name.
 - **Imaging and Visualization Grids:** Define the high-res rendering grid and a coarse viz grid.
 - **Galaxy Centres:** Define the centres of the main lens galaxies, scaling members, and sources; used for over-sampling and CSV/JSON output.
