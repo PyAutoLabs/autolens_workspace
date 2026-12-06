@@ -11,6 +11,9 @@ individual systems (imaging and a pixelized source, starting from the point-sour
 specialised follow-up analysis that this package does not yet cover; `group/` and `imaging/` show how
 extended sources are modeled.
 
+The cluster scripts find multiple images with the `CertifiedPointSolver`, which returns every image in the field
+or flags the solve, so images beside cluster members or in close pairs on a critical curve are never lost silently.
+
 # Start Here
 
 New users should read the `start_here` example, which gives an overview of all examples in the folder.

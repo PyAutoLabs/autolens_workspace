@@ -69,9 +69,8 @@ likelihood used below, and it vectorises cleanly on GPU.
 
 For the broader JAX principles, see the top-level
 `autolens_workspace/start_here.py` `__JAX__` section. The
-`scripts/cluster/simulator.py` `__JAX JIT — Point Solver__` section
-shows the post-Phase-2 `PointSolver(use_jax=True)` +
-`autolens.jax.register_tracer_classes(tracer)` pattern in action.
+`scripts/cluster/simulator.py` `__Point Solver__` section shows the
+`CertifiedPointSolver`, which compiles its own JAX image search.
 
 __Capabilities__
 
@@ -240,19 +239,29 @@ print(f"Scaling galaxies: {len(scaling_galaxies_luminosity_list)} members")
 """
 __Point Solver__
 
-Point-source modeling needs a ``PointSolver`` to find the image-plane multiple images of each source.
-The solver ray-traces triangles from the image plane back to the source plane, iteratively refining
-until the requested precision is reached. The solved source-plane fit used below does not invoke it
-per likelihood evaluation — the solver serves visualization and image-plane validation of the
-max-likelihood model. We use the same solver settings as the more detailed ``cluster/modeling.py`` —
-0.001" precision and a magnification threshold of 0.1 to discard heavily-demagnified central images —
-on a 120x120 starting grid.
-"""
-grid = al.Grid2D.uniform(shape_native=(120, 120), pixel_scales=1.0)
+Point-source modeling needs a solver to find the image-plane multiple images of each source. At cluster
+scale we use the ``CertifiedPointSolver``. It returns every image with ``|magnification|`` above
+``magnification_threshold`` inside the grid's field, or raises a flag when it cannot be sure it has
+found them all. It never misses an image silently.
 
-solver = al.PointSolver.for_grid(
-    grid=grid, pixel_scale_precision=0.001, magnification_threshold=0.1
+That matters in clusters. Grid-based image finders, including the triangle ``PointSolver``, lose images
+that fall between their grid points: images split off beside a cluster member, and close pairs straddling
+a critical curve, which are often the brightest images in the field. The triangle ``PointSolver`` is still
+a good, cheap choice for galaxy-scale lenses.
+
+The solved source-plane fit used below does not call the solver in each likelihood evaluation; the solver
+serves visualization and image-plane validation of the max-likelihood model. When a likelihood does solve
+the lens equation, a flagged solve gives a NaN log likelihood, so the search resamples that model, or
+re-solves it with the solver's larger fallback settings (see ``cluster/modeling.py``).
+
+The ``magnification_threshold`` of 0.1 discards the heavily-demagnified central image. The grid only sets
+the field (its full 120" x 120" extent); the solver chooses its own search resolution.
+"""
+grid = al.Grid2D.uniform(
+    shape_native=(120, 120), pixel_scales=1.0, respect_small_datasets=False
 )
+
+solver = al.CertifiedPointSolver.for_grid(grid=grid, magnification_threshold=0.1)
 
 """
 __Cluster Components__

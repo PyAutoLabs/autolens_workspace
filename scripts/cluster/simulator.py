@@ -33,8 +33,7 @@ __Contents__
 - **Host Dark Matter Halo:** A standalone `NFWMCRLudlowSph` halo with `mass_at_200 = 10^15.3` at z=0.5.
 - **Source Galaxies:** The 2 multi-plane background sources, each a `SersicCore` light + a `Point` model.
 - **Ray Tracing:** Combine all galaxies into a single `Tracer` capable of multi-plane ray tracing.
-- **JAX JIT:** Register the tracer's underlying classes as JAX pytrees and compile the point solver.
-- **Point Solver:** Solve for image-plane multiple-image positions of each source.
+- **Point Solver:** Solve for the image-plane multiple-image positions of each source with the `CertifiedPointSolver`.
 - **Point Datasets:** Collect per-source image positions (with noise) into `PointDataset` objects, one per source.
 - **Combined CSV:** Write *all* point datasets to a single CSV so a user can hand-edit positions and noise in a spreadsheet.
 - **Manual CSV Editing:** Instructions for editing the combined CSV by hand, which is the preferred cluster workflow.
@@ -165,35 +164,26 @@ halo + member lensing produces genuinely multiply-imaged sources within the fiel
 (``10^14.5``) would only weakly lens these source positions and give a single image each, which is not
 useful as a modeling testbed.
 
-__JAX JIT__
+__Certified Point Solver__
 
-Solving the lens equation for the image-plane positions of a point source is iterative and numerically
-expensive — at cluster scale (many lens galaxies, multi-plane ray tracing) it dominates the simulator's
-runtime by an order of magnitude. We accelerate it with JAX via ``al.PointSolver(use_jax=True)`` and a
-``@jax.jit`` wrapper around the solve call.
-
-The library handles pytree registration of ``Tracer`` + every Galaxy / profile class internally via
-``autolens.jax.register_tracer_classes(tracer)`` (one user-visible setup line, called before the first
-``@jax.jit`` invocation). The compiled triangle-refinement kernel is cached and reused across both
-sources — turning what was ~5 minutes of Python-loop overhead into a few seconds of compiled JAX
-execution.
+Solving the lens equation for the image-plane positions of a point source is the expensive step at cluster
+scale. We use the ``CertifiedPointSolver``, which finds every image with ``|magnification|`` above a
+threshold inside its field, or raises a flag when it cannot be sure it has found them all. Grid-based
+image finders, including the triangle ``PointSolver``, can lose images beside cluster members or in close
+pairs straddling a critical curve, and a simulated dataset missing a real image would be a flawed modeling
+testbed. The solver compiles its own JAX image search on first use and reuses it for both sources.
 """
 
 from autolens import jax_wrapper  # Sets JAX environment before other imports
 
 # from autolens import setup_notebook; setup_notebook()
 
-import jax
-import jax.numpy as jnp
 import numpy as np
 from pathlib import Path
 
 import autofit as af
 import autolens as al
 import autolens.plot as aplt
-
-# Pytree registration is now handled by autolens.jax.register_tracer_classes,
-# called once before the @jax.jit'd PointSolver call further below.
 
 """
 __Dataset Paths__
@@ -282,8 +272,8 @@ Two grids are used for image rendering and one for visualization plotting:
 
 Both grids span the same 100"x100" field — the typical Einstein radius of a ``10^15`` M_sun halo is
 ~20–30" and the member galaxies span ~30" across, so the field has to be large to capture the multiple
-images and extended arc light. The PointSolver builds *its own* internal grid for triangle root-finding
-(see the ``__Point Solver__`` section below); that grid is independent of these rendering grids by design.
+images and extended arc light. The point solver builds *its own* search lattice
+(see the ``__Point Solver__`` section below), independent of these rendering grids by design.
 """
 imaging_grid = al.Grid2D.uniform(
     shape_native=(1000, 1000),
@@ -455,59 +445,41 @@ tracer = al.Tracer(
 )
 
 """
-__JAX JIT — Point Solver__
+__Point Solver__
 
-Solving the lens equation for the image-plane positions of a point source is iterative and numerically
-expensive — at cluster scale it dominates the simulator's runtime. We use ``al.PointSolver(use_jax=True)``
-and wrap the solve in ``@jax.jit`` for the speedup.
+The ``CertifiedPointSolver``'s field is the full extent of the grid passed to ``for_grid`` (here 80" x 80",
+which holds every multiple image); the solver chooses its own search resolution. ``magnification_threshold=0.1``
+discards the heavily-demagnified central images, which are not observable.
 
-The library handles pytree registration of ``Tracer`` + every reachable galaxy / profile class via
-the one-time ``autolens.jax.register_tracer_classes(tracer)`` call below. Before
-PR PyAutoLens#538 + PyAutoArray#335 (Phase 2 of ``z_features/jax_user_intro.md``), this section was
-a ~60-line manual ceremony with an ``af.Model`` mirror, ``register_model``, and ``register_instance_pytree``;
-the new API collapses it to a single import + single registration call + ``use_jax=True`` flag.
+``solve_with_flag`` returns each source's image positions together with the solve's flag. If a solve is
+flagged, the solver re-solves it once with larger fallback settings; if it is still flagged we stop rather
+than write a dataset that may be missing an image.
 
-``PointSolver(use_jax=True).solve`` defaults ``remove_infinities=False`` to honour the JAX static-shape
-contract — the returned positions are padded with ``inf`` where no image was found, which is JIT-safe.
-We strip them outside the jit below.
+``plane_redshift`` is per-source and must be passed: the solver defaults to the tracer's *final* plane,
+which would place the z = 1.0 source's images as if it sat at z = 2.0.
 """
-from autolens.jax import register_tracer_classes
-
-register_tracer_classes(tracer)
-
-solver = al.PointSolver.for_grid(
-    grid=al.Grid2D.uniform(shape_native=(800, 800), pixel_scales=0.1),
-    pixel_scale_precision=0.001,
+solver = al.CertifiedPointSolver.for_grid(
+    grid=al.Grid2D.uniform(
+        shape_native=(800, 800), pixel_scales=0.1, respect_small_datasets=False
+    ),
     magnification_threshold=0.1,
-    use_jax=True,
 )
-
-
-# `plane_redshift` is per-source and MUST be passed: `solve` defaults to the tracer's
-# *final* plane, which silently produces positions of a hypothetical final-plane source
-# for every non-final source. In this simulator that bug placed the z=1.0 source's
-# multiple images as if it sat at z=2.0 (PyAutoLens#678 phase B discovery — the
-# committed positions only back-traced to the truth centre on the wrong plane). It is
-# closed over per source below (a python float, so it must be static under jit).
-def jitted_solve_for(plane_redshift):
-    @jax.jit
-    def jitted_solve(tracer, source_plane_coordinate):
-        return solver.solve(
-            tracer=tracer,
-            source_plane_coordinate=source_plane_coordinate,
-            plane_redshift=plane_redshift,
-        ).array
-
-    return jitted_solve
-
 
 positions_list = []
 for i, (src_centre, src_z) in enumerate(zip(source_centres, source_redshifts)):
-    coord = jnp.asarray(src_centre)
-    jitted_solve = jitted_solve_for(float(src_z))
-    raw = np.asarray(jitted_solve(tracer, coord))
-    finite = ~(np.isinf(raw).any(axis=1) | np.isnan(raw).any(axis=1))
+    positions, flag, magnifications = solver.solve_with_flag(
+        tracer=tracer,
+        source_plane_coordinate=src_centre,
+        plane_redshift=float(src_z),
+    )
+    if flag:
+        raise RuntimeError(
+            f"The CertifiedPointSolver could not certify every image of source {i}."
+        )
+    raw = np.asarray(positions)
+    finite = np.isfinite(raw).all(axis=1)
     positions_list.append(al.Grid2DIrregular(raw[finite]))
+    print(f"Source {i} (z = {src_z}): {int(finite.sum())} images")
 
 """
 __Point Datasets__

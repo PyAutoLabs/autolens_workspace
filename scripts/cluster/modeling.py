@@ -23,6 +23,8 @@ __Contents__
 - **Model CSVs:** Load the named-galaxy mass + point CSVs written by the simulator.
 - **Scaling Galaxies Table:** Load the scaling-tier centres + luminosities from the CSV.
 - **Point Solver:** Set up the image-plane multiple-image solver.
+- **Flagged Solves:** What happens in a fit when the solver cannot certify every image.
+- **Memory:** How much memory a cluster fit needs.
 - **Chi Squared:** Why this script uses an image-plane chi-squared.
 - **Cluster Components:** The four categories of lensing object — main lens galaxies, scaling members, host halo, sources.
 - **Redshifts:** Multi-plane redshift handling and the source-redshift / dataset-redshift pairing.
@@ -208,19 +210,39 @@ print(f"Scaling galaxies luminosities: {scaling_galaxies_luminosity_list}")
 """
 __Point Solver__
 
-For point-source modeling we require a ``PointSolver``, which determines the multiple images of the mass
-model for a point source at (y, x) in the source plane.
+For point-source modeling we require a solver, which finds the multiple images of the mass model for a
+point source at (y, x) in the source plane.
 
-It does this by ray-tracing triangles from the image plane to the source plane and checking whether each
-source-plane (y, x) point lies inside the traced triangle. The method gradually refines smaller and
-smaller triangles so multiple images are computed with sub-pixel precision.
+At cluster scale we use the ``CertifiedPointSolver``. It returns every image with ``|magnification|`` above
+``magnification_threshold`` inside the field of the grid passed to ``for_grid``, or raises a flag when it
+cannot be sure it has found them all. It never misses an image silently.
 
-The ``PointSolver`` needs an initial image-plane grid (defined below) and a ``pixel_scale_precision``
-controlling resolution — smaller values are more accurate but slower; 0.001 balances the two.
+Clusters are where this matters. Grid-based image finders, including the triangle ``PointSolver``, lose
+images that fall between their grid points: images split off beside a cluster member, and close pairs
+straddling a critical curve, which are often the brightest images in the field. The triangle
+``PointSolver`` is still a good, cheap choice for galaxy-scale lenses.
 
-Strong-lens mass models have a "central image" which is nearly always so demagnified it cannot be
-observed. We discard it via ``magnification_threshold=0.1``; raise/lower this if your dataset does/does
+The grid only sets the field (here its full 100" x 100" extent); the solver chooses its own search
+resolution. Strong-lens mass models have a "central image" which is nearly always so demagnified it cannot
+be observed. We discard it via ``magnification_threshold=0.1``; raise/lower this if your dataset does/does
 not include a central image.
+
+__Flagged Solves__
+
+When a likelihood solves the lens equation (an image-plane chi-squared), a flagged solve gives a NaN log
+likelihood instead of a score computed from an incomplete set of images:
+
+ - Every search treats the NaN as a failed sample and resamples that model.
+ - Searches that evaluate the likelihood on the host (Nautilus, emcee, dynesty and the other sampling
+   searches) first re-solve the flagged model with the solver's fallback settings (twice the search slots,
+   a finer stop scale), via ``AnalysisPoint.fallback_analysis``. Most flagged models are rescued this way;
+   only those still flagged are resampled.
+
+__Memory__
+
+The fallback is a second set of compiled likelihood functions, so cluster fits need more memory than the
+likelihood alone suggests: in testing, three cluster fits ran out of memory after the search on 16 GB
+nodes. Give cluster fits 32 GB or more (64 GB for catalogues of ~200 members).
 
 __Chi Squared__
 
@@ -228,7 +250,7 @@ For point-source modeling, the likelihood can be defined in the *image plane* (c
 multiple-image positions to observed positions) or the *source plane* (collapse observed positions back
 to a common source-plane location). This script searches with the solved source-plane chi-squared
 (``al.FitPositionsSourceSolved``) — the recommended cluster search-stage fit — and reserves the
-image-plane chi-squared, which requires the ``PointSolver`` forward solve, for validating the
+image-plane chi-squared, which requires the forward solve, for validating the
 max-likelihood model; see ``autolens_workspace/*/cluster/likelihood_function`` for a full walkthrough.
 The solver defined above is therefore used for visualization and validation rather than in every
 likelihood evaluation.
@@ -236,11 +258,10 @@ likelihood evaluation.
 grid = al.Grid2D.uniform(
     shape_native=(100, 100),
     pixel_scales=1.0,  # The pixel-scale converts pixel units to arc-seconds.
+    respect_small_datasets=False,  # The grid sets the solver's field, so it keeps its full size in smoke runs.
 )
 
-solver = al.PointSolver.for_grid(
-    grid=grid, pixel_scale_precision=0.001, magnification_threshold=0.1
-)
+solver = al.CertifiedPointSolver.for_grid(grid=grid, magnification_threshold=0.1)
 
 """
 __Cluster Components__
