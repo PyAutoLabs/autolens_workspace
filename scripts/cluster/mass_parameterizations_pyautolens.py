@@ -178,6 +178,17 @@ print(
     f"Free parameters: {model_lenstool.prior_count}  (halo 4 + 2 main x 2 + 1 extra x 2 + scaling 1 = 11)"
 )
 assert model_lenstool.prior_count == 11
+print(model_lenstool.info)
+
+"""
+The same model can also be visualized as a figure, making its structure easier to understand at a glance.
+
+The figure shows how the model is organized: which parameters belong to each component, and whether they are free,
+fixed, shared, linked by an expression, solved during the fit, or not configured. `model.info` provides the
+corresponding numerical details, including the prior assigned to each free parameter and the value of each fixed
+parameter.
+"""
+af.ModelPlotter(model_lenstool).figure()
 
 
 """
@@ -314,6 +325,13 @@ print(
     f"Free parameters: {model_pyautolens.prior_count}  (NFW 4 + 2 main + 1 extra + scaling 0 = 7)"
 )
 assert model_pyautolens.prior_count == 7
+print(model_pyautolens.info)
+
+"""
+The PyAutoLens model has 7 free parameters. Every scaling galaxy's ``b0`` is tied to the BGC's
+``einstein_radius``, so the scaling tier adds none.
+"""
+af.ModelPlotter(model_pyautolens).figure()
 
 """
 Four numerical checks make the mapping concrete: (a) ``einstein_radius ~ sigma^2``, so Faber-Jackson
