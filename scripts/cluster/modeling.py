@@ -247,11 +247,12 @@ __Memory__
 
 Image-plane cluster fits need more memory than the likelihood alone suggests, because the solver and its
 fallback are compiled functions of their own. For a factor graph the fallback is a second compiled copy of
-the whole graph's likelihood. In a short image-plane fit of this dataset (3,000 likelihood evaluations on
-a laptop CPU, with ``al.FitPositionsImagePairAllSolved`` in place of the solved source-plane fit) it raised
-peak memory from 2.0 GB to 3.1 GB, and rescued 193 of the 266 flagged models. In the solver's testing,
-three image-plane cluster fits ran out of memory after the search on 16 GB nodes. Give them 32 GB or more (64 GB for catalogues of ~200
-members). The solved source-plane search used below never calls the solver, so it needs far less.
+the whole graph's likelihood. In a short image-plane fit of this dataset (3,000 likelihood evaluations on a
+laptop CPU, with ``al.FitPositionsImagePairAllSolved`` in place of the solved source-plane fit) it raised
+peak memory from 2.0 GB to 3.1 GB, and rescued 193 of the 266 flagged models. In the solver's testing, three
+image-plane cluster fits ran out of memory after the search on 16 GB nodes. Give them 32 GB or more (64 GB
+for catalogues of ~200 members). The solved source-plane search used below never calls the solver, so it
+needs far less.
 
 __Chi Squared__
 
