@@ -25,6 +25,8 @@ Advanced features:
 
 - `advanced/double_source_plane_lens`: Two source galaxies at two different redshifts behind multiple
   foreground main lens galaxies.
+- `advanced/los_halos`: Line-of-sight galaxies and halos at redshifts other than the group's, each on its own
+  plane: how they differ from extra galaxies at the group redshift, with one modelled explicitly.
 - `advanced/mass_stellar_dark`: Each main lens galaxy's mass decomposed into a stellar component (tied
   to its light) and a separate dark matter halo.
 - `advanced/operated_light_profile`: PSF-convolved (operated) light profiles for group galaxies.

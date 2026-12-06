@@ -227,6 +227,10 @@ galaxy, you can easily extend this example below to perform multi-plane lensing.
 
 You would simply define a `redshift_list` and use this to set up the extra `Galaxy` redshifts.
 
+The example `group/features/advanced/los_halos` does this for a galaxy in front of the group. It explains how such a
+line-of-sight galaxy differs from an extra galaxy at the group redshift, and why it must stay in the `galaxies` or
+`extra_galaxies` collection of the model.
+
 __Model__
 
 We compose a lens model where:
