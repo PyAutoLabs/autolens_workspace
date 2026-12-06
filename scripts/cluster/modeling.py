@@ -236,18 +236,21 @@ failed sample and resamples that model.
 A search that evaluates the likelihood on the host (Nautilus, emcee, dynesty and the other sampling
 searches) first re-solves each flagged model with the solver's fallback settings (more search slots and a
 finer stop scale), via ``AnalysisPoint.fallback_analysis``, and resamples only the models still flagged.
-This holds for a single ``AnalysisPoint`` and for the factor-graph fits in the cluster scripts: the factor
-graph re-scores a flagged model through each factor's fallback (``FactorGraphModel.fallback_analysis``).
-The summed likelihood cannot say which source's solve was flagged, so the whole graph is re-scored with
-every factor on its fallback solver.
+This holds for a single ``AnalysisPoint`` and for a factor graph of them fitted with an image-plane
+chi-squared: the factor graph re-scores a flagged model through each factor's fallback
+(``FactorGraphModel.fallback_analysis``). The summed likelihood cannot say which source's solve was
+flagged, so the whole graph is re-scored, with every factor that has a fallback on its fallback solver.
+Searches whose whole loop runs on the device (``NSS``, ``BlackJAXNUTS``, ``SMC``, the ``MultiStart*``
+family) still resample flagged models.
 
 __Memory__
 
 Image-plane cluster fits need more memory than the likelihood alone suggests, because the solver and its
 fallback are compiled functions of their own. For a factor graph the fallback is a second compiled copy of
-the whole graph's likelihood: in a short image-plane fit of this dataset it raised peak memory from 2.0 GB
-to 3.1 GB, and it rescued 193 of the 266 flagged models. In the solver's testing, three image-plane cluster
-fits ran out of memory after the search on 16 GB nodes. Give them 32 GB or more (64 GB for catalogues of ~200
+the whole graph's likelihood. In a short image-plane fit of this dataset (3,000 likelihood evaluations on
+a laptop CPU, with ``al.FitPositionsImagePairAllSolved`` in place of the solved source-plane fit) it raised
+peak memory from 2.0 GB to 3.1 GB, and rescued 193 of the 266 flagged models. In the solver's testing,
+three image-plane cluster fits ran out of memory after the search on 16 GB nodes. Give them 32 GB or more (64 GB for catalogues of ~200
 members). The solved source-plane search used below never calls the solver, so it needs far less.
 
 __Chi Squared__

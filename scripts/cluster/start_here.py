@@ -251,8 +251,9 @@ a good, cheap choice for galaxy-scale lenses.
 
 The solved source-plane fit used below does not call the solver in each likelihood evaluation; the solver
 serves visualization and image-plane validation of the max-likelihood model. When a likelihood does solve
-the lens equation, a flagged solve gives a NaN log likelihood; the search re-solves that model with the
-solver's fallback settings and resamples it only if it is still flagged (see ``cluster/modeling.py``).
+the lens equation, a flagged solve gives a NaN log likelihood; a host-driven search such as Nautilus
+re-solves that model with the solver's fallback settings and resamples it only if it is still flagged (see
+``cluster/modeling.py``).
 
 The ``magnification_threshold`` of 0.1 discards the heavily-demagnified central image. The grid only sets
 the field (its full 120" x 120" extent); the solver chooses its own search resolution.
