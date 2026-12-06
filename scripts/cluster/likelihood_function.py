@@ -638,8 +638,8 @@ The triangle ``PointSolver`` remains a good, cheap choice at galaxy scale.
 image of a strong-lens configuration), so the model doesn't pair unphysical demagnified solutions to the
 observed multi-image set.
 
-Inside a model-fit, a flagged solve gives a NaN log likelihood, so the search resamples that model
-(see ``cluster/modeling.py``). The pairing
+Inside a model-fit, a flagged solve gives a NaN log likelihood; the search re-solves that model with
+the solver's fallback settings and resamples it only if it is still flagged (see ``cluster/modeling.py``). The pairing
 schemes the solved positions feed are documented in
 ``autolens_workspace/scripts/guides/point_solver/pairing.py``.
 
