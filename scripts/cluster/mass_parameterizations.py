@@ -269,6 +269,16 @@ print(
 assert model_1.prior_count == 9
 print(model_1.info)
 
+"""
+The same model can also be visualized as a figure, making its structure easier to understand at a glance.
+
+The figure shows how the model is organized: which parameters belong to each component, and whether they are free,
+fixed, shared, linked by an expression, solved during the fit, or not configured. `model.info` provides the
+corresponding numerical details, including the prior assigned to each free parameter and the value of each fixed
+parameter.
+"""
+af.ModelPlotter(model_1).figure()
+
 
 """
 __Model 2 — The Angular Parameterization: dPIEMassB0__
@@ -386,6 +396,14 @@ print("Model 2 — The Angular (b0) Parameterization")
 print("=" * 80)
 print(f"Total free parameters: {model_2.prior_count}  (same structure as Model 1)")
 assert model_2.prior_count == 9
+print(model_2.info)
+
+"""
+Model 2 has the same 9 free parameters as Model 1, in angular units: the halo's ``ell_comps``, ``ra`` and
+``b0``, each individual galaxy's ``b0`` and ``rs``, and the members' single ``b0_ref``. No redshift or
+cosmology appears anywhere in it.
+"""
+af.ModelPlotter(model_2).figure()
 
 """
 __Model 2 — Numerical Checks__
@@ -588,6 +606,13 @@ print(
     f"Total free parameters: {model_3.prior_count}   (Model 1 was 9; the member tier now adds 0)"
 )
 assert model_3.prior_count == 8
+print(model_3.info)
+
+"""
+Model 3 has 8 free parameters. Every member's ``sigma`` is tied to the BCG's own free ``sigma``, so the
+member tier adds none.
+"""
+af.ModelPlotter(model_3).figure()
 
 """
 __Model 3 — Numerical Checks__
@@ -726,6 +751,13 @@ print(
     f"Total free parameters: {model_4.prior_count}   (Model 1 was 9; the member tier is now 2, not 1)"
 )
 assert model_4.prior_count == 10
+print(model_4.info)
+
+"""
+Model 4 has 10 free parameters. Each member's ``r_cut`` is now tied to the free ``r_cut_ref``, just as its
+``sigma`` is tied to ``sigma_ref``.
+"""
+af.ModelPlotter(model_4).figure()
 
 # The member tier now contributes 2 free parameters (sigma_ref + r_cut_ref) instead of 1.
 without_members = af.Collection(
