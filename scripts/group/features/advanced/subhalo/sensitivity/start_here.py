@@ -842,8 +842,8 @@ for snr_map, title in [
 __Interpreting The Maps__
 
 The S/N map is not spatially constant: how much a halo changes the image depends on where it sits relative to the
-lensed emission. The map with companions also differs from the map without them, in every cell. Two things cause
-this:
+lensed emission. The map with companions also differs from the map without them (for this dataset, in every cell). Two things
+cause this:
 
  - The companions add their own deflection, which moves and reshapes the arcs. A halo injected at a fixed position
    is then nearer to, or further from, the lensed emission, and the emission it overlaps is brighter or fainter.
@@ -852,4 +852,8 @@ this:
 
 A sensitivity map of a group-scale lens must therefore be simulated with every group member in the lens model. A map
 made with the main lens alone would put the regions of high sensitivity in the wrong places.
+
+> **🤖 Ask AI:** In a group-scale strong lens, why would adding companion galaxies to the lens model change where a
+> 1e10 solar mass dark matter subhalo is detectable, and when could it make a subhalo harder rather than easier to
+> detect?
 """
