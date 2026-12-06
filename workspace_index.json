@@ -447,6 +447,68 @@
   },
   {
     "contents": [
+      "Dataset",
+      "Mask",
+      "Centres and Redshifts",
+      "Model",
+      "Where The LOS Halo Goes",
+      "Planes",
+      "Search and Analysis",
+      "Result"
+    ],
+    "cross_refs": [
+      "//github.com/PyAutoLabs/autolens_workspace/blob/main/notebooks/group/features/advanced/los_halos/start_here.ipynb",
+      "imaging/data_preparation/gui/extra_galaxies_centres.py",
+      "scripts/group/modeling.py",
+      "simulator.py",
+      "start_here.py"
+    ],
+    "notebook": null,
+    "path": "scripts/group/features/advanced/los_halos/modeling.py",
+    "summary": "Read the [feature introduction](https://github.com/PyAutoLabs/autolens_workspace/blob/main/notebooks/group/features/advanced/los_halos/start_here.ipynb) for the shared concepts and a guide to the examples.",
+    "title": "Modeling Features (Group): Line-of-Sight Halos"
+  },
+  {
+    "contents": [
+      "Dataset Paths",
+      "Grid",
+      "Galaxy Centres",
+      "Over Sampling",
+      "PSF and Simulator",
+      "Group Galaxies",
+      "Luminous LOS Halo",
+      "Source Galaxy",
+      "Dark LOS Halo Population",
+      "Ray Tracing",
+      "Output"
+    ],
+    "cross_refs": [
+      "//github.com/PyAutoLabs/autolens_workspace/blob/main/notebooks/group/features/advanced/los_halos/start_here.ipynb",
+      "scripts/group/simulator.py",
+      "scripts/imaging/features/advanced/los_halos/simulator.py",
+      "start_here.py"
+    ],
+    "notebook": null,
+    "path": "scripts/group/features/advanced/los_halos/simulator.py",
+    "summary": "Read the [feature introduction](https://github.com/PyAutoLabs/autolens_workspace/blob/main/notebooks/group/features/advanced/los_halos/start_here.ipynb) for the shared concepts and a guide to the examples.",
+    "title": "Simulator: Group Line-of-Sight Halos"
+  },
+  {
+    "contents": [],
+    "cross_refs": [
+      "//github.com/PyAutoLabs/autolens_workspace/blob/main/notebooks/group/features/advanced/los_halos/modeling.ipynb",
+      "//github.com/PyAutoLabs/autolens_workspace/blob/main/notebooks/group/features/advanced/los_halos/simulator.ipynb",
+      "imaging/features/advanced/los_halos/start_here.py",
+      "modeling.py",
+      "simulator.py"
+    ],
+    "notebook": null,
+    "path": "scripts/group/features/advanced/los_halos/start_here.py",
+    "summary": "A group-scale lens is seen through a crowded field. Some of the galaxies near the arcs belong to the group; others only lie along the same line of sight, in front of or behind it. Both kinds deflect the light from the source, but not in the same way. This folder shows how to tell them apart in a lens model and what changes when you do.",
+    "title": "Features: Line-of-Sight Halos (Group)"
+  },
+  {
+    "contents": [
       "Dataset + Masking",
       "Main Lens Centres",
       "Paths",
