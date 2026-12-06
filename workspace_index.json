@@ -868,6 +868,32 @@
   },
   {
     "contents": [
+      "Group Adaptation",
+      "Dataset + Masking",
+      "Base Model",
+      "Perturb Model",
+      "Mapping Grid",
+      "Perturb Model Prior Func",
+      "Simulation Instance",
+      "Simulate Function Class",
+      "Base Fit",
+      "Perturb Fit",
+      "Results",
+      "Injected-Signal S/N Map"
+    ],
+    "cross_refs": [
+      "//github.com/PyAutoLabs/autolens_workspace/blob/main/notebooks/group/features/advanced/subhalo/detect/start_here.ipynb",
+      "//github.com/PyAutoLabs/autolens_workspace/blob/main/notebooks/imaging/features/advanced/subhalo/sensitivity/start_here.ipynb",
+      "group/features/advanced/subhalo/detect/start_here.py",
+      "imaging/features/advanced/subhalo/sensitivity/start_here.py"
+    ],
+    "notebook": null,
+    "path": "scripts/group/features/advanced/subhalo/sensitivity/start_here.py",
+    "summary": "**Where in a group-scale lens could a dark matter subhalo have been detected?**",
+    "title": "Sensitivity Mapping: Group"
+  },
+  {
+    "contents": [
       "Dataset Paths",
       "Grid",
       "Galaxy Centres",
