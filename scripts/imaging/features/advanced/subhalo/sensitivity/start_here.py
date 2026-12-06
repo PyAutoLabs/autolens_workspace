@@ -344,8 +344,23 @@ result of the fit above.
 
 The code below ensures that the lens light, mass and source parameters of the strong lens are used when simulating
 each dataset with a dark matter subhalo.
+
+The source MGE uses linear light profiles, whose intensities are solved for by linear algebra during each fit rather
+than being parameters of the model. A linear light profile in the instance therefore has no intensity, and a tracer
+made from it draws no light. We replace each galaxy with the version the maximum likelihood fit converted into
+ordinary light profiles, using the intensities that fit solved for, so every simulated dataset contains the lensed
+source.
 """
 simulation_instance = result.instance
+
+fit = result.max_log_likelihood_fit
+
+simulation_instance.galaxies.lens = (
+    fit.model_obj_linear_light_profiles_to_light_profiles.galaxies[0]
+)
+simulation_instance.galaxies.source = (
+    fit.model_obj_linear_light_profiles_to_light_profiles.galaxies[-1]
+)
 
 """
 __Simulate Function Class__
