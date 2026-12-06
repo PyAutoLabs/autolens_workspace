@@ -400,8 +400,8 @@ print(model_2.info)
 
 """
 Model 2 has the same 9 free parameters as Model 1, in angular units: the halo's ``ell_comps``, ``ra`` and
-``b0``, each individual galaxy's ``b0`` and ``rs``, and the members' single ``b0_ref``. No redshift or
-cosmology appears anywhere in it.
+``b0``, each individual galaxy's ``b0`` and ``rs``, and the members' single ``b0_ref``. Its mass profiles
+carry no redshift or cosmology; the galaxy ``redshift`` is only a ray-tracing plane label.
 """
 af.ModelPlotter(model_2).figure()
 
