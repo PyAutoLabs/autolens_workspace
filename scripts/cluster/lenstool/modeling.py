@@ -473,7 +473,8 @@ are found by solving the lens equation, and each observed image is compared with
 predicted image. ``al.FitPositionsImagePairRepeat`` is the matching PyAutoLens likelihood: it
 forward-solves the model images with the ``CertifiedPointSolver`` below and pairs each observed image
 with its nearest model image (repeats allowed). A solve the solver cannot certify gives a NaN log
-likelihood, so the search resamples that model (see ``scripts/cluster/modeling.py``, which also covers
+likelihood; the search re-solves that model with the solver's fallback settings and resamples it only if
+it is still flagged (see ``scripts/cluster/modeling.py``, which also covers
 the memory an image-plane cluster fit needs). Lenstool's source-plane modes are the cheaper
 alternative; its tensor mode (``forme 8``) is the same as ``al.FitPositionsSource`` with its default
 ``"jacobian"`` weighting (see ``guides/point_solver/pairing.py``).
