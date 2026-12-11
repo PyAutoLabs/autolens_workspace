@@ -174,8 +174,8 @@ This `image_plane_mesh_grid` must be computed before lens modeling.
 
 We compute this `image_plane_mesh_grid` using an `Overlay` image-mesh, which places a regular grid of
 (y, x) points across the image-plane. This has a mild adaptive effect: regions of high lens magnification receive
-more source pixels once they are ray-traced. Later in this example, we switch to a `Hilbert` image-mesh, which adapts
-the pixel distribution more strongly to the source’s surface brightness.
+more source pixels once they are ray-traced. Later in this example, we switch to a `HilbertSNR` image-mesh, which
+adapts the pixel distribution to the source's signal-to-noise.
 
 The `Delaunay` mesh has an input number of `pixels`, which is the number of source pixels used to reconstruct the 
 source. The number of `pixels` must be equal to the number of coordinates in the `image_plane_mesh_grid`. 
@@ -187,7 +187,9 @@ To pass the `image_plane_mesh_grid` to the modeling, we use the `AdaptImages` ob
 the `image_plane_mesh_grid` to the source galaxy. For double source plane lenses, this means we can
 attach an `image_plane_mesh_grid` to each source galaxy and use adaptive meshes for each source plane.
 """
-image_mesh = al.image_mesh.Overlay(shape=(26, 26))
+edge_pixels_total = 30
+
+image_mesh = al.image_mesh.Overlay(shape=(26, 26), edge_pixels=edge_pixels_total)
 
 image_plane_mesh_grid = image_mesh.image_plane_mesh_grid_from(
     mask=dataset.mask,
@@ -203,25 +205,15 @@ bright surface brightnesses, often because they fit residuals from the lens ligh
 For a rectangular mesh, the source code computes edge pixels internally using the known pixels at the edge of the mesh,
 requiring no input from the user. 
 
-For the `Delaunay` mesh, we use the `append_with_circle_edge_points` function to manually setup the Delaunay image 
-mesh to include a ring of edge pixels, and then tell the mesh how many there are (`zeroed_pixels`) so the inversion
-can zero them. The mesh's `pixels` input is the number of interior vertices, i.e. the grid before the ring was
-appended, so below it is the appended grid's length minus `edge_pixels_total`. The inversion zeroes the last
-`zeroed_pixels` vertices of the mesh grid it receives, which is where `append_with_circle_edge_points` puts them.
+For the `Delaunay` mesh, the image mesh appends a ring of edge points itself: `edge_pixels=edge_pixels_total`
+(above) adds that many points on a circle half a pixel beyond the mask's outer edge, after the interior points. We
+then tell the mesh how many there are (`zeroed_pixels`) so the inversion can zero them. The mesh's `pixels` input
+is the number of interior vertices, i.e. the grid's length minus `edge_pixels_total`.
 
-These points are added to the edge of the image-plane mesh, ray-traced to the source-plane during lens modeling, 
-included in the Delaunay triangulation but zeroed during the inversion.
-"""
-edge_pixels_total = 30
+These points are ray-traced to the source-plane during lens modeling, included in the Delaunay triangulation but
+zeroed during the inversion. The inversion zeroes the last `zeroed_pixels` vertices of the mesh grid it receives,
+which is where the image mesh puts them.
 
-image_plane_mesh_grid = al.image_mesh.append_with_circle_edge_points(
-    image_plane_mesh_grid=image_plane_mesh_grid,
-    centre=real_space_mask.mask_centre,
-    radius=mask_radius + real_space_mask.pixel_scale / 2.0,
-    n_points=edge_pixels_total,
-)
-
-"""
 __Fit__
 
 In the example `interferometer/features/pixelization/fit.py`, we illustrate how to use a pixelized source
@@ -289,8 +281,8 @@ the mesh and regularization during the model-fit.
 
 The same object is used to pass the `image_plane_mesh_grid` to the modeling. Above, this image-plane mesh grid
 is an `Overlay` mesh and does not specifically adapt to the source's surface brightness, thus pairing it with
-the source as done below seems redundant. However, in a moment we will switch to a `Hilbert` image-mesh, which
-does adapt to the source's surface brightness, meaning this pairing is necessary.
+the source as done below seems redundant. However, in a moment we will switch to a `HilbertSNR` image-mesh, which
+does adapt to the source's signal-to-noise, meaning this pairing is necessary.
 """
 adapt_images = al.AdaptImages(
     galaxy_name_image_plane_mesh_grid_dict={
@@ -372,17 +364,22 @@ __Adaptive Delaunay__
 The example `imaging/features/pixelization/adaptive.py` illustrates how to use adaptive features to
 adapt the rectangular mesh and its regularization to the source's surface brightness.
 
-The image-mesh has a special adaptive variant called the `Hilbert` image-mesh, which adapts the distribution 
-of source-pixels to the source's unlensed morphology. This means that the source's brightest regions are 
-reconstructed using significantly more source pixels than seen for the `Overlay` image mesh. 
-Conversely, the source's faintest regions are reconstructed using significantly fewer source pixels.
+The image-mesh has an adaptive variant, `HilbertSNR`, which adapts the distribution of source-pixels to the
+source's unlensed morphology: more source pixels are placed where the lensed source is detected, fewer in empty
+regions of the image.
 
-Unlike the adaptive rectangular mesh, the Hilbert image-plane mesh is computed before modeling, passed
+`HilbertSNR` works in the source's signal-to-noise (S/N), not its brightness relative to the brightest pixel:
+a quarter of the points are spread evenly over the mask, most follow a soft S/N curve (zero below S/N 2, rising
+through S/N 5 and flattening for bright pixels), a few go to the region near the brightest S/N, and no image pixel
+gets more than 8. A bright peak therefore cannot starve fainter multiply-imaged features of source pixels, and no
+S/N cap or `weight_power` / `weight_floor` tuning is needed.
+
+Unlike the adaptive rectangular mesh, the `HilbertSNR` image-plane mesh is computed before modeling, passed
 to the `AdaptImages` object, and remains fixed during the model-fit.
 
 It is recommend that the parameters governing these features are always fitted from using a fixed lens light and
 mass model. This ensures the adaptation is performed quickly, and removes degeneracies in the lens model that
-are difficult to sample. Given the Hilbert mesh is fixed, this modeling only fits for the regularization coefficients
+are difficult to sample. Given the `HilbertSNR` mesh is fixed, this modeling only fits for the regularization coefficients
 of the adaptive regularization scheme.
 
 For this reason, search 2 fixes the lens galaxy's light and mass model to the best-fit model of search 1. A third
@@ -391,66 +388,30 @@ search will then fit for the lens galaxy's light and mass model using these adap
 The details of how the above features work is not provided here, but is given at the end of chapter 3 of the HowToLens
 lecture series.
 
-The adapt image passed to the `Hilbert` image-mesh below is capped in signal-to-noise first (see the cell
-`__Adapt Image S/N Cap (Interferometer)__`), so that fainter multiply-imaged features keep enough mesh
-resolution instead of losing their source pixels to the source's brightest peak.
+__Adapt Images__
+
+The adapt images are the source's signal-to-noise map from the previous fit. S/N is used because it is unit-free
+and comparable across datasets, whereas an image's values depend on its brightness units.
+
+Interferometer data has no per-pixel image-plane noise map, so the S/N map is in S/N per beam: the source's model
+image scaled so its peak equals the peak of its dirty matched-filter S/N. It is therefore in the same absolute S/N
+units as imaging and `HilbertSNR` treats both the same way.
+
+`AdaptImages.from_result` builds everything in one call: each galaxy's S/N map from `result_1`, the source's
+image-plane mesh drawn from its S/N map by the `HilbertSNR` image mesh (edge points included), and the soft S/N
+maps that the adaptive regularization (`AdaptSplit`) adapts to, so the mesh and the regularization adapt to one
+signal. The source is named by its galaxy name, `"source"`.
 """
-galaxy_image_name_dict = al.galaxy_name_image_dict_via_result_from(
-    result=result_1, use_model_images=True
+image_mesh = al.image_mesh.HilbertSNR(pixels=1000, edge_pixels=edge_pixels_total)
+
+adapt_images = al.AdaptImages.from_result(
+    result=result_1,
+    image_mesh={"source": image_mesh},
 )
 
-"""
-__Adapt Image S/N Cap (Interferometer)__
-
-Interferometer adapt images are real-space model images (flux units) because the dirty noise map
-is a dirty beam, not a noise map. To apply the same S/N 3.0 cap as imaging, the clip level is
-derived from a beam-smoothed S/N: the model image is transformed to a dirty image, divided by the
-homogeneous image-plane noise (the square root of half the summed visibility variances, because
-the dirty image is the real part of the transform), and the flux at the S/N = 3 contour is the
-level at which a copy of the model image is clipped. This stops the brightest peak dominating the
-adaptive mesh and regularization weights.
-"""
-adapt_image_snr_cap = 3.0
-
-source_adapt_image = galaxy_image_name_dict["('galaxies', 'source')"].copy()
-sigma_pix = np.sqrt(0.5 * np.sum(np.abs(dataset.noise_map.array) ** 2))
-dirty_source = dataset.transformer.image_from(
-    visibilities=dataset.transformer.visibilities_from(image=source_adapt_image)
-)
-above_cap = source_adapt_image.array[
-    dirty_source.array / sigma_pix > adapt_image_snr_cap
+image_plane_mesh_grid = adapt_images.galaxy_name_image_plane_mesh_grid_dict[
+    "('galaxies', 'source')"
 ]
-if above_cap.size:
-    source_adapt_image[source_adapt_image > above_cap.min()] = above_cap.min()
-else:
-    print(
-        "Adapt image S/N cap not applied: no pixel reaches S/N 3.0 in the dirty image."
-    )
-galaxy_image_name_dict["('galaxies', 'source')"] = source_adapt_image
-
-image_mesh = al.image_mesh.Hilbert(pixels=1000, weight_power=3.5, weight_floor=0.01)
-
-image_plane_mesh_grid = image_mesh.image_plane_mesh_grid_from(
-    mask=dataset.mask, adapt_data=source_adapt_image
-)
-
-# Repeat edge zeroing set up describe above.
-
-edge_pixels_total = 30
-
-image_plane_mesh_grid = al.image_mesh.append_with_circle_edge_points(
-    image_plane_mesh_grid=image_plane_mesh_grid,
-    centre=real_space_mask.mask_centre,
-    radius=mask_radius + real_space_mask.pixel_scale / 2.0,
-    n_points=edge_pixels_total,
-)
-
-adapt_images = al.AdaptImages(
-    galaxy_name_image_dict=galaxy_image_name_dict,
-    galaxy_name_image_plane_mesh_grid_dict={
-        "('galaxies', 'source')": image_plane_mesh_grid
-    },
-)
 
 """
 __Model (Search 2)__
@@ -462,7 +423,7 @@ the second search our lens model is:
    `ExternalShear` held in a `MassField` with fixed parameters from 
    search 1 [0 parameters].
 
- - The source galaxy's light uses a `Hilbert` image-mesh with fixed resolution 1000 pixels [2 parameters].
+ - The source galaxy's light uses a `HilbertSNR` image-mesh with 1000 pixels [0 parameters].
 
  - The source-galaxy's light uses a `Delaunay` mesh [0 parameters].
 
@@ -610,50 +571,22 @@ def source_pix_1(
     settings,
     n_batch: int = 20,
 ) -> af.Result:
-    galaxy_image_name_dict = al.galaxy_name_image_dict_via_result_from(
-        result=source_lp_result, use_model_images=True
-    )
+    # One call: each galaxy's S/N map from `source_lp_result`, the source's image-plane mesh drawn
+    # from its S/N map (edge points included), and the soft S/N maps the adaptive
+    # regularization adapts to (see __Adapt Images__ above).
+    edge_pixels_total = 30
 
-    # Clip the source adapt image at the S/N 3.0 contour (see __Adapt Image S/N Cap (Interferometer)__ above).
-    adapt_image_snr_cap = 3.0
+    image_mesh = al.image_mesh.Overlay(shape=(26, 26), edge_pixels=edge_pixels_total)
 
-    source_adapt_image = galaxy_image_name_dict["('galaxies', 'source')"].copy()
-    sigma_pix = np.sqrt(0.5 * np.sum(np.abs(dataset.noise_map.array) ** 2))
-    dirty_source = dataset.transformer.image_from(
-        visibilities=dataset.transformer.visibilities_from(image=source_adapt_image)
-    )
-    above_cap = source_adapt_image.array[
-        dirty_source.array / sigma_pix > adapt_image_snr_cap
-    ]
-    if above_cap.size:
-        source_adapt_image[source_adapt_image > above_cap.min()] = above_cap.min()
-    else:
-        print(
-            "Adapt image S/N cap not applied: no pixel reaches S/N 3.0 in the dirty image."
-        )
-    galaxy_image_name_dict["('galaxies', 'source')"] = source_adapt_image
-
-    image_mesh = al.image_mesh.Overlay(shape=(26, 26))
-
-    image_plane_mesh_grid = image_mesh.image_plane_mesh_grid_from(
+    adapt_images = al.AdaptImages.from_result(
+        result=source_lp_result,
+        image_mesh={"source": image_mesh},
         mask=dataset.mask,
     )
 
-    edge_pixels_total = 30
-
-    image_plane_mesh_grid = al.image_mesh.append_with_circle_edge_points(
-        image_plane_mesh_grid=image_plane_mesh_grid,
-        centre=dataset.mask.mask_centre,
-        radius=mask_radius + dataset.mask.pixel_scale / 2.0,
-        n_points=edge_pixels_total,
-    )
-
-    adapt_images = al.AdaptImages(
-        galaxy_name_image_dict=galaxy_image_name_dict,
-        galaxy_name_image_plane_mesh_grid_dict={
-            "('galaxies', 'source')": image_plane_mesh_grid
-        },
-    )
+    image_plane_mesh_grid = adapt_images.galaxy_name_image_plane_mesh_grid_dict[
+        "('galaxies', 'source')"
+    ]
 
     analysis = al.AnalysisInterferometer(
         dataset=dataset,
@@ -684,7 +617,7 @@ def source_pix_1(
                         pixels=image_plane_mesh_grid.shape[0] - edge_pixels_total,
                         zeroed_pixels=edge_pixels_total,
                     ),
-                    regularization=al.reg.ConstantSplit,
+                    regularization=al.reg.AdaptSplit,
                 ),
             ),
         ),
@@ -710,7 +643,7 @@ __SOURCE PIX PIPELINE 2__
 
 Identical to `slam_start_here.py`, except the source pixelization uses a Delaunay mesh.
 
-The `source_pix_2` search uses a `Hilbert` image-mesh to place the final Delaunay mesh pixels, which adapts
+The `source_pix_2` search uses a `HilbertSNR` image-mesh to place the final Delaunay mesh pixels, which adapts
 the mesh to the source morphology using the high-quality adapt images from search 1.
 """
 
@@ -724,50 +657,22 @@ def source_pix_2(
     settings,
     n_batch: int = 20,
 ) -> af.Result:
-    galaxy_image_name_dict = al.galaxy_name_image_dict_via_result_from(
-        result=source_pix_result_1, use_model_images=True
-    )
-
-    # Clip the source adapt image at the S/N 3.0 contour (see __Adapt Image S/N Cap (Interferometer)__ above).
-    adapt_image_snr_cap = 3.0
-
-    source_adapt_image = galaxy_image_name_dict["('galaxies', 'source')"].copy()
-    sigma_pix = np.sqrt(0.5 * np.sum(np.abs(dataset.noise_map.array) ** 2))
-    dirty_source = dataset.transformer.image_from(
-        visibilities=dataset.transformer.visibilities_from(image=source_adapt_image)
-    )
-    above_cap = source_adapt_image.array[
-        dirty_source.array / sigma_pix > adapt_image_snr_cap
-    ]
-    if above_cap.size:
-        source_adapt_image[source_adapt_image > above_cap.min()] = above_cap.min()
-    else:
-        print(
-            "Adapt image S/N cap not applied: no pixel reaches S/N 3.0 in the dirty image."
-        )
-    galaxy_image_name_dict["('galaxies', 'source')"] = source_adapt_image
-
-    image_mesh = al.image_mesh.Hilbert(pixels=1000, weight_power=3.5, weight_floor=0.01)
-
-    image_plane_mesh_grid = image_mesh.image_plane_mesh_grid_from(
-        mask=dataset.mask, adapt_data=source_adapt_image
-    )
-
+    # One call: each galaxy's S/N map from `source_pix_result_1`, the source's image-plane mesh drawn
+    # from its S/N map (edge points included), and the soft S/N maps the adaptive
+    # regularization adapts to (see __Adapt Images__ above).
     edge_pixels_total = 30
 
-    image_plane_mesh_grid = al.image_mesh.append_with_circle_edge_points(
-        image_plane_mesh_grid=image_plane_mesh_grid,
-        centre=dataset.mask.mask_centre,
-        radius=mask_radius + dataset.mask.pixel_scale / 2.0,
-        n_points=edge_pixels_total,
+    image_mesh = al.image_mesh.HilbertSNR(pixels=1000, edge_pixels=edge_pixels_total)
+
+    adapt_images = al.AdaptImages.from_result(
+        result=source_pix_result_1,
+        image_mesh={"source": image_mesh},
+        mask=dataset.mask,
     )
 
-    adapt_images = al.AdaptImages(
-        galaxy_name_image_dict=galaxy_image_name_dict,
-        galaxy_name_image_plane_mesh_grid_dict={
-            "('galaxies', 'source')": image_plane_mesh_grid
-        },
-    )
+    image_plane_mesh_grid = adapt_images.galaxy_name_image_plane_mesh_grid_dict[
+        "('galaxies', 'source')"
+    ]
 
     analysis = al.AnalysisInterferometer(
         dataset=dataset,
@@ -830,31 +735,12 @@ def mass_total(
     # Total mass model for the lens galaxy.
     mass = af.Model(al.mp.PowerLaw)
 
-    galaxy_image_name_dict = al.galaxy_name_image_dict_via_result_from(
-        result=source_pix_result_1, use_model_images=True
-    )
-
-    # Clip the source adapt image at the S/N 3.0 contour (see __Adapt Image S/N Cap (Interferometer)__ above).
-    adapt_image_snr_cap = 3.0
-
-    source_adapt_image = galaxy_image_name_dict["('galaxies', 'source')"].copy()
-    sigma_pix = np.sqrt(0.5 * np.sum(np.abs(dataset.noise_map.array) ** 2))
-    dirty_source = dataset.transformer.image_from(
-        visibilities=dataset.transformer.visibilities_from(image=source_adapt_image)
-    )
-    above_cap = source_adapt_image.array[
-        dirty_source.array / sigma_pix > adapt_image_snr_cap
-    ]
-    if above_cap.size:
-        source_adapt_image[source_adapt_image > above_cap.min()] = above_cap.min()
-    else:
-        print(
-            "Adapt image S/N cap not applied: no pixel reaches S/N 3.0 in the dirty image."
-        )
-    galaxy_image_name_dict["('galaxies', 'source')"] = source_adapt_image
-
+    # The soft S/N maps of `source_pix_result_1` for the adaptive regularization; the mesh is the earlier
+    # pixelized fit's (see __Adapt Images__ above).
     adapt_images = al.AdaptImages(
-        galaxy_name_image_dict=galaxy_image_name_dict,
+        galaxy_name_image_dict=al.soft_snr_maps_from(
+            al.galaxy_snr_maps_from(result=source_pix_result_1)
+        ),
         galaxy_name_image_plane_mesh_grid_dict=(
             source_pix_result_2.analysis.adapt_images.galaxy_name_image_plane_mesh_grid_dict
         ),
