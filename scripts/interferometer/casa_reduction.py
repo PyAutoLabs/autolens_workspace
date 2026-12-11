@@ -279,6 +279,13 @@ __UV Wavelengths__
 needs `(u, v)` in **wavelengths**, so we multiply by `frequency / c` for each
 channel. This produces a `(2, n_chan, n_vis)` array of u, v wavelengths, which
 is later reshaped to `(n_vis_total, 2)` once you flatten over channels.
+
+Export `UVW` and the visibilities exactly as the measurement set stores them: do
+not negate `u` or `v` or conjugate the visibilities. PyAutoLens uses the
+measurement-set sign convention and handles the sign of `v` itself, so dirty
+images, model images and fitted centres and angles come out with north up and
+east to the left. If you negated `v` by hand to make an earlier version look
+right, remove that step.
 """
 
 
@@ -432,10 +439,12 @@ __Troubleshooting__
 
 - **`uv_wavelengths` values look way too big/small** — you forgot the
   metres → wavelengths conversion, or you used the wrong frequency column.
-- **Dirty image is offset / upside-down** — the `(u, v)` sign convention or
-  the `(y, x)` axis order may disagree with your real-space mask. Plot the
-  dirty image with `aplt.subplot_interferometer_dirty_images` as a sanity
-  check.
+- **Dirty image is offset** — the source may not sit at the phase centre, or
+  the real-space mask may not cover it. Plot the dirty image with
+  `aplt.subplot_interferometer_dirty_images` as a sanity check.
+- **Dirty image is mirrored or upside-down** — check that `u` and `v` were
+  exported unchanged from `UVW`, with no sign change or conjugation (see
+  `__UV Wavelengths__` above).
 - **Sigmas produce a flat chi-squared map** — you probably forgot `statwt`.
 - **n_vis is enormous** — ensure you are using `TransformerNUFFT` (the default
   recommendation, backed by JAX-native `nufftax`). It scales to many millions
