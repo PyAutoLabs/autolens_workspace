@@ -564,6 +564,7 @@ __SOURCE LP PIPELINE__
 Identical to `slam_start_here.py`.
 """
 
+
 def source_lp(
     settings_search: af.SettingsSearch,
     dataset,
@@ -617,6 +618,7 @@ def source_lp(
 
     return search.fit(model=model, analysis=analysis, **settings_search.fit_dict)
 
+
 """
 __SOURCE PIX PIPELINE 1__
 
@@ -625,6 +627,7 @@ Identical to `slam_start_here.py`, except the source pixelization uses a Delauna
 The `source_pix_1` search uses an `Overlay` image-mesh to place the initial Delaunay mesh pixels, with
 additional edge points added around the mask boundary to ensure full coverage.
 """
+
 
 def source_pix_1(
     settings_search: af.SettingsSearch,
@@ -701,6 +704,7 @@ def source_pix_1(
 
     return search.fit(model=model, analysis=analysis, **settings_search.fit_dict)
 
+
 """
 __SOURCE PIX PIPELINE 2__
 
@@ -709,6 +713,7 @@ Identical to `slam_start_here.py`, except the source pixelization uses a Delauna
 The `source_pix_2` search uses a `HilbertSNR` image-mesh to place the final Delaunay mesh pixels, which adapts
 the mesh to the source morphology using the high-quality adapt images from search 1.
 """
+
 
 def source_pix_2(
     settings_search: af.SettingsSearch,
@@ -774,11 +779,13 @@ def source_pix_2(
 
     return search.fit(model=model, analysis=analysis, **settings_search.fit_dict)
 
+
 """
 __LIGHT LP PIPELINE__
 
 Identical to `slam_start_here.py`.
 """
+
 
 def light_lp(
     settings_search: af.SettingsSearch,
@@ -839,11 +846,13 @@ def light_lp(
 
     return search.fit(model=model, analysis=analysis, **settings_search.fit_dict)
 
+
 """
 __MASS TOTAL PIPELINE__
 
 Identical to `slam_start_here.py`.
 """
+
 
 def mass_total(
     settings_search: af.SettingsSearch,
@@ -910,6 +919,7 @@ def mass_total(
     )
 
     return search.fit(model=model, analysis=analysis, **settings_search.fit_dict)
+
 
 dataset_name = "simple"
 dataset_path = Path("dataset") / "imaging" / dataset_name

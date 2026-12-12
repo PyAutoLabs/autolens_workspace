@@ -158,9 +158,7 @@ for i, centre in enumerate(main_lens_centres):
         mass=mass,
     )
 
-field = af.Model(
-    al.MassField, redshift=z_group, shear=af.Model(al.mp.ExternalShear)
-)
+field = af.Model(al.MassField, redshift=z_group, shear=af.Model(al.mp.ExternalShear))
 
 extra_galaxies_list = []
 

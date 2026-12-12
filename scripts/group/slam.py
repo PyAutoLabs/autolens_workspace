@@ -115,12 +115,14 @@ import autofit as af
 import autolens as al
 import autolens.plot as aplt
 
+
 def _load_centres(path):
     """Load a centres JSON file, returning an empty list if the file is absent."""
     try:
         return al.Grid2DIrregular(al.from_json(file_path=path))
     except FileNotFoundError:
         return al.Grid2DIrregular([])
+
 
 """
 __SOURCE LP PIPELINE 0__
@@ -132,6 +134,7 @@ Fits multiple main-lens galaxies (`lens_0`, `lens_1`, ...) under `galaxies`, ext
 under `extra_galaxies`, and scaling galaxies under `scaling_galaxies`. `n_live` scales with
 the total number of galaxies across all three categories.
 """
+
 
 def source_lp_0(
     dataset,
@@ -218,6 +221,7 @@ def source_lp_0(
 
     return search.fit(model=model, analysis=analysis, **settings_search.fit_dict)
 
+
 """
 __SOURCE LP PIPELINE 1__
 
@@ -232,6 +236,7 @@ masses follow the reference-anchored relation `sigma = sigma_ref * (L / L_ref)^0
 truncation `r_cut = r_cut_ref * (L / L_ref)^0.7`), the reference luminosity fixed to the
 brightest main lens (BGG).
 """
+
 
 def source_lp_1(
     dataset,
@@ -426,6 +431,7 @@ def source_lp_1(
 
     return search.fit(model=model, analysis=analysis, **settings_search.fit_dict)
 
+
 """
 __SOURCE PIX PIPELINE 1__
 
@@ -445,6 +451,7 @@ soft S/N maps the adaptive regularization adapts to. `HilbertSNR` works in absol
 starve fainter multiply-imaged features of source pixels and no S/N cap is needed.
 """
 
+
 def source_pix_1(
     dataset,
     mask,
@@ -463,7 +470,9 @@ def source_pix_1(
     # One call: each galaxy's S/N map from `source_lp_result_1`, the source's image-plane mesh drawn
     # from its S/N map (edge points included), and the soft S/N maps the adaptive
     # regularization adapts to (see __Adapt Images__ above).
-    image_mesh = al.image_mesh.HilbertSNR(pixels=hilbert_pixels, edge_pixels=edge_pixels_total)
+    image_mesh = al.image_mesh.HilbertSNR(
+        pixels=hilbert_pixels, edge_pixels=edge_pixels_total
+    )
 
     adapt_images = al.AdaptImages.from_result(
         result=source_lp_result_1,
@@ -545,6 +554,7 @@ def source_pix_1(
     result = search.fit(model=model, analysis=analysis, **settings_search.fit_dict)
     return result, dataset, adapt_images
 
+
 """
 __SOURCE PIX PIPELINE 2__
 
@@ -567,6 +577,7 @@ source fit of the SOURCE LP PIPELINE, which does not yet trace the lensed source
 over-sampling.
 """
 
+
 def source_pix_2(
     dataset,
     mask,
@@ -586,9 +597,13 @@ def source_pix_2(
     # One call: each galaxy's S/N map from `source_pix_result_1`, the source's image-plane mesh drawn
     # from its S/N map (edge points included), and the soft S/N maps the adaptive
     # regularization adapts to (see __Adapt Images__ above).
-    source_image_raw = al.galaxy_snr_maps_from(result=source_pix_result_1)["('galaxies', 'source')"]
+    source_image_raw = al.galaxy_snr_maps_from(result=source_pix_result_1)[
+        "('galaxies', 'source')"
+    ]
 
-    image_mesh = al.image_mesh.HilbertSNR(pixels=hilbert_pixels, edge_pixels=edge_pixels_total)
+    image_mesh = al.image_mesh.HilbertSNR(
+        pixels=hilbert_pixels, edge_pixels=edge_pixels_total
+    )
 
     adapt_images = al.AdaptImages.from_result(
         result=source_pix_result_1,
@@ -667,6 +682,7 @@ def source_pix_2(
     result = search.fit(model=model, analysis=analysis, **settings_search.fit_dict)
     return result, dataset, adapt_images
 
+
 """
 __LIGHT LP PIPELINE__
 
@@ -674,6 +690,7 @@ Identical to `light_lp` in `slam_start_here.py`, except extra galaxies receive a
 MGE bulge (centred on the `source_pix[1]` mass centre) with mass fixed from `source_pix[1]`,
 and scaling galaxies are fully fixed from `source_pix[2]`.
 """
+
 
 def light_lp(
     dataset,
@@ -770,6 +787,7 @@ def light_lp(
 
     return search.fit(model=model, analysis=analysis, **settings_search.fit_dict)
 
+
 """
 __MASS TOTAL PIPELINE__
 
@@ -778,6 +796,7 @@ luminosity-bounded, truncated `dPIEMassSph` mass (using `light[1]` luminosities)
 galaxies receive a new shared luminosity scaling relation, both paired with their fixed
 `light[1]` bulge.
 """
+
 
 def mass_total(
     dataset,
@@ -947,6 +966,7 @@ def mass_total(
     )
 
     return search.fit(model=model, analysis=analysis, **settings_search.fit_dict)
+
 
 """
 __Dataset__

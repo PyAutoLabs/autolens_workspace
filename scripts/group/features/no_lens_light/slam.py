@@ -69,12 +69,14 @@ import autofit as af
 import autolens as al
 import autolens.plot as aplt
 
+
 def _load_centres(path):
     """Load a centres JSON file, returning an empty list if the file is absent."""
     try:
         return al.Grid2DIrregular(al.from_json(file_path=path))
     except FileNotFoundError:
         return al.Grid2DIrregular([])
+
 
 """
 __SOURCE LP PIPELINE__
@@ -87,6 +89,7 @@ Multiple main-lens galaxies each get an `Isothermal` mass; the group's one `Exte
 Extra galaxies get tidally truncated `dPIEMassSph` profiles (the group/cluster convention) with a
 free `sigma` and fixed truncation.
 """
+
 
 def source_lp(
     dataset,
@@ -164,6 +167,7 @@ def source_lp(
 
     return search.fit(model=model, analysis=analysis, **settings_search.fit_dict)
 
+
 """
 __SOURCE PIX PIPELINE 1__
 
@@ -178,6 +182,7 @@ source's image-plane mesh drawn from its S/N map by the `HilbertSNR` image mesh 
 soft S/N maps the adaptive regularization adapts to. `HilbertSNR` works in absolute S/N, so a bright peak cannot
 starve fainter multiply-imaged features of source pixels and no S/N cap is needed.
 """
+
 
 def source_pix_1(
     dataset,
@@ -196,7 +201,9 @@ def source_pix_1(
     # One call: each galaxy's S/N map from `source_lp_result`, the source's image-plane mesh drawn
     # from its S/N map (edge points included), and the soft S/N maps the adaptive
     # regularization adapts to (see __Adapt Images__ above).
-    image_mesh = al.image_mesh.HilbertSNR(pixels=hilbert_pixels, edge_pixels=edge_pixels_total)
+    image_mesh = al.image_mesh.HilbertSNR(
+        pixels=hilbert_pixels, edge_pixels=edge_pixels_total
+    )
 
     adapt_images = al.AdaptImages.from_result(
         result=source_lp_result,
@@ -270,6 +277,7 @@ def source_pix_1(
     result = search.fit(model=model, analysis=analysis, **settings_search.fit_dict)
     return result, dataset, adapt_images
 
+
 """
 __SOURCE PIX PIPELINE 2__
 
@@ -291,6 +299,7 @@ source fit of the SOURCE LP PIPELINE, which does not yet trace the lensed source
 over-sampling.
 """
 
+
 def source_pix_2(
     dataset,
     mask,
@@ -309,9 +318,13 @@ def source_pix_2(
     # One call: each galaxy's S/N map from `source_pix_result_1`, the source's image-plane mesh drawn
     # from its S/N map (edge points included), and the soft S/N maps the adaptive
     # regularization adapts to (see __Adapt Images__ above).
-    source_image_raw = al.galaxy_snr_maps_from(result=source_pix_result_1)["('galaxies', 'source')"]
+    source_image_raw = al.galaxy_snr_maps_from(result=source_pix_result_1)[
+        "('galaxies', 'source')"
+    ]
 
-    image_mesh = al.image_mesh.HilbertSNR(pixels=hilbert_pixels, edge_pixels=edge_pixels_total)
+    image_mesh = al.image_mesh.HilbertSNR(
+        pixels=hilbert_pixels, edge_pixels=edge_pixels_total
+    )
 
     adapt_images = al.AdaptImages.from_result(
         result=source_pix_result_1,
@@ -384,6 +397,7 @@ def source_pix_2(
     result = search.fit(model=model, analysis=analysis, **settings_search.fit_dict)
     return result, dataset, adapt_images
 
+
 """
 __MASS TOTAL PIPELINE__
 
@@ -392,6 +406,7 @@ Extra galaxies receive new bounded Einstein radii.
 
 Note: there is **no** `light_lp` stage in this pipeline because there is no lens light to refit.
 """
+
 
 def mass_total(
     dataset,
@@ -478,6 +493,7 @@ def mass_total(
     )
 
     return search.fit(model=model, analysis=analysis, **settings_search.fit_dict)
+
 
 """
 __Dataset__
