@@ -466,7 +466,7 @@
       "simulator.py",
       "start_here.py"
     ],
-    "notebook": null,
+    "notebook": "notebooks/group/features/advanced/los_halos/modeling.ipynb",
     "path": "scripts/group/features/advanced/los_halos/modeling.py",
     "summary": "Read the [feature introduction](https://github.com/PyAutoLabs/autolens_workspace/blob/main/notebooks/group/features/advanced/los_halos/start_here.ipynb) for the shared concepts and a guide to the examples.",
     "title": "Modeling Features (Group): Line-of-Sight Halos"
@@ -491,7 +491,7 @@
       "scripts/imaging/features/advanced/los_halos/simulator.py",
       "start_here.py"
     ],
-    "notebook": null,
+    "notebook": "notebooks/group/features/advanced/los_halos/simulator.ipynb",
     "path": "scripts/group/features/advanced/los_halos/simulator.py",
     "summary": "Read the [feature introduction](https://github.com/PyAutoLabs/autolens_workspace/blob/main/notebooks/group/features/advanced/los_halos/start_here.ipynb) for the shared concepts and a guide to the examples.",
     "title": "Simulator: Group Line-of-Sight Halos"
@@ -505,7 +505,7 @@
       "modeling.py",
       "simulator.py"
     ],
-    "notebook": null,
+    "notebook": "notebooks/group/features/advanced/los_halos/start_here.ipynb",
     "path": "scripts/group/features/advanced/los_halos/start_here.py",
     "summary": "A group-scale lens is seen through a crowded field. Some of the galaxies near the arcs belong to the group; others only lie along the same line of sight, in front of or behind it. Both kinds deflect the light from the source, but not in the same way. This folder shows how to tell them apart in a lens model and what changes when you do.",
     "title": "Features: Line-of-Sight Halos (Group)"
@@ -890,7 +890,7 @@
       "group/features/advanced/subhalo/detect/start_here.py",
       "imaging/features/advanced/subhalo/sensitivity/start_here.py"
     ],
-    "notebook": null,
+    "notebook": "notebooks/group/features/advanced/subhalo/sensitivity/start_here.ipynb",
     "path": "scripts/group/features/advanced/subhalo/sensitivity/start_here.py",
     "summary": "**Where in a group-scale lens could a dark matter subhalo have been detected?**",
     "title": "Sensitivity Mapping: Group"
