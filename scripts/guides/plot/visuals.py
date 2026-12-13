@@ -100,7 +100,7 @@ lens_calc_x2 = al.LensCalc.from_tracer(tracer=tracer_x2)
 
 dataset_path = Path("dataset") / "imaging" / "slacs1430+4105"
 data_path = dataset_path / "data.fits"
-data = al.Array2D.from_fits(file_path=data_path, hdu=0, pixel_scales=0.03)
+data = al.Array2D.from_fits(file_path=data_path, hdu=0, pixel_scales=0.05)
 
 """
 __Critical Curves__

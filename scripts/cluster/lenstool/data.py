@@ -403,9 +403,12 @@ print("Wrote point_datasets.csv, members.csv, mass.csv (149 dPIEMass rows).")
 """
 __Image Cutout__
 
-A 220" cutout of the RELICS F814W mosaic centred on the Lenstool reference coordinate, stored
-**flipped in x** so that array coordinates match the Lenstool frame defined above (x positive
-toward West). The cutout exists purely for visualization — none of the modeling uses pixel data.
+A 220" cutout of the RELICS F814W mosaic centred on the Lenstool reference coordinate. The mosaic
+is north-up (``ORIENTAT = 0``, ``CD1_1 < 0``): its columns already run toward West and its rows,
+in FITS order, run toward North, so the cutout is written unflipped together with the mosaic's WCS
+(``CRPIX`` shifted to the cutout). Loaded with ``orientation="wcs"`` (or ``"north_up"``) its array
+coordinates match the Lenstool frame defined above (x positive toward West, y toward North). The
+cutout exists purely for visualization — none of the modeling uses pixel data.
 """
 cutout_path = DATASET_PATH / "data.fits"
 
@@ -428,19 +431,43 @@ elif not cutout_path.exists():
 
     with fits.open(mosaic_path) as hdul:
         data = hdul[0].data
-        wcs = WCS(hdul[0].header)
+        mosaic_header = hdul[0].header.copy()
+        wcs = WCS(mosaic_header)
 
     x_pix, y_pix = wcs.world_to_pixel_values(REFERENCE_RA, REFERENCE_DEC)
     half = int(CUTOUT_ARCSEC / 2.0 / PIXEL_SCALE)
     y0, x0 = int(round(float(y_pix))), int(round(float(x_pix)))
     cutout = data[y0 - half : y0 + half, x0 - half : x0 + half]
 
-    # Flip x so +x points West, matching the Lenstool relative frame.
-    cutout = cutout[:, ::-1]
-
+    # No flip: the RELICS columns already run toward West. Keep the mosaic's WCS, with the
+    # reference pixel moved to the cutout, so the file is self-describing.
     header = fits.Header()
+    for key in (
+        "WCSAXES",
+        "CTYPE1",
+        "CTYPE2",
+        "CUNIT1",
+        "CUNIT2",
+        "CRVAL1",
+        "CRVAL2",
+        "CRPIX1",
+        "CRPIX2",
+        "CD1_1",
+        "CD1_2",
+        "CD2_1",
+        "CD2_2",
+        "RADESYS",
+        "EQUINOX",
+        "LONPOLE",
+        "LATPOLE",
+        "ORIENTAT",
+    ):
+        if key in mosaic_header:
+            header[key] = mosaic_header[key]
+    header["CRPIX1"] = mosaic_header["CRPIX1"] - (x0 - half)
+    header["CRPIX2"] = mosaic_header["CRPIX2"] - (y0 - half)
     header["PIXSCALE"] = PIXEL_SCALE
-    header["COMMENT"] = "RELICS F814W cutout in the Lenstool relative frame (+x West)"
+    header["COMMENT"] = "RELICS F814W cutout, north-up FITS order (+x West, +y North)"
     fits.PrimaryHDU(cutout.astype(np.float32), header=header).writeto(
         cutout_path, overwrite=True
     )

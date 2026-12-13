@@ -26,6 +26,16 @@ VizieR catalogue `J/A+A/670/A60`:
   `pandora_image.py` uses the FITS WCS to orient the pixels and place the
   catalogue origin at the reference pixel.
 
+## Frame
+
+The CSVs use an **east-positive** frame: `x` is the RA offset toward the east
+and `y` the Dec offset toward the north, in arc-seconds about the core. This is
+the opposite `x` sense to the usual PyAutoLens sky frame (`+x` west), and the
+weak-lensing examples use the same east-positive convention. `data.fits` is
+read with raw astropy in `pandora_image.py`, which orients the pixels into this
+frame from the WCS; it does not go through `Array2D.from_fits`, so the
+library's `orientation` setting does not apply to it.
+
 `prep.py` regenerates the CSVs from VizieR. The multiple-image and member
 catalogues are © the original authors; cite Bergamini et al. 2023 (and for
 the HFF data, Lotz et al. 2017) in any publication using them.
