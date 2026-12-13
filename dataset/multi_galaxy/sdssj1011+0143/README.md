@@ -56,6 +56,13 @@ Total: **696 KB**. There is no `mask_extra_galaxies.fits` — see *Extra galaxie
   is what a FITS viewer shows, not its mirror image.
 - Lens modelling is indifferent to the orientation, so the frame is left
   unrotated rather than resampled; resampling would correlate the noise further.
+- **Frame stamp.** The committed FITS files are therefore **not north-up**: they
+  are already in PyAutoLens row order and rotated about 71 degrees from
+  north-up. Each carries the header card `PYROWS = 'NATIVE'`, so PyAutoLens
+  loads it exactly as stored, whatever `orientation` default is in use; reading
+  it as a standard north-up FITS would mirror it. An independent check (matching
+  the image against a north-up survey cut-out over rotation and row order,
+  North-up dataset audit, 2026-12-13) recovers the same 71 degree rotation.
 
 ## Measured quantities
 

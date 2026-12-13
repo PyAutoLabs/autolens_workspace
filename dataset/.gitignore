@@ -7,3 +7,8 @@
 !multi_galaxy/sdssj1011+0143/
 !multi_galaxy/sdssj1011+0143/**
 multi_galaxy/sdssj1011+0143/__pycache__/
+!imaging/
+!imaging/cosmos_web_ring/
+!imaging/cosmos_web_ring/**
+!imaging/slacs1430+4105/
+!imaging/slacs1430+4105/**
