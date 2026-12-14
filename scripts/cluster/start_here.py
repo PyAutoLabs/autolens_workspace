@@ -420,9 +420,14 @@ af.ModelPlotter(model).figure()
 """
 __Analysis + Factor Graph__
 
-We create one ``AnalysisPoint`` per dataset. Each analysis owns its dataset's log-likelihood; the
-factor graph combines them all into a single global model fit. The total log likelihood is the sum of
-the per-dataset log likelihoods.
+We create one ``AnalysisPoint`` per dataset with ``al.AnalysisPoint.list_from``. Each analysis owns its
+dataset's log-likelihood; the factor graph combines them all into a single global model fit. The total
+log likelihood is the sum of the per-dataset log likelihoods.
+
+``list_from`` also lets the analyses share their ray-tracing: the lens model is traced once for every
+family's observed positions, rather than once per family. The compiled likelihood therefore does not
+grow with the number of families, which keeps JAX compilation short for a cluster with many of them.
+The results and figures are still produced per family.
 
 ``fit_positions_cls=al.FitPositionsSourceSolved`` selects the solved source-plane chi-squared: observed
 positions are back-traced to each source's plane and the source centre is solved analytically, with no
@@ -437,18 +442,15 @@ their image-count penalties and the benchmark evidence — it also records why t
 (gradient optimizers underperform on cluster source-plane objectives).
 
 The factor-graph API is what enables cluster-scale modeling with multiple sources at different
-redshifts — every source's positions contribute to the same global model, and the multi-plane
-ray-tracing happens inside each dataset's likelihood evaluation.
+redshifts — every source's positions contribute to the same global model, and each family's
+positions are traced to its own source redshift.
 """
-analysis_list = [
-    al.AnalysisPoint(
-        dataset=dataset,
-        solver=solver,
-        image=data,
-        fit_positions_cls=al.FitPositionsSourceSolved,
-    )
-    for dataset in dataset_list
-]
+analysis_list = al.AnalysisPoint.list_from(
+    dataset_list=dataset_list,
+    solver=solver,
+    image=data,
+    fit_positions_cls=al.FitPositionsSourceSolved,
+)
 
 analysis_factor_list = [
     af.AnalysisFactor(prior_model=model, analysis=analysis)

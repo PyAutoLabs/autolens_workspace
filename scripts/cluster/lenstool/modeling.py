@@ -479,8 +479,8 @@ the memory an image-plane cluster fit needs). Lenstool's source-plane modes are 
 alternative; its tensor mode (``forme 8``) is the same as ``al.FitPositionsSource`` with its default
 ``"jacobian"`` weighting (see ``guides/point_solver/pairing.py``).
 
-The search goes through ``AnalysisPoint``; the factor-graph pattern is identical to
-``scripts/cluster/modeling.py``. This is a production-scale job — run it
+The search goes through ``AnalysisPoint.list_from``, so every family shares one trace of the lens
+model; the factor-graph pattern is identical to ``scripts/cluster/modeling.py``. This is a production-scale job — run it
 on real hardware, not in a tutorial session. The result's max-likelihood instance is the PyAutoLens
 equivalent of ``best.par``; compare it to Table 3 of Mahler et al. 2023 and to the reconstruction
 above.
@@ -500,15 +500,12 @@ solver = al.CertifiedPointSolver.for_grid(
     magnification_threshold=0.1,
 )
 
-analysis_list = [
-    al.AnalysisPoint(
-        dataset=dataset,
-        solver=solver,
-        fit_positions_cls=al.FitPositionsImagePairRepeat,
-        cosmology=cosmology,
-    )
-    for dataset in dataset_list
-]
+analysis_list = al.AnalysisPoint.list_from(
+    dataset_list=dataset_list,
+    solver=solver,
+    fit_positions_cls=al.FitPositionsImagePairRepeat,
+    cosmology=cosmology,
+)
 
 import os
 

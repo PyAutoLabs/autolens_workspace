@@ -33,7 +33,7 @@ __Contents__
 - **Name Pairing:** How each ``Point`` model component is paired to its ``PointDataset``.
 - **Search:** Configure the non-linear search used to fit the model.
 - **Live Visual Update:** Push the quick-update image to a live display surface.
-- **Analysis:** Create the ``AnalysisPoint`` objects, one per dataset.
+- **Analysis:** Create the ``AnalysisPoint`` objects, one per dataset, with ``AnalysisPoint.list_from``.
 - **Factor Graph:** Combine per-dataset analyses into one global ``FactorGraphModel``.
 - **Run Times:** Profiling the expected run time of the model-fit.
 - **Output Folder Layout:** Description of the ``output`` folder structure.
@@ -560,8 +560,8 @@ search = af.Nautilus(
 """
 __Analysis__
 
-We create one ``AnalysisPoint`` per dataset. Each defines the ``log_likelihood_function`` Nautilus uses
-to fit the model to that dataset's multiple-image positions.
+We create one ``AnalysisPoint`` per dataset with ``al.AnalysisPoint.list_from``. Each defines the
+``log_likelihood_function`` Nautilus uses to fit the model to that dataset's multiple-image positions.
 
 ``fit_positions_cls=al.FitPositionsSourceSolved`` selects the solved source-plane chi-squared: the
 observed positions are back-traced to each source's plane, the source centre is solved analytically,
@@ -603,15 +603,18 @@ joint likelihood in `jax.vmap(jax.jit(...))`. Cluster point-source fits
 get the largest speedup from JAX on GPU (the multi-plane deflection sum
 over many members dominates runtime). Force NumPy with `use_jax=False`
 when debugging.
+
+Building the analyses with `list_from` lets them share their ray-tracing:
+the lens model is traced once for every family's observed positions,
+rather than once per family. The compiled likelihood therefore does not
+grow with the number of families, which keeps JAX compilation short for
+a cluster with many of them. Results and figures are still per family.
 """
-analysis_list = [
-    al.AnalysisPoint(
-        dataset=dataset,
-        solver=solver,
-        fit_positions_cls=al.FitPositionsSourceSolved,
-    )
-    for dataset in dataset_list
-]
+analysis_list = al.AnalysisPoint.list_from(
+    dataset_list=dataset_list,
+    solver=solver,
+    fit_positions_cls=al.FitPositionsSourceSolved,
+)
 
 """
 __Analysis Factor__
