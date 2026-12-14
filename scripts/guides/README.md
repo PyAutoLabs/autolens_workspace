@@ -17,7 +17,7 @@ most calculations.
 # Folders
 
 - `results`: How to use the results of a **PyAutoLens** model-fit (includes the `database`).
-- `units`: Unit conversions (e.g. angles in arcseconds, flux units to ab magnitude, Cosmology).
+- `units`: Unit conversions (e.g. angles in arcseconds, flux units to ab magnitude, Cosmology) and sky orientation (north-up loading, WCS, position angles).
 - `modeling`: How to customize model-fitting (e.g. non-linear search settings).
 - `plot`: How to plot lensing quantities and results.
 - `hpc`: How to run model-fits on high-performance computing clusters.
