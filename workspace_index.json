@@ -3657,6 +3657,55 @@
   },
   {
     "contents": [
+      "When To Use It",
+      "Model",
+      "Dataset & Mask",
+      "Over Sampling",
+      "Paths",
+      "Model (Search 1)",
+      "Search + Analysis + Model-Fit (Search 1)",
+      "Model (Search 2)",
+      "Search + Analysis + Model-Fit (Search 2)",
+      "Run Time",
+      "Result (Search 2)",
+      "Physical Units",
+      "Errors",
+      "Wrap Up"
+    ],
+    "cross_refs": [
+      "//github.com/PyAutoLabs/autolens_workspace/blob/main/notebooks/imaging/features/advanced/mass_stellar_dark/start_here.ipynb",
+      "/guides/advanced/over_sampling.ipynb",
+      "guides/modeling/chaining.ipynb",
+      "imaging/modeling.py",
+      "imaging/start_here.ipynb"
+    ],
+    "notebook": "notebooks/imaging/features/advanced/mass_stellar_dark/mass_sheet_frame.ipynb",
+    "path": "scripts/imaging/features/advanced/mass_stellar_dark/mass_sheet_frame.py",
+    "summary": "Read the [feature introduction](https://github.com/PyAutoLabs/autolens_workspace/blob/main/notebooks/imaging/features/advanced/mass_stellar_dark/start_here.ipynb) for the shared concepts and a guide to the examples.",
+    "title": "Modeling Features: Mass Sheet Frame"
+  },
+  {
+    "contents": [
+      "Model",
+      "Dataset Paths",
+      "Simulate",
+      "Ray Tracing",
+      "Output",
+      "Visualize",
+      "Tracer json"
+    ],
+    "cross_refs": [
+      "//github.com/PyAutoLabs/autolens_workspace/blob/main/notebooks/imaging/features/advanced/mass_stellar_dark/start_here.ipynb",
+      "autolens_workspace/scripts/imaging/features/advanced/mass_stellar_dark/mass_sheet_frame.py",
+      "imaging/simulator.ipynb"
+    ],
+    "notebook": "notebooks/imaging/features/advanced/mass_stellar_dark/mass_sheet_frame_simulator.ipynb",
+    "path": "scripts/imaging/features/advanced/mass_stellar_dark/mass_sheet_frame_simulator.py",
+    "summary": "Read the [feature introduction](https://github.com/PyAutoLabs/autolens_workspace/blob/main/notebooks/imaging/features/advanced/mass_stellar_dark/start_here.ipynb) for the shared concepts and a guide to the examples.",
+    "title": "Simulator: Mass Sheet Frame"
+  },
+  {
+    "contents": [
       "Advantages & Disadvantages",
       "Model",
       "Dataset & Mask",
@@ -3735,12 +3784,16 @@
       "//github.com/PyAutoLabs/autolens_workspace/blob/main/notebooks/imaging/features/advanced/mass_stellar_dark/chaining.ipynb",
       "//github.com/PyAutoLabs/autolens_workspace/blob/main/notebooks/imaging/features/advanced/mass_stellar_dark/fit.ipynb",
       "//github.com/PyAutoLabs/autolens_workspace/blob/main/notebooks/imaging/features/advanced/mass_stellar_dark/likelihood_function.ipynb",
+      "//github.com/PyAutoLabs/autolens_workspace/blob/main/notebooks/imaging/features/advanced/mass_stellar_dark/mass_sheet_frame.ipynb",
+      "//github.com/PyAutoLabs/autolens_workspace/blob/main/notebooks/imaging/features/advanced/mass_stellar_dark/mass_sheet_frame_simulator.ipynb",
       "//github.com/PyAutoLabs/autolens_workspace/blob/main/notebooks/imaging/features/advanced/mass_stellar_dark/modeling.ipynb",
       "//github.com/PyAutoLabs/autolens_workspace/blob/main/notebooks/imaging/features/advanced/mass_stellar_dark/simulator.ipynb",
       "//github.com/PyAutoLabs/autolens_workspace/blob/main/notebooks/imaging/features/advanced/mass_stellar_dark/slam.ipynb",
       "chaining.py",
       "fit.py",
       "likelihood_function.py",
+      "mass_sheet_frame.py",
+      "mass_sheet_frame_simulator.py",
       "modeling.py",
       "simulator.py",
       "slam.py"

@@ -60,6 +60,9 @@ multi_galaxy/features/advanced/mass_stellar_dark/chaining.py
 # mass-concentration relation) nothing else in this suite reaches. detect/start_here.py is a
 # grid search over a full SLaM pipeline and is left out, like every other slam-style script.
 multi_galaxy/features/advanced/subhalo/simulator.py
+# The MassSheetFrame entry covers the frame, the aperture-normalised stellar and gNFW profiles with a
+# shared dark matter fraction, and the conversion of posterior draws to physical units.
+imaging/features/advanced/mass_stellar_dark/mass_sheet_frame.py
 imaging/features/scaling_relation/modeling.py
 # multi_dataset/start_here.py  # disabled: uses checked-in real data incompatible with PYAUTO_SMALL_DATASETS=1
 multi_dataset/modeling.py
