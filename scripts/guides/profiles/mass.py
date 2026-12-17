@@ -592,17 +592,16 @@ should instead follow the elliptical contours of the mass distribution, which is
 It is also only a perturbation, so add it to a `PowerLaw` with the same `centre`, `ell_comps`,
 `einstein_radius` and `slope`.
 
-Its `multipole_comps` do not mean the same thing as those of `PowerLawMultipole`, so values
-cannot be copied from one to the other:
+Its `multipole_comps` are `(a_m * sin(m * phi_m), a_m * cos(m * phi_m))`:
 
-- They are `(a_m * sin(m * phi_m), a_m * cos(m * phi_m))`, where the angle `phi_m` is measured
-  around the ellipse from its major axis, not from the x-axis of the image.
+- `phi_m` is an angle counter-clockwise from the x-axis of the image, as for `PowerLawMultipole`. It
+  is the angle of the major axis plus the angle of the multipole around the ellipse from that axis.
 - `a_m` is a change in convergence. The fractional change in the radius of the contours is
   `a_m / ((3 - slope) * (slope - 1))`, which equals `a_m` for an isothermal `slope=2.0`.
 
-For m=4, `phi_m = 0` is therefore a pure disky perturbation when `a_m` is positive and a pure boxy
-one when it is negative. Below we add a 5% disky perturbation to the `PowerLaw` above and plot the
-total convergence.
+For m=4, a multipole at the angle of the major axis is disky, and one 45 degrees from it is boxy.
+The major axis of the `PowerLaw` above is at 45 degrees, so below we use `phi_m=45.0` to add a 5%
+disky perturbation, and plot the total convergence.
 """
 multipole_elliptical_m4 = al.mp.PowerLawMultipoleElliptical(
     m=4,
@@ -610,7 +609,7 @@ multipole_elliptical_m4 = al.mp.PowerLawMultipoleElliptical(
     ell_comps=power_law_base.ell_comps,
     einstein_radius=power_law_base.einstein_radius,
     slope=power_law_base.slope,
-    multipole_comps=(0.0, 0.05),
+    multipole_comps=al.convert.multipole_comps_from(k_m=0.05, phi_m=45.0, m=4),
 )
 
 aplt.plot_array(
@@ -623,6 +622,12 @@ aplt.plot_array(
     + multipole_elliptical_m4.convergence_2d_from(grid=grid),
     title="PowerLaw + PowerLawMultipoleElliptical Convergence (disky m=4)",
 )
+
+"""
+`a_m_and_varphi_m_from` returns the amplitude and the angle from the major axis, in degrees. An
+angle of 0 confirms that this multipole is disky:
+"""
+print(multipole_elliptical_m4.a_m_and_varphi_m_from())
 
 """
 In a lens model, link the shared parameters so that the multipole adds only its two
