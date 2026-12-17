@@ -3283,6 +3283,31 @@
     "title": "GUI Preprocessing: Positions"
   },
   {
+    "contents": [
+      "Making The Dataset",
+      "What We Know",
+      "Dataset",
+      "Mask",
+      "Model",
+      "Search",
+      "Result",
+      "Check The Core",
+      "Wrap Up"
+    ],
+    "cross_refs": [
+      "//github.com/PyAutoLabs/autoreduce_workspace/blob/main/scripts/hst_acs/psf.py",
+      "//github.com/PyAutoLabs/autoreduce_workspace/blob/main/scripts/hst_acs/start_here.py",
+      "data_preparation/gui/positions.py",
+      "guides/modeling/slam_start_here.py",
+      "imaging/features/pixelization/modeling.py",
+      "imaging/start_here.py"
+    ],
+    "notebook": "notebooks/imaging/data_preparation/hst_acs_f814w.ipynb",
+    "path": "scripts/imaging/data_preparation/hst_acs_f814w.py",
+    "summary": "F814W on the Advanced Camera for Surveys (ACS) is the filter most Hubble strong lenses were observed in. This script takes a lens reduced with **PyAutoReduce**, our package for turning archive exposures into a dataset, and fits a first lens model to it.",
+    "title": "Data Preparation: HST ACS F814W"
+  },
+  {
     "contents": [],
     "cross_refs": [],
     "notebook": "notebooks/imaging/data_preparation/manual/mask_irregular.ipynb",
@@ -3312,6 +3337,7 @@
       "data_preparation/gui/mask_extra_galaxies.ipynb",
       "data_preparation/gui/mask_extra_galaxies_multi.ipynb",
       "data_preparation/gui/positions.ipynb",
+      "data_preparation/hst_acs_f814w.py",
       "extra_galaxies_centres.py",
       "features/extra_galaxies/modeling.py",
       "imaging/data_preparation/examples/data.ipynb",

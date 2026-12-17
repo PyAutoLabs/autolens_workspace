@@ -4,6 +4,7 @@ dataset (e.g. Hubble Space Telescope) before **PyAutoLens** analysis:
 # Files
 
 - `start_here`: A concise overview of how to prepare CCD imaging data for **PyAutoLens** analysis.
+- `hst_acs_f814w`: Fit a first lens model to a Hubble ACS F814W mosaic made with **PyAutoReduce**.
 
 # Folders
 
