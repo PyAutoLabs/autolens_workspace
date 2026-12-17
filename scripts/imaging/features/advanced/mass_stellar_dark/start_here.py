@@ -86,6 +86,8 @@ __Choose An Example__
 - [simulator.py](https://github.com/PyAutoLabs/autolens_workspace/blob/main/notebooks/imaging/features/advanced/mass_stellar_dark/simulator.ipynb) — Generate the example dataset.
 - [chaining.py](https://github.com/PyAutoLabs/autolens_workspace/blob/main/notebooks/imaging/features/advanced/mass_stellar_dark/chaining.ipynb) — Initialize the stellar mass model from an earlier lens-light fit.
 - [slam.py](https://github.com/PyAutoLabs/autolens_workspace/blob/main/notebooks/imaging/features/advanced/mass_stellar_dark/slam.ipynb) — Follow the staged SLaM fit through to stellar + dark matter modelling.
+- [mass_sheet_frame.py](https://github.com/PyAutoLabs/autolens_workspace/blob/main/notebooks/imaging/features/advanced/mass_stellar_dark/mass_sheet_frame.ipynb) — Measure the inner slope of the dark matter and the split between stars and dark matter with less bias.
+- [mass_sheet_frame_simulator.py](https://github.com/PyAutoLabs/autolens_workspace/blob/main/notebooks/imaging/features/advanced/mass_stellar_dark/mass_sheet_frame_simulator.ipynb) — Generate the dataset fitted by mass_sheet_frame.py.
 
 The links open notebook versions. The corresponding Python scripts are in this folder; run them from the workspace root.
 """

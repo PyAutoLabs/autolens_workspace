@@ -46,6 +46,16 @@ magnification: true
 # magzero is not required.
 effective_einstein_radius: true
 
+# mass_sheet_frame_lambda0 — the factor which takes the shear and the
+# source-plane lengths of a fit with a MassSheetFrame to physical units.
+# NaN if the lens has no frame. magzero is not required.
+mass_sheet_frame_lambda0: false
+
+# mass_sheet_frame_m_ap_physical — the projected mass of the physical lens
+# inside the theta_ap of its MassSheetFrame, in angular units (arcsec^2).
+# NaN if the lens has no frame. magzero is not required.
+mass_sheet_frame_m_ap_physical: false
+
 # autogalaxy library default (loaded by autonerves into the same `latent`
 # conf node) — explicitly disabled here to silence the cross-library
 # "unknown latent" warning that would otherwise fire on every fit.
