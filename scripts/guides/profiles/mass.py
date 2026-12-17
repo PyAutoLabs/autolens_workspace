@@ -39,6 +39,8 @@ __Contents__
   and drop it into a `Tracer` to produce a lensed image.
 - **Multipole Mass Profile:** `PowerLawMultipole` — m=3 / m=4 Fourier perturbation on the
   power-law convergence, the lensing counterpart of `lp.SersicMultipole`.
+- **Elliptical Multipole Mass Profile:** `PowerLawMultipoleElliptical` — m=1 / m=3 / m=4
+  perturbation that follows the elliptical contours of a `PowerLaw`.
 - **Remaining Profiles Walkthrough:** Compact `convergence_2d_from` block for every total
   profile not yet shown.
 - **Follow-Up:** Pointer to `light_and_mass_profiles.py` for stellar / dark / lmp coverage.
@@ -98,7 +100,8 @@ __All Mass Profiles (Survey)__
 - `al.mp.*` mass sheets — `ExternalShear`, `MassSheet`, `ExternalPotential`.  Global
   perturbations representing line-of-sight contributions.
 - `al.mp.*` multipoles — `PowerLawMultipole`, the m=3 / m=4 angular extension of the power-
-  law family.
+  law family, and `PowerLawMultipoleElliptical`, the m=1 / m=3 / m=4 version that follows the
+  elliptical contours of the power law.
 - `al.mp.*` point masses — `PointMass`, `SMBH`, `SMBHBinary` — delta-function-like sources
   for microlensing and central black holes.
 
@@ -144,6 +147,7 @@ external_potential = al.mp.ExternalPotential()
 
 # Multipole — power-law angular extension
 power_law_multipole = al.mp.PowerLawMultipole()
+power_law_multipole_elliptical = al.mp.PowerLawMultipoleElliptical()
 
 # Point masses — microlensing and supermassive black holes
 point_mass = al.mp.PointMass()
@@ -578,6 +582,71 @@ Two practical notes on the multipole:
 Plugging `PowerLawMultipole` into the `af.Model` / `af.Collection` / `Galaxy` / `Tracer`
 pattern shown above works exactly as it did for the plain `Isothermal` — the multipole
 components are picked up as priors automatically.
+
+__Elliptical Multipole Mass Profile__
+
+`PowerLawMultipole` defines its perturbation on circles. For a flattened lens the perturbation
+should instead follow the elliptical contours of the mass distribution, which is what
+`PowerLawMultipoleElliptical` does. It supports m=1, m=3 and m=4, and any slope between 1 and 3.
+
+It is also only a perturbation, so add it to a `PowerLaw` with the same `centre`, `ell_comps`,
+`einstein_radius` and `slope`.
+
+Its `multipole_comps` do not mean the same thing as those of `PowerLawMultipole`, so values
+cannot be copied from one to the other:
+
+- They are `(a_m * sin(m * phi_m), a_m * cos(m * phi_m))`, where the angle `phi_m` is measured
+  around the ellipse from its major axis, not from the x-axis of the image.
+- `a_m` is a change in convergence. The fractional change in the radius of the contours is
+  `a_m / ((3 - slope) * (slope - 1))`, which equals `a_m` for an isothermal `slope=2.0`.
+
+For m=4, `phi_m = 0` is therefore a pure disky perturbation when `a_m` is positive and a pure boxy
+one when it is negative. Below we add a 5% disky perturbation to the `PowerLaw` above and plot the
+total convergence.
+"""
+multipole_elliptical_m4 = al.mp.PowerLawMultipoleElliptical(
+    m=4,
+    centre=power_law_base.centre,
+    ell_comps=power_law_base.ell_comps,
+    einstein_radius=power_law_base.einstein_radius,
+    slope=power_law_base.slope,
+    multipole_comps=(0.0, 0.05),
+)
+
+aplt.plot_array(
+    array=multipole_elliptical_m4.convergence_2d_from(grid=grid),
+    title="PowerLawMultipoleElliptical Convergence (m=4 perturbation only)",
+)
+
+aplt.plot_array(
+    array=power_law_base.convergence_2d_from(grid=grid)
+    + multipole_elliptical_m4.convergence_2d_from(grid=grid),
+    title="PowerLaw + PowerLawMultipoleElliptical Convergence (disky m=4)",
+)
+
+"""
+In a lens model, link the shared parameters so that the multipole adds only its two
+`multipole_comps` as free parameters:
+"""
+mass = af.Model(al.mp.PowerLaw)
+
+multipole = af.Model(al.mp.PowerLawMultipoleElliptical)
+multipole.m = 4
+multipole.centre = mass.centre
+multipole.ell_comps = mass.ell_comps
+multipole.einstein_radius = mass.einstein_radius
+multipole.slope = mass.slope
+
+lens = af.Model(al.Galaxy, redshift=0.5, mass=mass, multipole=multipole)
+
+print(lens.info)
+
+"""
+To fit more than one order, add one `PowerLawMultipoleElliptical` per order and link each of them
+in the same way.
+
+The solvers behind this profile were developed by Leon Roman Ecker in the `eplmp` package. Their
+accuracy has been checked for axis ratios of 0.3 and above.
 
 __Remaining Profiles Walkthrough__
 
