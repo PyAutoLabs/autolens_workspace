@@ -4,6 +4,7 @@ imaging/fit.py
 # imaging/data_preparation/start_here.py  # disabled: no auto-simulation, depends on imaging/modeling.py dataset (race condition in parallel)
 # Real Hubble data committed with the workspace; it declares `ENV: full_datasets`, so the 15x15 cap never applies.
 imaging/data_preparation/hst_acs_f814w.py
+imaging/data_preparation/hst_wfc3_ir_f160w.py
 # interferometer/start_here.py  # disabled: uses checked-in real data incompatible with PYAUTO_SMALL_DATASETS=1
 interferometer/modeling.py
 interferometer/features/scaling_relation/modeling.py

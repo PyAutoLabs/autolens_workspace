@@ -3308,6 +3308,31 @@
     "title": "Data Preparation: HST ACS F814W"
   },
   {
+    "contents": [
+      "Making The Dataset",
+      "What We Know",
+      "Datasets",
+      "Masks",
+      "Model",
+      "Search",
+      "Result",
+      "Check The Core",
+      "Wrap Up"
+    ],
+    "cross_refs": [
+      "//github.com/PyAutoLabs/autoreduce_workspace/blob/main/scripts/hst_wfc3_ir/individual.py",
+      "//github.com/PyAutoLabs/autoreduce_workspace/blob/main/scripts/hst_wfc3_ir/start_here.py",
+      "hst_acs_f814w.py",
+      "imaging/data_preparation/hst_acs_f814w.py",
+      "multi_dataset/features/dataset_offsets/modeling.py",
+      "multi_dataset/features/same_wavelength/modeling.py"
+    ],
+    "notebook": "notebooks/imaging/data_preparation/hst_wfc3_ir_f160w.ipynb",
+    "path": "scripts/imaging/data_preparation/hst_wfc3_ir_f160w.py",
+    "summary": "F160W is Hubble's most used near-infrared filter for strong lenses. This script takes a lens reduced with **PyAutoReduce**, our package for turning archive exposures into a dataset, and fits a first lens model to it.",
+    "title": "Data Preparation: HST WFC3/IR F160W"
+  },
+  {
     "contents": [],
     "cross_refs": [],
     "notebook": "notebooks/imaging/data_preparation/manual/mask_irregular.ipynb",
@@ -3338,6 +3363,7 @@
       "data_preparation/gui/mask_extra_galaxies_multi.ipynb",
       "data_preparation/gui/positions.ipynb",
       "data_preparation/hst_acs_f814w.py",
+      "data_preparation/hst_wfc3_ir_f160w.py",
       "extra_galaxies_centres.py",
       "features/extra_galaxies/modeling.py",
       "imaging/data_preparation/examples/data.ipynb",
