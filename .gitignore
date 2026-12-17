@@ -10,6 +10,7 @@ dataset/**
 !dataset/.gitignore
 !dataset/imaging/cosmos_web_ring/**
 !dataset/imaging/slacs1430+4105/**
+!dataset/imaging/slacs1430+4105_hst/**
 !dataset/group/102021990_NEG650312660474055399/**
 !dataset/multi_galaxy/sdssj1011+0143/**
 !dataset/point_source/rxj1131/**

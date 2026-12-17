@@ -12,3 +12,5 @@ multi_galaxy/sdssj1011+0143/__pycache__/
 !imaging/cosmos_web_ring/**
 !imaging/slacs1430+4105/
 !imaging/slacs1430+4105/**
+!imaging/slacs1430+4105_hst/
+!imaging/slacs1430+4105_hst/**

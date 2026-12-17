@@ -171,6 +171,9 @@ __Data Processing Complete__
 
 If your image, noise-map and PSF conform the standards above, you are ready to analyse your dataset!
 
+If you don't have a dataset yet, our package **PyAutoReduce** makes one from archive Hubble exposures. The script
+`data_preparation/hst_acs_f814w.py` fits a lens model to one, and says how far that kind of data has been tested.
+
 Below, we provide an overview of optional data preparation steos which prepare other aspects of the analysis. 
 
 New users are recommended to skim-read the optional steps below so they are aware of them, but to not perform them 
