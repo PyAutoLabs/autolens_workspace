@@ -596,8 +596,9 @@ Its `multipole_comps` are `(a_m * sin(m * phi_m), a_m * cos(m * phi_m))`:
 
 - `phi_m` is an angle counter-clockwise from the x-axis of the image, as for `PowerLawMultipole`. It
   is the angle of the major axis plus the angle of the multipole around the ellipse from that axis.
-- `a_m` sets the size of the change in convergence. For small values, the largest fractional change in the radius of the contours is
-  `a_m / ((3 - slope) * (slope - 1))`, which equals `a_m` for an isothermal `slope=2.0`.
+- `a_m` sets the size of the change in convergence. For small values, the largest fractional
+  change in the radius of the contours is `a_m / ((3 - slope) * (slope - 1))`, which equals `a_m`
+  for an isothermal `slope=2.0`.
 
 For m=4, a multipole at the angle of the major axis is disky, and one 45 degrees from it is boxy.
 The major axis of the `PowerLaw` above is at 45 degrees, so below we use `phi_m=45.0` to add a 5%
