@@ -14,8 +14,9 @@ __This Dataset and Lens Regime__
 
 The candidate comparison must be made with the visibility-space likelihood. Small structures in a dirty
 image alone are not a halo detection, because sampling and calibration can also affect their appearance.
-The pipeline below retains the source and mass stages, the no-subhalo baseline, the spatial search and the
-candidate refinement. Validate the smooth model and the data treatment before interpreting its evidence differences.
+The pipeline below retains the source and mass stages, the spatial search and the
+candidate refinement; the mass stage's fit is the no-subhalo baseline (see below). Validate the smooth model and the
+data treatment before interpreting any evidence difference.
 
 ![subhalo — detect](../../../../../../images/features/subhalo_detection_illustration.png)
 
@@ -24,7 +25,7 @@ Conceptual illustration. The local perturbation is exaggerated, and the marker i
 __Contents__
 
 - **SLaM Pipelines:** The Source, (lens) Light and Mass (SLaM) pipelines are advanced lens modeling pipelines which.
-- **Grid Search:** The second stage of the SUBHALO PIPELINE uses a grid-search of non-linear searches to determine the.
+- **Grid Search:** The first stage of the SUBHALO PIPELINE uses a grid-search of non-linear searches to determine the.
 - **Pixelized Source:** Detecting a DM subhalo requires the lens model to be sufficiently accurate that the residuals of.
 - **Model:** Compose the lens model fitted to the data.
 - **SOURCE LP PIPELINE:** Initializes the mass model + source-light using MGE light profiles via `TransformerNUFFT`.
@@ -49,21 +50,22 @@ with the SLaM pipelines, checkout the
 example `autolens_workspace/notebooks/guides/modeling/slam_start_here`.
 
 Dark matter subhalo detection runs the standard SLaM pipelines, and then extends them with a SUBHALO PIPELINE which
-performs the following three chained non-linear searches:
+performs the following two chained non-linear searches:
 
- 1) Fits the lens model fitted in the MASS PIPELINE again, without a DM subhalo, to estimate the Bayesian evidence
-    of the model without a DM subhalo.
-
- 2) Performs a grid-search of non-linear searches, where each grid cell includes a DM subhalo whose (y,x) centre is
+ 1) Performs a grid-search of non-linear searches, where each grid cell includes a DM subhalo whose (y,x) centre is
     confined to a small 2D section of the image plane via uniform priors (we explain this in more detail below).
 
- 3) Fit the lens model again, including a DM subhalo whose (y,x) centre is initialized from the highest log evidence
-    grid cell of the grid-search. The Bayesian evidence estimated in this model-fit is compared to the model-fit
-    which did not include a DM subhalo, to determine whether or not a DM subhalo was detected.
+ 2) Fit the lens model again, including a DM subhalo whose (y,x) centre is initialized from the highest log evidence
+    grid cell of the grid-search.
+
+The MASS PIPELINE (`mass_total[1]`) and both subhalo searches use the same positions likelihood, so the MASS
+PIPELINE's Bayesian evidence is the no-subhalo baseline: compare the refine search's evidence to it to decide whether
+a DM subhalo is detected. If they used different positions likelihoods, a change of positions alone could look like
+a detection.
 
 __Grid Search__
 
-The second stage of the SUBHALO PIPELINE uses a grid-search of non-linear searches to determine the highest log
+The first stage of the SUBHALO PIPELINE uses a grid-search of non-linear searches to determine the highest log
 evidence model with a DM subhalo. This grid search confines each DM subhalo in the lens model to a small 2D section
 of the image plane via priors on its (y,x) centre. The reasons for this are as follows:
 
@@ -355,7 +357,8 @@ def source_pix_2(
 __MASS TOTAL PIPELINE__
 
 Identical to `slam_start_here.py`, except no lens light model is included as interferometer data does not
-contain lens light emission.
+contain lens light emission, and its positions likelihood is passed in so that the subhalo searches below can use
+the same one.
 """
 
 
@@ -366,6 +369,7 @@ def mass_total(
     source_pix_result_1: af.Result,
     source_pix_result_2: af.Result,
     settings,
+    positions_likelihood,
     n_batch: int = 20,
 ) -> af.Result:
     # Total mass model for the lens galaxy.
@@ -387,11 +391,7 @@ def mass_total(
     analysis = al.AnalysisInterferometer(
         dataset=dataset,
         adapt_images=adapt_images,
-        positions_likelihood_list=[
-            source_pix_result_1.positions_likelihood_from(
-                factor=3.0, minimum_threshold=0.2
-            )
-        ],
+        positions_likelihood_list=[positions_likelihood],
         settings=settings,
         setup=setup,
     )
@@ -431,11 +431,13 @@ def mass_total(
 """
 __SUBHALO PIPELINE (grid search)__
 
-The second search of the SUBHALO PIPELINE performs a [number_of_steps x number_of_steps] grid search of
+The first search of the SUBHALO PIPELINE performs a [number_of_steps x number_of_steps] grid search of
 non-linear searches. Each grid cell includes a DM subhalo whose (y,x) centre is confined to a small 2D section
 of the image plane via uniform priors.
 
 This grid search maps out where in the image plane including a DM subhalo provides a better fit to the data.
+
+It uses the same positions likelihood as the MASS TOTAL PIPELINE.
 """
 
 
@@ -447,6 +449,7 @@ def subhalo_grid_search(
     mass_result: af.Result,
     subhalo_mass: af.Model,
     settings,
+    positions_likelihood,
     grid_dimension_arcsec: float = 3.0,
     number_of_steps: int = 2,
     n_batch: int = 20,
@@ -467,9 +470,7 @@ def subhalo_grid_search(
     analysis = al.AnalysisInterferometer(
         dataset=dataset,
         adapt_images=adapt_images,
-        positions_likelihood_list=[
-            mass_result.positions_likelihood_from(factor=3.0, minimum_threshold=0.2)
-        ],
+        positions_likelihood_list=[positions_likelihood],
         settings=settings,
         setup=setup,
     )
@@ -522,11 +523,14 @@ def subhalo_grid_search(
 """
 __SUBHALO PIPELINE (refine)__
 
-The third search of the SUBHALO PIPELINE refits the lens model including a DM subhalo, initializing the
+The second search of the SUBHALO PIPELINE refits the lens model including a DM subhalo, initializing the
 subhalo centre from the highest log evidence grid cell of the grid search.
 
-The Bayesian evidence from this fit is compared to the no-subhalo fit to determine whether a DM subhalo
-was detected.
+The subhalo's `redshift_source` is fixed to the source redshift, as in the grid search. If it were left free, the
+search could fit a subhalo that barely lenses the source.
+
+To judge a detection, compare this fit's Bayesian evidence to that of the MASS TOTAL PIPELINE, which has no
+subhalo. Both fits use the same positions likelihood.
 """
 
 
@@ -539,6 +543,7 @@ def subhalo_refine(
     subhalo_grid_search_result: af.Result,
     subhalo_mass: af.Model,
     settings,
+    positions_likelihood,
     n_batch: int = 20,
 ) -> af.Result:
     galaxy_image_name_dict = al.galaxy_name_image_dict_via_result_from(
@@ -557,9 +562,7 @@ def subhalo_refine(
     analysis = al.AnalysisInterferometer(
         dataset=dataset,
         adapt_images=adapt_images,
-        positions_likelihood_list=[
-            mass_result.positions_likelihood_from(factor=3.0, minimum_threshold=0.2)
-        ],
+        positions_likelihood_list=[positions_likelihood],
         settings=settings,
         setup=setup,
     )
@@ -572,6 +575,7 @@ def subhalo_refine(
 
     subhalo.redshift = mass_result.instance.galaxies.lens.redshift
     subhalo.mass.redshift_object = mass_result.instance.galaxies.lens.redshift
+    subhalo.mass.redshift_source = mass_result.instance.galaxies.source.redshift
     subhalo.mass.mass_at_200 = af.LogUniformPrior(lower_limit=1.0e6, upper_limit=1.0e11)
     subhalo.mass.centre = subhalo_grid_search_result.model_centred_absolute(
         a=1.0
@@ -761,6 +765,16 @@ source_pix_result_2 = source_pix_2(
     settings=settings,
 )
 
+"""
+__Positions Likelihood__
+
+The MASS TOTAL PIPELINE and both subhalo searches use this one positions likelihood, so their Bayesian evidences can
+be compared fairly.
+"""
+positions_likelihood = source_pix_result_1.positions_likelihood_from(
+    factor=3.0, minimum_threshold=0.2
+)
+
 mass_result = mass_total(
     settings_search=settings_search,
     setup=setup,
@@ -768,6 +782,7 @@ mass_result = mass_total(
     source_pix_result_1=source_pix_result_1,
     source_pix_result_2=source_pix_result_2,
     settings=settings,
+    positions_likelihood=positions_likelihood,
 )
 
 result_subhalo_grid_search = subhalo_grid_search(
@@ -778,6 +793,7 @@ result_subhalo_grid_search = subhalo_grid_search(
     mass_result=mass_result,
     subhalo_mass=af.Model(al.mp.NFWMCRLudlowSph),
     settings=settings,
+    positions_likelihood=positions_likelihood,
     grid_dimension_arcsec=3.0,
     number_of_steps=2,
 )
@@ -791,4 +807,5 @@ result_with_subhalo = subhalo_refine(
     subhalo_grid_search_result=result_subhalo_grid_search,
     subhalo_mass=af.Model(al.mp.NFWMCRLudlowSph),
     settings=settings,
+    positions_likelihood=positions_likelihood,
 )

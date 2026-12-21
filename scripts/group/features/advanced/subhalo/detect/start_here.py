@@ -43,6 +43,9 @@ pipelines are extended with a SUBHALO PIPELINE which performs three chained non-
  2) Performs a grid-search where each cell includes a DM subhalo confined to a small 2D region.
  3) Refines the best-fit subhalo model initialized from the highest evidence grid cell.
 
+The MASS TOTAL PIPELINE and all three subhalo searches use the same positions likelihood, so their Bayesian
+evidences can be compared fairly.
+
 __Group Adaptation__
 
 For group-scale lenses, the key differences from galaxy-scale subhalo detection are:
@@ -466,6 +469,7 @@ def mass_total(
     source_result_for_lens: af.Result,
     source_result_for_source: af.Result,
     light_result: af.Result,
+    positions_likelihood,
     n_batch: int = 20,
 ) -> af.Result:
     galaxy_image_name_dict = al.galaxy_name_image_dict_via_result_from(
@@ -484,11 +488,7 @@ def mass_total(
     analysis = al.AnalysisImaging(
         dataset=dataset,
         adapt_images=adapt_images,
-        positions_likelihood_list=[
-            source_result_for_source.positions_likelihood_from(
-                factor=3.0, minimum_threshold=0.2
-            )
-        ],
+        positions_likelihood_list=[positions_likelihood],
         setup=setup,
     )
 
@@ -536,7 +536,8 @@ def mass_total(
 """
 __SUBHALO PIPELINE (no subhalo)__
 
-Refits the lens model without a DM subhalo to establish a Bayesian evidence baseline.
+Refits the lens model without a DM subhalo to establish a Bayesian evidence baseline. It uses the same positions
+likelihood as the MASS TOTAL PIPELINE and the subhalo searches.
 """
 
 
@@ -546,6 +547,7 @@ def subhalo_no_subhalo(
     dataset,
     source_pix_result_1: af.Result,
     mass_result: af.Result,
+    positions_likelihood,
     n_batch: int = 20,
 ) -> af.Result:
     galaxy_image_name_dict = al.galaxy_name_image_dict_via_result_from(
@@ -564,9 +566,7 @@ def subhalo_no_subhalo(
     analysis = al.AnalysisImaging(
         dataset=dataset,
         adapt_images=adapt_images,
-        positions_likelihood_list=[
-            mass_result.positions_likelihood_from(factor=3.0, minimum_threshold=0.2)
-        ],
+        positions_likelihood_list=[positions_likelihood],
         setup=setup,
     )
 
@@ -613,6 +613,7 @@ def subhalo_grid_search(
     mass_result: af.Result,
     subhalo_no_subhalo_result: af.Result,
     subhalo_mass: af.Model,
+    positions_likelihood,
     grid_dimension_arcsec: float = 5.0,
     number_of_steps: int = 2,
     n_batch: int = 20,
@@ -633,9 +634,7 @@ def subhalo_grid_search(
     analysis = al.AnalysisImaging(
         dataset=dataset,
         adapt_images=adapt_images,
-        positions_likelihood_list=[
-            mass_result.positions_likelihood_from(factor=3.0, minimum_threshold=0.2)
-        ],
+        positions_likelihood_list=[positions_likelihood],
         setup=setup,
     )
 
@@ -700,6 +699,9 @@ def subhalo_grid_search(
 __SUBHALO PIPELINE (refine)__
 
 Refines the best-fit subhalo model, initializing the subhalo centre from the highest evidence grid cell.
+
+The subhalo's `redshift_source` is fixed to the source redshift, as in the grid search. If it were left free, the
+search could fit a subhalo that barely lenses the source.
 """
 
 
@@ -712,6 +714,7 @@ def subhalo_refine(
     subhalo_no_subhalo_result: af.Result,
     subhalo_grid_search_result: af.Result,
     subhalo_mass: af.Model,
+    positions_likelihood,
     n_batch: int = 20,
 ) -> af.Result:
     galaxy_image_name_dict = al.galaxy_name_image_dict_via_result_from(
@@ -730,9 +733,7 @@ def subhalo_refine(
     analysis = al.AnalysisImaging(
         dataset=dataset,
         adapt_images=adapt_images,
-        positions_likelihood_list=[
-            mass_result.positions_likelihood_from(factor=3.0, minimum_threshold=0.2)
-        ],
+        positions_likelihood_list=[positions_likelihood],
         setup=setup,
     )
 
@@ -745,6 +746,9 @@ def subhalo_refine(
     subhalo.redshift = subhalo_no_subhalo_result.instance.galaxies.lens_0.redshift
     subhalo.mass.redshift_object = (
         subhalo_no_subhalo_result.instance.galaxies.lens_0.redshift
+    )
+    subhalo.mass.redshift_source = (
+        subhalo_no_subhalo_result.instance.galaxies.source.redshift
     )
     subhalo.mass.mass_at_200 = af.LogUniformPrior(lower_limit=1.0e6, upper_limit=1.0e11)
     subhalo.mass.centre = subhalo_grid_search_result.model_centred_absolute(
@@ -976,6 +980,16 @@ light_result = light_lp(
     main_lens_centres=main_lens_centres,
 )
 
+"""
+__Positions Likelihood__
+
+The MASS TOTAL PIPELINE and all subhalo searches use this one positions likelihood, so their Bayesian evidences can
+be compared fairly.
+"""
+positions_likelihood = source_pix_result_2.positions_likelihood_from(
+    factor=3.0, minimum_threshold=0.2
+)
+
 mass_result = mass_total(
     settings_search=settings_search,
     setup=setup,
@@ -983,6 +997,7 @@ mass_result = mass_total(
     source_result_for_lens=source_pix_result_1,
     source_result_for_source=source_pix_result_2,
     light_result=light_result,
+    positions_likelihood=positions_likelihood,
 )
 
 result_no_subhalo = subhalo_no_subhalo(
@@ -991,6 +1006,7 @@ result_no_subhalo = subhalo_no_subhalo(
     dataset=dataset,
     source_pix_result_1=source_pix_result_1,
     mass_result=mass_result,
+    positions_likelihood=positions_likelihood,
 )
 
 result_subhalo_grid_search = subhalo_grid_search(
@@ -1001,6 +1017,7 @@ result_subhalo_grid_search = subhalo_grid_search(
     mass_result=mass_result,
     subhalo_no_subhalo_result=result_no_subhalo,
     subhalo_mass=af.Model(al.mp.NFWMCRLudlowSph),
+    positions_likelihood=positions_likelihood,
     grid_dimension_arcsec=5.0,
     number_of_steps=2,
 )
@@ -1014,6 +1031,7 @@ result_with_subhalo = subhalo_refine(
     subhalo_no_subhalo_result=result_no_subhalo,
     subhalo_grid_search_result=result_subhalo_grid_search,
     subhalo_mass=af.Model(al.mp.NFWMCRLudlowSph),
+    positions_likelihood=positions_likelihood,
 )
 
 """
