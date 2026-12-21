@@ -5762,6 +5762,7 @@
     ],
     "cross_refs": [
       "guides/advanced/auto_setup.py",
+      "imaging/features/advanced/subhalo/detect/start_here.py",
       "slam_start_here.py"
     ],
     "notebook": "notebooks/interferometer/features/advanced/subhalo/detect/start_here.ipynb",
