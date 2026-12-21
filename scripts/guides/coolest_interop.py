@@ -23,6 +23,7 @@ __Contents__
 - **Mass Fields:** How a PyAutoLens `MassField` maps 1:1 onto a COOLEST `MassField` entity.
 - **NFW Profiles:** The critical surface density COOLEST's NFW normalization requires.
 - **Unsupported Profiles:** Exporting a model containing components COOLEST cannot represent.
+- **Pixel Grid Exports:** Exporting a fit's MGE lens light and pixelized source as COOLEST pixel grids.
 
 __Conventions__
 
@@ -247,6 +248,127 @@ file_path_skip = al.interop.coolest.to_coolest(
 
 with open(file_path_skip) as f:
     print(f"Skipped profiles: {json.load(f)['meta']['skipped_profiles']}")
+
+"""
+__Pixel Grid Exports__
+
+An MGE and a pixelized source have no analytic COOLEST profile, but COOLEST can store a light distribution as a
+grid of pixels. Given the fit the model came from, `to_coolest` exports both:
+
+- The MGE lens light is evaluated on the observation pixel grid and written as a `PixelatedRegularGrid` light
+  profile of the lens galaxy.
+
+- The pixelized source is written as an `IrregularGrid` light profile of the source galaxy: the source-plane
+  coordinates of its mesh pixels and the fit's reconstructed values. Any mesh (Delaunay, Voronoi,
+  rectangular) is written this way.
+
+Each grid is a FITS file written beside the `.json` template, which refers to it by file name alone, as the
+COOLEST standard requires. Keep the FITS files with the template when you move or share it.
+
+The MGE's Gaussians are usually linear light profiles, whose intensities are solved for by the fit, so the
+galaxies exported must hold the solved intensities: `fit.tracer_linear_light_profiles_to_light_profiles`, or the
+`result.max_log_likelihood_tracer` of a model-fit. Passing `galaxies=None` with `fit=` exports exactly that.
+
+To show this we simulate a small dataset and fit it with an MGE lens light and a Delaunay source.
+"""
+grid = al.Grid2D.uniform(shape_native=(40, 40), pixel_scales=0.1)
+
+simulator = al.SimulatorImaging(
+    exposure_time=300.0,
+    psf=al.Convolver.from_gaussian(shape_native=(11, 11), sigma=0.1, pixel_scales=0.1),
+    add_poisson_noise_to_data=True,
+    noise_seed=1,
+)
+
+dataset = simulator.via_tracer_from(
+    tracer=al.Tracer(
+        galaxies=[
+            al.Galaxy(
+                redshift=0.5,
+                bulge=al.lp.Sersic(intensity=0.5, effective_radius=0.5, sersic_index=3.0),
+                mass=al.mp.Isothermal(einstein_radius=1.2),
+            ),
+            al.Galaxy(
+                redshift=1.0,
+                bulge=al.lp.Exponential(
+                    centre=(0.1, 0.1), intensity=1.0, effective_radius=0.2
+                ),
+            ),
+        ]
+    ),
+    grid=grid,
+)
+
+dataset = dataset.apply_mask(
+    mask=al.Mask2D.circular(shape_native=(40, 40), pixel_scales=0.1, radius=1.9)
+)
+
+lens_mge_linear = al.Galaxy(
+    redshift=0.5,
+    bulge=al.lp_basis.Basis(
+        profile_list=[al.lp_linear.Gaussian(sigma=sigma) for sigma in (0.1, 0.3, 0.9)]
+    ),
+    mass=al.mp.Isothermal(einstein_radius=1.2),
+)
+
+source_delaunay = al.Galaxy(
+    redshift=1.0,
+    pixelization=al.Pixelization(
+        mesh=al.mesh.Delaunay(pixels=100, zeroed_pixels=0),
+        regularization=al.reg.Constant(coefficient=1.0),
+    ),
+)
+
+"""
+A Delaunay mesh is built from an image-plane grid of points, here a regular `Overlay` over the mask.
+"""
+adapt_images = al.AdaptImages(
+    galaxy_image_dict={source_delaunay: dataset.data},
+    galaxy_image_plane_mesh_grid_dict={
+        source_delaunay: al.image_mesh.Overlay(shape=(10, 10)).image_plane_mesh_grid_from(
+            mask=dataset.mask
+        )
+    },
+)
+
+fit = al.FitImaging(
+    dataset=dataset,
+    tracer=al.Tracer(galaxies=[lens_mge_linear, source_delaunay]),
+    adapt_images=adapt_images,
+)
+
+file_path_grids = al.interop.coolest.to_coolest(
+    galaxies=None,
+    fit=fit,
+    file_path=path.join("output", "coolest_template_grids"),
+)
+
+with open(file_path_grids) as f:
+    template_grids = json.load(f)
+
+for entity in template_grids["lensing_entities"]:
+    for profile in entity["light_model"]:
+        print(
+            f"{entity['name']}: {profile['type']} -> "
+            f"{profile['parameters']['pixels']['fits_file']['path']}"
+        )
+
+"""
+Nothing is listed under `skipped_profiles` any more: the template holds the full model.
+
+The fit's `dataset` sets the observation pixel grid, so neither `shape_native` nor `pixel_size` is needed. If you
+mirrored the galaxies relative to the fit (e.g. into a +y-north sky frame) before exporting, pass
+`mirror_fit_y=True` so that the source mesh, which is read from the fit, is mirrored to match.
+
+__Importing Pixel Grids__
+
+The grid export is one-way. PyAutoLens has no light profile defined by an image or by a reconstruction on a mesh,
+so `from_coolest` skips grid light profiles, warns you which ones it skipped, and imports the rest of the model
+(here, the isothermal mass). The grids are for codes that read COOLEST pixel grids, and for plotting.
+"""
+tracer_from_grids = al.interop.coolest.from_coolest(file_path=file_path_grids)
+
+print(tracer_from_grids.galaxies)
 
 """
 Fin.
