@@ -521,6 +521,67 @@ def mass_total(
 
 
 """
+__SUBHALO PIPELINE (no subhalo)__
+
+The first search of the SUBHALO PIPELINE refits the lens model of the MASS TOTAL PIPELINE without a DM subhalo.
+Its Bayesian evidence is the baseline that the subhalo searches are compared against.
+
+The MASS TOTAL PIPELINE's own evidence cannot be used for this, because it was fitted under a different positions
+likelihood (the one from the SOURCE PIX PIPELINE). The subhalo searches use the positions likelihood from the MASS
+TOTAL PIPELINE, which this search also uses, so the evidence comparison is between two fits of the same likelihood.
+If the two fits used different positions likelihoods, a change of positions alone could look like a detection.
+"""
+
+
+def subhalo_no_subhalo(
+    settings_search: af.SettingsSearch,
+    setup,
+    dataset,
+    source_pix_result_1: af.Result,
+    mass_result: af.Result,
+    n_batch: int = 20,
+) -> af.Result:
+    galaxy_image_name_dict = al.galaxy_name_image_dict_via_result_from(
+        result=source_pix_result_1
+    )
+
+    # Cap the source adapt image at S/N 3.0 (see __Adapt Image S/N Cap__ above).
+    adapt_image_snr_cap = 3.0
+
+    source_adapt_image = galaxy_image_name_dict["('galaxies', 'source')"].copy()
+    source_adapt_image[source_adapt_image > adapt_image_snr_cap] = adapt_image_snr_cap
+    galaxy_image_name_dict["('galaxies', 'source')"] = source_adapt_image
+
+    adapt_images = al.AdaptImages(galaxy_name_image_dict=galaxy_image_name_dict)
+
+    analysis = al.AnalysisImaging(
+        dataset=dataset,
+        adapt_images=adapt_images,
+        positions_likelihood_list=[
+            mass_result.positions_likelihood_from(factor=3.0, minimum_threshold=0.2)
+        ],
+        setup=setup,
+    )
+
+    lens = mass_result.model.galaxies.lens
+    source = al.util.chaining.source_from(result=mass_result)
+
+    model = af.Collection(
+        galaxies=af.Collection(lens=lens, source=source),
+        fields=mass_result.model.fields,
+    )
+
+    search = af.Nautilus(
+        name="subhalo[1]",
+        **settings_search.search_dict,
+        n_live=200,
+        n_batch=n_batch,
+    )
+
+    return search.fit(model=model, analysis=analysis, **settings_search.fit_dict)
+
+
+"""
 __SUBHALO PIPELINE (grid search)__
 
 The second search of the SUBHALO PIPELINE performs a [number_of_steps x number_of_steps] grid search of
@@ -587,7 +648,7 @@ def subhalo_grid_search(
     )
 
     search = af.Nautilus(
-        name="subhalo[1]_[search_lens_plane]",
+        name="subhalo[2]_[search_lens_plane]",
         **settings_search.search_dict,
         n_live=200,
         n_batch=n_batch,
@@ -615,8 +676,11 @@ __SUBHALO PIPELINE (refine)__
 The third search of the SUBHALO PIPELINE refits the lens model including a DM subhalo, initializing the
 subhalo centre from the highest log evidence grid cell of the grid search.
 
+The subhalo's `redshift_source` is fixed to the source redshift, as in the grid search. If it were left free, the
+search could fit a subhalo that barely lenses the source.
+
 The Bayesian evidence from this fit is compared to the no-subhalo fit to determine whether a DM subhalo
-was detected.
+was detected. Both fits use the same positions likelihood.
 """
 
 
@@ -660,6 +724,7 @@ def subhalo_refine(
 
     subhalo.redshift = mass_result.instance.galaxies.lens.redshift
     subhalo.mass.redshift_object = mass_result.instance.galaxies.lens.redshift
+    subhalo.mass.redshift_source = mass_result.instance.galaxies.source.redshift
     subhalo.mass.mass_at_200 = af.LogUniformPrior(lower_limit=1.0e6, upper_limit=1.0e11)
     subhalo.mass.centre = subhalo_grid_search_result.model_centred_absolute(
         a=1.0
@@ -678,7 +743,7 @@ def subhalo_refine(
     )
 
     search = af.Nautilus(
-        name="subhalo[2]_[single_plane_refine]",
+        name="subhalo[3]_[single_plane_refine]",
         **settings_search.search_dict,
         n_live=600,
         n_batch=n_batch,
@@ -872,6 +937,14 @@ mass_result = mass_total(
     light_result=light_result,
 )
 
+result_no_subhalo = subhalo_no_subhalo(
+    settings_search=settings_search,
+    setup=setup,
+    dataset=dataset,
+    source_pix_result_1=source_pix_result_1,
+    mass_result=mass_result,
+)
+
 result_subhalo_grid_search = subhalo_grid_search(
     settings_search=settings_search,
     setup=setup,
@@ -911,7 +984,7 @@ significance or a conversion to Gaussian sigma. Its interpretation depends on th
 
 Lets inspect the log evidence increase for the model-fit performed in this example:
 """
-evidence_no_subhalo = mass_result.samples.log_evidence
+evidence_no_subhalo = result_no_subhalo.samples.log_evidence
 evidence_with_subhalo = result_with_subhalo.samples.log_evidence
 
 log_evidence_increase = evidence_with_subhalo - evidence_no_subhalo
@@ -934,7 +1007,7 @@ maximum likelihood cannot be lower in principle. Finite searches, restricted pri
 pipeline stages can affect the comparison in practice. A lower recovered likelihood warrants checking convergence
 and model settings; an improvement alone does not establish a subhalo detection.
 """
-log_likelihood_no_subhalo = mass_result.samples.log_likelihood
+log_likelihood_no_subhalo = result_no_subhalo.samples.log_likelihood
 log_likelihood_with_subhalo = result_with_subhalo.samples.log_likelihood
 
 log_likelihood_increase = log_likelihood_with_subhalo - log_likelihood_no_subhalo
@@ -955,7 +1028,7 @@ subhalo_grid_search_result = al.subhalo.SubhaloGridSearchResult(
 
 log_evidence_array = subhalo_grid_search_result.figure_of_merit_array(
     use_log_evidences=True,
-    relative_to_value=mass_result.samples.log_evidence,
+    relative_to_value=result_no_subhalo.samples.log_evidence,
 )
 
 print("Log Evidence Array: \n")

@@ -746,6 +746,9 @@ def subhalo_refine(
     subhalo.mass.redshift_object = (
         subhalo_no_subhalo_result.instance.galaxies.lens_0.redshift
     )
+    subhalo.mass.redshift_source = (
+        subhalo_no_subhalo_result.instance.galaxies.source.redshift
+    )
     subhalo.mass.mass_at_200 = af.LogUniformPrior(lower_limit=1.0e6, upper_limit=1.0e11)
     subhalo.mass.centre = subhalo_grid_search_result.model_centred_absolute(
         a=1.0
