@@ -14,8 +14,9 @@ __This Dataset and Lens Regime__
 
 The candidate comparison must be made with the visibility-space likelihood. Small structures in a dirty
 image alone are not a halo detection, because sampling and calibration can also affect their appearance.
-The pipeline below retains the source and mass stages, the no-subhalo baseline, the spatial search and the
-candidate refinement. Validate the smooth model and the data treatment before interpreting its evidence differences.
+The pipeline below retains the source and mass stages, the spatial search and the
+candidate refinement; it does not fit a no-subhalo baseline (see below). Validate the smooth model and the data
+treatment before interpreting any evidence difference.
 
 ![subhalo — detect](../../../../../../images/features/subhalo_detection_illustration.png)
 
