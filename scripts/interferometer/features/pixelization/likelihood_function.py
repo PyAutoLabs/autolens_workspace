@@ -78,7 +78,6 @@ import numpy as np
 from pathlib import Path
 
 import autolens as al
-import autoarray.plot as aaplt
 import autolens.plot as aplt
 
 """
@@ -394,7 +393,7 @@ pix_index = int(np.argmin(np.sum(mesh_grid**2.0, axis=1)))
 
 mappings = mapper.mappings_from(pix_indexes=[[pix_index]])
 
-aaplt.plot_array(
+aplt.plot_array(
     array=dataset.dirty_image,
     regions=[mapping.image_contours for mapping in mappings],
     title="Image Pixels Which Map To One Source Pixel",
