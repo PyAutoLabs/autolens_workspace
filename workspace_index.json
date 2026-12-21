@@ -2029,7 +2029,8 @@
       "Round Trip",
       "Mass Fields",
       "NFW Profiles",
-      "Unsupported Profiles"
+      "Unsupported Profiles",
+      "Pixel Grid Exports"
     ],
     "cross_refs": [],
     "notebook": "notebooks/guides/coolest_interop.ipynb",
