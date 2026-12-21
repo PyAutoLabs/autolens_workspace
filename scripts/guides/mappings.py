@@ -264,7 +264,7 @@ print(
     f"Pixels per region: {[len(region.slim_indexes) for region in mapping.image_regions]}"
 )
 
-aaplt.plot_array(
+aplt.plot_array(
     array=dataset.data,
     regions=[mapping.image_contours],
     region_labels=["1"],
@@ -283,7 +283,7 @@ source_plane_grid = al.Grid2D.uniform(shape_native=(100, 100), pixel_scales=0.01
 
 source_plane_image = source.image_2d_from(grid=source_plane_grid)
 
-aaplt.plot_array(
+aplt.plot_array(
     array=source_plane_image,
     regions=[mapping.source_contours],
     region_labels=["1"],
@@ -331,7 +331,7 @@ for step in shape_solver.steps(tracer=tracer, shape=shape):
 
     print(f"Step {step.number}: {len(step.filtered_triangles)} triangles kept")
 
-    aaplt.plot_array(
+    aplt.plot_array(
         array=dataset.data,
         grid=triangle_centres,
         title=f"Solver Step {step.number}: {len(step.filtered_triangles)} Triangles",
@@ -448,7 +448,7 @@ for threshold in (0.2, 0.5, 0.8):
 
     region_labels = [str(index + 1) for index in range(len(mappings))]
 
-    aaplt.plot_array(
+    aplt.plot_array(
         array=fit_pixelized.data,
         regions=[mapping.image_contours for mapping in mappings],
         region_labels=region_labels,
@@ -486,7 +486,7 @@ print(
     f"{len(mappings_by_hand[0].image_regions)} image regions"
 )
 
-aaplt.plot_array(
+aplt.plot_array(
     array=fit_pixelized.data,
     regions=[mapping.image_contours for mapping in mappings_by_hand],
     title="The Image Pixels Which Map To One Source Pixel",

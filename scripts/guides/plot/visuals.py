@@ -9,9 +9,8 @@ Overlays are specified via two keyword arguments on `aplt.plot_array()` and `apl
  - `lines=`: A list of `Grid2DIrregular` objects drawn as lines (e.g. critical curves, caustics).
  - `positions=`: A `Grid2DIrregular` object drawn as scatter points (e.g. image positions).
 
-A third overlay, `regions=`, draws filled polygons (e.g. the multiple images a source region maps to). It is
-available on the `autoarray` `plot_array` rather than the `autolens` one, so the `__Regions__` section below
-imports it as `aaplt.plot_array`.
+A third overlay, `regions=`, draws filled polygons on `aplt.plot_array()` (e.g. the multiple images a source
+region maps to). The `__Regions__` section below covers it.
 
 __Start Here Notebook__
 
@@ -39,7 +38,6 @@ from pathlib import Path
 import numpy as np
 
 import autoarray as aa
-import autoarray.plot as aaplt
 import autolens as al
 import autolens.plot as aplt
 
@@ -278,10 +276,8 @@ multiple images a region of the source maps to, in the image plane, and the regi
 `regions=` takes a list of regions, each region being a list of `(N, 2)` arrays of `(y, x)` coordinates -- which
 is exactly the `image_contours` (or `source_contours`) of a `Mapping`. `region_colors=` overrides the default
 colour cycle `["r", "g", "b", "m", "c", "y"]`, `region_alpha=` sets the fill transparency (the outline is always
-opaque) and `region_labels=` writes a label at the centre of every polygon of a region, so the same source
-structure is identifiable across figures.
-
-This overlay lives on `autoarray`'s `plot_array` (imported above as `aaplt.plot_array`), not the `autolens` one.
+opaque) and `region_labels=` writes a region's label once on every separate piece of it (once on each multiple
+image, once on a clump of touching source pixels), so the same source structure is identifiable across figures.
 
 Below we build a mapping by tracing a source-plane `Circle` through the tracer -- note the positional `(y, x)`
 ordering of a `Shape` -- and overlay its image-plane regions. `guides/mappings.py` covers mappings in full.
@@ -294,7 +290,7 @@ mapping = al.mappings.source_mapping_from(
     ),
 )
 
-aaplt.plot_array(
+aplt.plot_array(
     array=image,
     regions=[mapping.image_contours],
     region_labels=["1"],
@@ -307,7 +303,7 @@ image -- a masked region, an aperture, a footprint. Each entry of the outer list
 """
 box = np.array([[-1.0, -1.0], [-1.0, 1.0], [1.0, 1.0], [1.0, -1.0], [-1.0, -1.0]])
 
-aaplt.plot_array(
+aplt.plot_array(
     array=image,
     regions=[[box], [box + 1.5]],
     region_colors=["c", "m"],
