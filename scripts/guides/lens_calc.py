@@ -36,6 +36,7 @@ __Contents__
 - **Magnification At A Point:** The signed magnification at chosen (y,x) image-plane coordinates, and its sign as image parity.
 - **Critical Curves and Caustics:** Where magnification formally diverges and how this maps to the source plane.
 - **Einstein Radius:** The characteristic angular size of a lens.
+- **Einstein Radius via Mean Convergence:** The paper convention for stellar plus dark matter models, contrasted with the critical-curve definition.
 - **Fermat Potential:** The time-delay surface whose extrema locate lensed images.
 - **Wrap Up:** Summary and pointers to further reading.
 
@@ -431,6 +432,59 @@ on the cosmological distances to the lens and source. See the ``guides/units/cos
 einstein_mass = lens_calc.einstein_mass_angular_from(grid=grid)
 
 print("Angular Einstein mass:", einstein_mass, "arcsec^2")
+
+"""
+__Einstein Radius via Mean Convergence__
+
+Many papers define the Einstein radius differently: as the radius of the circle inside which the **mean
+convergence is one**,
+
+    M_enc(< theta_E) = pi * theta_E^2,
+
+where M_enc is the projected mass inside the circle in angular units, summed over every mass component. This is
+the "effective Einstein radius" usually quoted for a stellar plus dark matter decomposition (e.g. an NFW halo
+plus a Sersic or MGE stellar component), solved by integrating the combined radial convergence profile.
+
+The two definitions agree for a single circularly symmetric profile, but not in general. The critical-curve
+definition above depends on the shear (from ellipticity, external shear or nearby galaxies), whereas the
+mean-convergence definition depends only on the mass enclosed in a circle.
+
+`einstein_radius_via_mean_convergence_from` is available on a `Galaxy`, `Galaxies` and a `Tracer`. With no `grid`,
+it sums radial integrals of each mass profile, which requires every mass profile to be circularly symmetric and
+centred on the circle. Passing a uniform `grid` integrates the 2D convergence instead, which works for elliptical
+profiles like the `Isothermal` used in this guide:
+"""
+einstein_radius_via_mean_convergence = (
+    tracer.einstein_radius_via_mean_convergence_from(grid=grid)
+)
+
+print(
+    "Einstein radius (mean convergence = 1):",
+    einstein_radius_via_mean_convergence,
+    "arcsec",
+)
+
+"""
+For a stellar plus dark matter lens made of spherical profiles, no grid is needed and the result is exact to
+quadrature precision:
+"""
+lens_galaxy_decomposed = al.Galaxy(
+    redshift=0.5,
+    dark=al.mp.NFWSph(centre=(0.0, 0.0), kappa_s=0.2, scale_radius=10.0),
+    bulge=al.mp.SersicSph(
+        centre=(0.0, 0.0),
+        intensity=1.0,
+        effective_radius=0.8,
+        sersic_index=3.0,
+        mass_to_light_ratio=1.0,
+    ),
+)
+
+print(
+    "NFW + Sersic effective Einstein radius:",
+    lens_galaxy_decomposed.einstein_radius_via_mean_convergence_from(),
+    "arcsec",
+)
 
 """
 __Fermat Potential__
