@@ -24,7 +24,7 @@ Conceptual illustration. The local perturbation is exaggerated, and the marker i
 __Contents__
 
 - **SLaM Pipelines:** The Source, (lens) Light and Mass (SLaM) pipelines are advanced lens modeling pipelines which.
-- **Grid Search:** The second stage of the SUBHALO PIPELINE uses a grid-search of non-linear searches to determine the.
+- **Grid Search:** The first stage of the SUBHALO PIPELINE uses a grid-search of non-linear searches to determine the.
 - **Pixelized Source:** Detecting a DM subhalo requires the lens model to be sufficiently accurate that the residuals of.
 - **Model:** Compose the lens model fitted to the data.
 - **SOURCE LP PIPELINE:** Initializes the mass model + source-light using MGE light profiles via `TransformerNUFFT`.
@@ -49,21 +49,24 @@ with the SLaM pipelines, checkout the
 example `autolens_workspace/notebooks/guides/modeling/slam_start_here`.
 
 Dark matter subhalo detection runs the standard SLaM pipelines, and then extends them with a SUBHALO PIPELINE which
-performs the following three chained non-linear searches:
+performs the following two chained non-linear searches:
 
- 1) Fits the lens model fitted in the MASS PIPELINE again, without a DM subhalo, to estimate the Bayesian evidence
-    of the model without a DM subhalo.
-
- 2) Performs a grid-search of non-linear searches, where each grid cell includes a DM subhalo whose (y,x) centre is
+ 1) Performs a grid-search of non-linear searches, where each grid cell includes a DM subhalo whose (y,x) centre is
     confined to a small 2D section of the image plane via uniform priors (we explain this in more detail below).
 
- 3) Fit the lens model again, including a DM subhalo whose (y,x) centre is initialized from the highest log evidence
-    grid cell of the grid-search. The Bayesian evidence estimated in this model-fit is compared to the model-fit
-    which did not include a DM subhalo, to determine whether or not a DM subhalo was detected.
+ 2) Fit the lens model again, including a DM subhalo whose (y,x) centre is initialized from the highest log evidence
+    grid cell of the grid-search.
+
+This example does not run a no-subhalo search or compute a Bayesian evidence comparison. To decide whether a DM
+subhalo is detected, refit the MASS PIPELINE's lens model without a subhalo under the same positions likelihood as
+the subhalo searches (`mass_result.positions_likelihood_from(factor=3.0, minimum_threshold=0.2)`), and compare the
+refine search's evidence to that fit's. Do not compare against the MASS PIPELINE's own evidence: it was fitted under
+a different positions likelihood, so the difference can look like a detection when there is no subhalo. The
+`imaging/features/advanced/subhalo/detect/start_here.py` example shows the full three-search version.
 
 __Grid Search__
 
-The second stage of the SUBHALO PIPELINE uses a grid-search of non-linear searches to determine the highest log
+The first stage of the SUBHALO PIPELINE uses a grid-search of non-linear searches to determine the highest log
 evidence model with a DM subhalo. This grid search confines each DM subhalo in the lens model to a small 2D section
 of the image plane via priors on its (y,x) centre. The reasons for this are as follows:
 
@@ -431,7 +434,7 @@ def mass_total(
 """
 __SUBHALO PIPELINE (grid search)__
 
-The second search of the SUBHALO PIPELINE performs a [number_of_steps x number_of_steps] grid search of
+The first search of the SUBHALO PIPELINE performs a [number_of_steps x number_of_steps] grid search of
 non-linear searches. Each grid cell includes a DM subhalo whose (y,x) centre is confined to a small 2D section
 of the image plane via uniform priors.
 
@@ -522,11 +525,14 @@ def subhalo_grid_search(
 """
 __SUBHALO PIPELINE (refine)__
 
-The third search of the SUBHALO PIPELINE refits the lens model including a DM subhalo, initializing the
+The second search of the SUBHALO PIPELINE refits the lens model including a DM subhalo, initializing the
 subhalo centre from the highest log evidence grid cell of the grid search.
 
-The Bayesian evidence from this fit is compared to the no-subhalo fit to determine whether a DM subhalo
-was detected.
+The subhalo's `redshift_source` is fixed to the source redshift, as in the grid search. If it were left free, the
+search could fit a subhalo that barely lenses the source.
+
+To judge a detection, compare this fit's Bayesian evidence to a no-subhalo fit made under the same positions
+likelihood (see the header above).
 """
 
 
