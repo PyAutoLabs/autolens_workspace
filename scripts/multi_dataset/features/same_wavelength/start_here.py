@@ -26,8 +26,13 @@ The observations need not have the same PSF, sampling or signal-to-noise. Each a
 common model would look like through its own measurement process, rather than treating all images as identical
 copies.
 
-Whether additional quantities such as normalizations or offsets should be shared depends on the dataset and
-the model. The example's construction shows its actual choices.
+The source has one brightness at one wavelength, so the examples solve for its light once, using every exposure. The
+exposures were taken with slightly different pointings and roll angles, which are known and held fixed.
+
+__One Source Reconstruction__
+
+With a pixelized source, a joint fit gives a single reconstruction. Dithered exposures each sample the lensed arcs at
+different positions, so together they constrain the source better than any one of them.
 
 __Inspect Every Observation__
 
@@ -41,6 +46,7 @@ differences are handled in the modeling script.
 __Choose An Example__
 
 - [modeling.py](https://github.com/PyAutoLabs/autolens_workspace/blob/main/notebooks/multi_dataset/features/same_wavelength/modeling.ipynb) — Fit the model with a non-linear search.
+- [pixelization.py](https://github.com/PyAutoLabs/autolens_workspace/blob/main/notebooks/multi_dataset/features/same_wavelength/pixelization.ipynb) — Reconstruct one source from every exposure.
 - [simulator.py](https://github.com/PyAutoLabs/autolens_workspace/blob/main/notebooks/multi_dataset/features/same_wavelength/simulator.ipynb) — Generate the example dataset.
 
 The links open notebook versions. The corresponding Python scripts are in this folder; run them from the workspace root.
