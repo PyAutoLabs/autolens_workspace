@@ -100,6 +100,7 @@
       "Noise Normalization (Image)",
       "Image-Plane Log Likelihood",
       "Image-Plane Validation",
+      "Missing Images",
       "Source-Plane vs Image-Plane: When to Use Which",
       "Wrap Up"
     ],
