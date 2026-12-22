@@ -319,7 +319,7 @@ aplt.corner_anesthetic(samples=result.samples)
 Figures of the joint fit are in the `image` folder of the search's output:
 
  - `fit_combined.png`: one row per exposure (data, model and residuals), with the one source they share at the top
-   right.
+   right. The last row stacks every exposure, with their shifts and rotations undone.
  - `footprints.png`: the outline of each exposure's mask, in the frame of the first.
  - `inversion_joint.png`: the reconstruction, its errors, its regularization and the mesh.
  - `dataset_0/fit.png`, `dataset_1/fit.png`, ...: the fit to each exposure.
