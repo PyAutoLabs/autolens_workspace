@@ -698,16 +698,18 @@ don't match:
     position contributes its distance to the nearest model position; an unpaired *model*
     position contributes nothing.
 
- 2. **``FitPositionsImagePairAll`` (closest, with replacement).** Each model position pairs to its
-    nearest observed position independently. A single observed position may be paired to multiple
-    model positions. Every model position contributes to chi².
+ 2. **``FitPositionsImagePairAll`` (all-to-all).** Every model position is paired with every observed
+    position, weighted by the probability that it explains it, and the result is a log likelihood
+    rather than a chi² with a residual map.
 
  3. **``FitPositionsImagePairRepeat`` (repeats allowed).** Similar to (2) but with explicit
     handling of cases where the model genuinely predicts multiple images at nearly the same
     location (e.g. near a caustic crossing).
 
-This walkthrough uses scheme (1) — ``FitPositionsImagePair`` — which is the historical default and
-the one ``al.FitPointDataset`` constructs by default. We follow that convention.
+This walkthrough uses scheme (1) — ``FitPositionsImagePair`` — because its one-to-one pairing is the
+simplest to follow step by step. It is not the default: ``al.FitPointDataset`` and ``al.AnalysisPoint``
+use ``FitPositionsImagePairAllSolved``, which is scheme (2) with the source centre solved for
+analytically, so pass ``fit_positions_cls`` to choose another scheme.
 
 **When the image counts differ**, ``FitPositionsImagePair`` treats the two cases differently:
 
