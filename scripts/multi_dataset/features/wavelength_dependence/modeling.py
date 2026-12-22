@@ -25,7 +25,7 @@ __Contents__
 - **Dataset & Mask:** Standard set up of the dataset and mask that is fitted.
 - **Analysis:** Create the Analysis object that defines how the model is fitted to the data.
 - **Model:** Compose the lens model fitted to the data.
-- **Shared Source Mesh (Pixelization):** Reconstruct every band's source on one shared Delaunay mesh via `shared_preloads=True`.
+- **Pixelized Sources:** Where to find the example which reconstructs the source of every band on one mesh.
 - **Search:** Configure the non-linear search used to fit the model.
 - **Result:** Overview of the results of the model-fit.
 
@@ -245,22 +245,11 @@ parameter.
 af.ModelPlotter(factor_graph.global_prior_model).figure()
 
 """
-__Shared Source Mesh (Pixelization)__
+__Pixelized Sources__
 
-When the source is reconstructed on a pixelization, every band can reconstruct its source on the identical
-shared Delaunay mesh by setting `shared_preloads=True` on each `AnalysisImaging` (see
-`features/same_wavelength/modeling.py` for the full description):
-
-    analysis_list = [
-        al.AnalysisImaging(dataset=dataset, adapt_images=adapt_images, shared_preloads=True)
-        for dataset in dataset_list
-    ]
-
-Because the lens model is shared, the source-plane mesh is band-invariant and is ray-traced once by the lead
-factor. Each band still solves for its own reconstruction against its own data — exactly what multi-wavelength
-modeling needs, since the source's appearance varies with wavelength (its colour). The shared mesh makes the
-per-band reconstructions directly comparable pixel-by-pixel, which is what turns them into a resolved colour
-map of the source.
+The source can instead be reconstructed on a pixelization, with one reconstruction per band on one shared mesh. The
+reconstructions can then be compared pixel by pixel, and a colour regularization can use the bright bands to improve the
+faint ones. This is a joint fit, which is described in `pixelization.py` in this folder.
 
 __Search__
 

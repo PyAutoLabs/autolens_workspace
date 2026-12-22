@@ -8,3 +8,4 @@ imaging and interferometry, combining point source modeling with extended source
 
 - `independent`: Fitting the multiple datasets independently using SLAM, mapping the mass model across datasets at the end.
 - `simultaneous`: Fitting the multiple datasets simultaneously using SLAM.
+- `joint`: Fitting multiple wavebands simultaneously using SLAM, with their source reconstructions linked by a colour regularization.

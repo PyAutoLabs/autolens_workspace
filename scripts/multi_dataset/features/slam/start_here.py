@@ -26,7 +26,10 @@ Multi-dataset workflows must decide which information is shared across observati
 descriptions remain independent. Fitting observations independently using a transferred mass model is
 different from fitting them simultaneously with common parameters.
 
-The independent and simultaneous examples retain those decisions in their code. Read which results are passed
+A joint fit goes one step further than a simultaneous one, by also linking the source reconstructions of the
+wavebands.
+
+The examples retain those decisions in their code. Read which results are passed
 between stages, what is fixed and what is refitted before comparing the outputs.
 
 For the general pipeline structure, first read the [canonical SLaM guide](https://github.com/PyAutoLabs/autolens_workspace/blob/main/notebooks/guides/modeling/slam_start_here.ipynb). This folder explains how
@@ -37,6 +40,7 @@ __Choose An Example__
 
 - [independent.py](https://github.com/PyAutoLabs/autolens_workspace/blob/main/notebooks/multi_dataset/features/slam/independent.ipynb) — Fit datasets with the independent pipeline.
 - [simultaneous.py](https://github.com/PyAutoLabs/autolens_workspace/blob/main/notebooks/multi_dataset/features/slam/simultaneous.ipynb) — Fit datasets with the simultaneous pipeline.
+- [joint.py](https://github.com/PyAutoLabs/autolens_workspace/blob/main/notebooks/multi_dataset/features/slam/joint.ipynb) — Fit wavebands with one source mesh and a colour regularization.
 
 The links open notebook versions. The corresponding Python scripts are in this folder; run them from the workspace root.
 """

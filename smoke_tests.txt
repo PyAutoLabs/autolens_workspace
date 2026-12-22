@@ -72,6 +72,7 @@ multi_dataset/modeling.py
 multi_dataset/features/imaging_and_point_source/modeling.py
 multi_dataset/features/same_wavelength/modeling.py
 multi_dataset/features/same_wavelength/pixelization.py
+multi_dataset/features/wavelength_dependence/pixelization.py
 multi_dataset/plot.py
 guides/galaxies.py
 guides/using_jax.py
