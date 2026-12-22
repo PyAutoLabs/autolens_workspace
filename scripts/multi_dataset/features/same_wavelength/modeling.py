@@ -128,8 +128,8 @@ The exposures were taken with slightly different pointings and roll angles. Each
 to the first are known, and are loaded as a `DatasetModel`.
 
 The `grid_offset` is where the centre of the first exposure appears in this exposure's grid, which is opposite in sign to
-the shift of the telescope's pointing. If the sign is wrong for your own data, the residuals of every exposure but the
-first show it.
+the shift of the telescope's pointing. If the sign is wrong for your own data, the exposures cannot all be fitted
+to the noise.
 """
 dataset_model_list = [
     al.from_json(file_path=Path(dataset_path, f"dataset_model_{i}.json"))
