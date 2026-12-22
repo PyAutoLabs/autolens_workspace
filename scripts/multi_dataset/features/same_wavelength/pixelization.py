@@ -318,9 +318,10 @@ aplt.corner_anesthetic(samples=result.samples)
 """
 Figures of the joint fit are in the `image` folder of the search's output:
 
- - `joint_source.png`: the reconstruction and its errors, above the residuals of every exposure.
- - `footprints.png`: the region each exposure covers, in the frame of the first.
- - `inversion_joint.png`: the reconstruction, its regularization and the mesh.
+ - `fit_combined.png`: one row per exposure (data, model and residuals), with the one source they share at the top
+   right.
+ - `footprints.png`: the outline of each exposure's mask, in the frame of the first.
+ - `inversion_joint.png`: the reconstruction, its errors, its regularization and the mesh.
  - `dataset_0/fit.png`, `dataset_1/fit.png`, ...: the fit to each exposure.
 
 Checkout `autolens_workspace/*/guides/results` for a full description of analysing results.
