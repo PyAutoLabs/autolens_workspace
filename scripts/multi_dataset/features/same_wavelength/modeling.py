@@ -59,7 +59,7 @@ Load and plot each exposure of the strong lens.
 """
 dataset_type = "multi_dataset"
 dataset_label = "imaging"
-dataset_name = "same_wavelength"
+dataset_name = "same_wavelength_exposures"
 
 dataset_path = Path("dataset") / dataset_type / dataset_label / dataset_name
 
@@ -126,6 +126,10 @@ __Dataset Models__
 
 The exposures were taken with slightly different pointings and roll angles. Each exposure's offset and rotation relative
 to the first are known, and are loaded as a `DatasetModel`.
+
+The `grid_offset` is where the centre of the first exposure appears in this exposure's grid, which is opposite in sign to
+the shift of the telescope's pointing. If the sign is wrong for your own data, the residuals of every exposure but the
+first show it.
 """
 dataset_model_list = [
     al.from_json(file_path=Path(dataset_path, f"dataset_model_{i}.json"))

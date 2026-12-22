@@ -46,7 +46,7 @@ pixel_scales_list = [0.1, 0.1, 0.1]
 
 dataset_type = "multi_dataset"
 dataset_label = "imaging"
-dataset_name = "same_wavelength"
+dataset_name = "same_wavelength_exposures"
 
 dataset_path = Path("dataset") / dataset_type / dataset_label / dataset_name
 
@@ -95,7 +95,8 @@ for dataset in dataset_list:
 """
 __Dataset Models__
 
-Each exposure's offset and rotation relative to the first are known, and are loaded as a `DatasetModel`.
+Each exposure's offset and rotation relative to the first are known, and are loaded as a `DatasetModel`. See `modeling.py` for the
+sign of the offsets.
 
 As in `modeling.py`, the exposures must share one zero point and be in units of surface brightness.
 """

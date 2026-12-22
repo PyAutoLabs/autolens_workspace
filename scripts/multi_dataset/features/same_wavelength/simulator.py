@@ -45,7 +45,7 @@ __Dataset Paths__
 """
 dataset_type = "multi_dataset"
 dataset_label = "imaging"
-dataset_name = "same_wavelength"
+dataset_name = "same_wavelength_exposures"
 
 dataset_path = Path("dataset") / dataset_type / dataset_label / dataset_name
 
@@ -66,6 +66,10 @@ sample the image more finely than any one of them. The roll angle can also chang
 
 Each exposure's offset (in arc-seconds) and rotation (in degrees, counter-clockwise) are stored in a `DatasetModel`. The
 first exposure is the reference, which has neither.
+
+A position `p` in an exposure's own grid is at `R(p - grid_offset)` in the first exposure's grid, where `R` is the
+rotation. `grid_offset` is therefore where the centre of the first exposure appears in this exposure's grid. This is
+opposite in sign to the shift of the telescope's pointing.
 """
 dataset_model_list = [
     al.DatasetModel(),
@@ -225,7 +229,7 @@ for i, grid in enumerate(grid_list):
 __Dataset Models__
 
 Output each exposure's `DatasetModel`, which the modeling scripts load. For real data the offsets and roll angles come from
-the data reduction, for example from each exposure's World Coordinate System.
+the data reduction. Check their sign against the definition above.
 """
 for i, dataset_model in enumerate(dataset_model_list):
     al.output_to_json(
@@ -247,5 +251,5 @@ al.output_to_json(
 )
 
 """
-The dataset can be viewed in the folder `autolens_workspace/dataset/multi_dataset/imaging/same_wavelength`.
+The dataset can be viewed in the folder `autolens_workspace/dataset/multi_dataset/imaging/same_wavelength_exposures`.
 """
