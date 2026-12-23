@@ -7238,15 +7238,19 @@
     "contents": [
       "Pixel Scales",
       "Dataset & Mask",
-      "Analysis",
+      "Units",
+      "Dataset Models",
       "Model",
-      "Shared Source Mesh (Pixelization)",
+      "Analysis",
       "Search",
-      "Result"
+      "Result",
+      "Shared Source Mesh (Pixelization)"
     ],
     "cross_refs": [
       "//github.com/PyAutoLabs/autolens_workspace/blob/main/notebooks/multi_dataset/features/same_wavelength/start_here.ipynb",
-      "start.here.py"
+      "features/same_wavelength/pixelization.py",
+      "multi_dataset/modeling.py",
+      "start_here.py"
     ],
     "notebook": "notebooks/multi_dataset/features/same_wavelength/modeling.ipynb",
     "path": "scripts/multi_dataset/features/same_wavelength/modeling.py",
@@ -7255,11 +7259,37 @@
   },
   {
     "contents": [
+      "Dataset & Mask",
+      "Dataset Models",
+      "Image Mesh",
+      "Fit",
+      "Reconstruction Noise",
+      "Model",
+      "Analysis",
+      "Search",
+      "Result"
+    ],
+    "cross_refs": [
+      "//github.com/PyAutoLabs/autolens_workspace/blob/main/notebooks/multi_dataset/features/same_wavelength/start_here.ipynb",
+      "imaging/features/pixelization/delaunay.py",
+      "imaging/features/pixelization/modeling.py",
+      "modeling.py",
+      "start_here.py"
+    ],
+    "notebook": "notebooks/multi_dataset/features/same_wavelength/pixelization.ipynb",
+    "path": "scripts/multi_dataset/features/same_wavelength/pixelization.py",
+    "summary": "Read the [feature introduction](https://github.com/PyAutoLabs/autolens_workspace/blob/main/notebooks/multi_dataset/features/same_wavelength/start_here.ipynb) for the shared concepts and a guide to the examples.",
+    "title": "Pixelization: Same Wavelength"
+  },
+  {
+    "contents": [
       "Dataset Paths",
+      "Exposures",
       "Simulate",
       "Ray Tracing",
       "Output",
       "Visualize",
+      "Dataset Models",
       "Tracer json"
     ],
     "cross_refs": [
@@ -7268,14 +7298,16 @@
     "notebook": "notebooks/multi_dataset/features/same_wavelength/simulator.ipynb",
     "path": "scripts/multi_dataset/features/same_wavelength/simulator.py",
     "summary": "Read the [feature introduction](https://github.com/PyAutoLabs/autolens_workspace/blob/main/notebooks/multi_dataset/features/same_wavelength/start_here.ipynb) for the shared concepts and a guide to the examples.",
-    "title": "Simulator: Wavelength Dependent"
+    "title": "Simulator: Same Wavelength"
   },
   {
     "contents": [],
     "cross_refs": [
       "//github.com/PyAutoLabs/autolens_workspace/blob/main/notebooks/multi_dataset/features/same_wavelength/modeling.ipynb",
+      "//github.com/PyAutoLabs/autolens_workspace/blob/main/notebooks/multi_dataset/features/same_wavelength/pixelization.ipynb",
       "//github.com/PyAutoLabs/autolens_workspace/blob/main/notebooks/multi_dataset/features/same_wavelength/simulator.ipynb",
       "modeling.py",
+      "pixelization.py",
       "simulator.py"
     ],
     "notebook": "notebooks/multi_dataset/features/same_wavelength/start_here.ipynb",

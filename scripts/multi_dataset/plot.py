@@ -174,7 +174,7 @@ fit_list = [
 __Combined Fit Subplot__
 
 The `aplt.subplot_fit_combined()` function plots every fit in one subplot, with one row per fit
-showing its data, lens-subtracted image, model images, source plane and normalized residuals.
+showing its data, lens-subtracted image, model images, normalized residuals and source plane.
 
 This is the figure to inspect when checking that a multi-wavelength model fits all datasets well
 simultaneously.
