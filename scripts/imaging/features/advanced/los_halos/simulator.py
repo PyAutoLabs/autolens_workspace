@@ -155,7 +155,7 @@ For each plane the ``LOSSampler`` needs two fits, each a row ``[A, B]``:
  - The Ludlow+16 concentration-mass relation: ``c(m) = A * log10(m) + B``.
 
 Both are computed from the ``colossus`` library at the redshift of each plane centre, for the
-Planck15 cosmology (``cosmology_name_colossus``). ``colossus`` is an optional dependency of
+``cosmology`` input to the ``LOSSampler``. ``colossus`` is an optional dependency of
 PyAutoLens: install it with ``pip install colossus`` (or ``pip install autolens[los]``). Without
 it, the ``LOSSampler`` stops with a message saying so; it never falls back to approximate values.
 
@@ -193,9 +193,7 @@ the external mass an ``al.MassField`` exists to hold. ``galaxies_and_fields_from
 ``MassField`` with a negative-kappa sheet beside its halo galaxies. (``galaxies_from()`` on its own still returns
 the older galaxy-attached form and is not deprecated.)
 """
-from autogalaxy.cosmology import Planck15
-
-cosmology = Planck15()
+cosmology = al.cosmo.Planck18()
 
 sampler = LOSSampler(
     z_lens=z_lens,
@@ -208,7 +206,6 @@ sampler = LOSSampler(
     c_scatter=c_scatter,
     truncation_factor=truncation_factor,
     cosmology=cosmology,
-    cosmology_name_colossus="planck15",
     seed=seed,
 )
 

@@ -208,7 +208,7 @@ galaxies Einstein radii of ~0.8" and ~1.0" respectively.
 
 The `dPIEMassSph` profile is parameterized in Lenstool's native convention — `sigma` (fiducial velocity
 dispersion, km/s), `r_core` and `r_cut` (arcsec) — and converts these to a lensing strength internally using
-the object/source redshifts and cosmology (`H0` / `Om0`, which default to Planck-like values).
+the object/source redshifts and the cosmology of the `Tracer`.
 
 In the list-based API, extra galaxies are stored in a list called `extra_galaxies`.
 """

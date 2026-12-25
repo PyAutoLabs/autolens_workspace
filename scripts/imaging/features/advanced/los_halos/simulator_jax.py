@@ -113,9 +113,7 @@ _, plane_centres = los_planes_from(
 
 n_planes = len(plane_centres)
 
-from autogalaxy.cosmology import Planck15
-
-cosmology = Planck15()
+cosmology = al.cosmo.Planck18()
 
 sampler = LOSSampler(
     z_lens=z_lens,
@@ -128,7 +126,6 @@ sampler = LOSSampler(
     c_scatter=c_scatter,
     truncation_factor=truncation_factor,
     cosmology=cosmology,
-    cosmology_name_colossus="planck15",
     seed=seed,
 )
 
@@ -405,16 +402,10 @@ every seed.
 from autolens.lens.los import mass_concentration_ab_from, mass_function_ab_from
 
 mass_function_coefficients = np.array(
-    [
-        mass_function_ab_from(redshift=z, cosmology_name="planck15")
-        for z in plane_centres
-    ]
+    [mass_function_ab_from(redshift=z, cosmology=cosmology) for z in plane_centres]
 )
 mass_concentration_coefficients = np.array(
-    [
-        mass_concentration_ab_from(redshift=z, cosmology_name="planck15")
-        for z in plane_centres
-    ]
+    [mass_concentration_ab_from(redshift=z, cosmology=cosmology) for z in plane_centres]
 )
 
 batch_size = 8

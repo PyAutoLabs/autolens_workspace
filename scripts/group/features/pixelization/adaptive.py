@@ -172,8 +172,6 @@ for centre in extra_galaxies_centres:
     mass.r_cut = 10.0  # truncation fixed at a fiducial radius
     mass.redshift_object = 0.5
     mass.redshift_source = 1.0
-    mass.H0 = 67.66  # pinned: model constants, not parameters to sample
-    mass.Om0 = 0.30966
 
     extra_galaxy = af.Model(al.Galaxy, redshift=0.5, bulge=bulge, mass=mass)
     extra_galaxies_list.append(extra_galaxy)
@@ -385,8 +383,6 @@ for centre in extra_galaxies_centres:
     mass.r_cut = 10.0  # truncation fixed at a fiducial radius
     mass.redshift_object = 0.5
     mass.redshift_source = 1.0
-    mass.H0 = 67.66  # pinned: model constants, not parameters to sample
-    mass.Om0 = 0.30966
     extra_galaxy = af.Model(al.Galaxy, redshift=0.5, mass=mass)
     extra_galaxies_4_list.append(extra_galaxy)
 

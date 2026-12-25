@@ -211,8 +211,6 @@ for centre, luminosity in zip(members.centres, members.luminosities, strict=True
         r_core=0.0,
         redshift_object=0.308,
         redshift_source=source_redshift,
-        H0=67.66,
-        Om0=0.30966,
     )
     member_galaxies.append(al.Galaxy(redshift=0.308, mass=mass))
 

@@ -418,7 +418,7 @@ print(f"Mass of `physical` inside theta_ap = {mass_within_circle:.4f} arcsec^2")
 Masses in angular units become solar masses when multiplied by the critical surface density of the lens, here in
 solar masses per square arc-second.
 """
-cosmology = al.cosmo.Planck15()
+cosmology = al.cosmo.Planck18()
 
 kpc_per_arcsec = cosmology.kpc_per_arcsec_from(redshift=redshift_lens)
 

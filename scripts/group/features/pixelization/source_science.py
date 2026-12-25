@@ -572,8 +572,6 @@ for centre in extra_galaxies_centres:
     mass.r_cut = 10.0
     mass.redshift_object = 0.5
     mass.redshift_source = 1.0
-    mass.H0 = 67.66
-    mass.Om0 = 0.30966
 
     extra_galaxies_list.append(
         af.Model(al.Galaxy, redshift=0.5, bulge=bulge, mass=mass)

@@ -33,7 +33,7 @@ This script simulates a sample of `PointDataset` data of 'galaxy-scale' strong l
 
  - The lens galaxy's total mass distribution is an `Isothermal`.
  - The source `Galaxy` is a `Point`.
- - The Cosmology is `Planck15` and has a Hubble constant which can be constrained by the time delays.
+ - The Cosmology is `Planck18` and has a Hubble constant which can be constrained by the time delays.
 
 __Start Here Notebook__
 

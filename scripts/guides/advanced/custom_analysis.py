@@ -176,7 +176,7 @@ class AnalysisImaging(af.Analysis):
     def __init__(
         self,
         dataset: al.Imaging,
-        cosmology: al.cosmo.LensingCosmology = al.cosmo.Planck15(),
+        cosmology: al.cosmo.LensingCosmology = al.cosmo.Planck18(),
         use_jax: bool = True,
     ):
         """
@@ -429,7 +429,7 @@ class AnalysisShearCatalogue(af.Analysis):
         data,  # You may wish to group these into a `ShearCatalogue` dataset.
         noise_map,
         grid,
-        cosmology: al.cosmo.LensingCosmology = al.cosmo.Planck15(),
+        cosmology: al.cosmo.LensingCosmology = al.cosmo.Planck18(),
         use_jax: bool = True,
     ):
         """

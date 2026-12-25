@@ -63,9 +63,6 @@ sigma <-> einstein_radius bridge — they do not appear in the PyAutoLens mass m
 """
 redshift_lens = 0.5
 redshift_source = 2.0
-H0 = 67.66
-Om0 = 0.30966
-
 main_centres = [
     (0.0, 0.0),
     (12.0, 8.0),
@@ -119,8 +116,6 @@ def dpie_galaxy(centre, sigma_lo, sigma_hi, rcut_lo, rcut_hi):
     )  # [FREE] arcsec
     mass.redshift_object = redshift_lens
     mass.redshift_source = redshift_source
-    mass.H0 = H0
-    mass.Om0 = Om0
     return af.Model(al.Galaxy, redshift=redshift_lens, mass=mass)
 
 
@@ -134,8 +129,6 @@ halo_mass.r_core = af.UniformPrior(lower_limit=20.0, upper_limit=150.0)  # [FREE
 halo_mass.r_cut = 1000.0  # [FIXED]
 halo_mass.redshift_object = redshift_lens
 halo_mass.redshift_source = redshift_source
-halo_mass.H0 = H0
-halo_mass.Om0 = Om0
 cluster_halo_lt = af.Model(al.Galaxy, redshift=redshift_lens, mass=halo_mass)
 
 main_galaxies_lt = [dpie_galaxy(c, 100.0, 600.0, 2.0, 200.0) for c in main_centres]
@@ -160,8 +153,6 @@ for centre, magnitude in zip(scaling_centres, scaling_magnitudes):
     mass.r_cut = r_cut_ref * ratio**rcut_exponent
     mass.redshift_object = redshift_lens
     mass.redshift_source = redshift_source
-    mass.H0 = H0
-    mass.Om0 = Om0
     scaling_galaxies_lt.append(af.Model(al.Galaxy, redshift=redshift_lens, mass=mass))
 
 model_lenstool = af.Collection(
@@ -341,7 +332,7 @@ BGC's ``einstein_radius`` scaled by its luminosity ratio; (d) the truncation bit
 deflection dies away at large radius where an SIE's would stay flat.
 """
 C_KM_S = 299792.458
-cosmology = ag.cosmo.FlatLambdaCDM(H0=H0, Om0=Om0)
+cosmology = al.cosmo.Planck18()
 d_s = cosmology.angular_diameter_distance_to_earth_in_kpc_from(redshift=redshift_source)
 d_ls = cosmology.angular_diameter_distance_between_redshifts_in_kpc_from(
     redshift_0=redshift_lens, redshift_1=redshift_source

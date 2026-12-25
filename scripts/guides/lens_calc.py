@@ -132,7 +132,7 @@ behind the scenes.
 """
 tracer = al.Tracer(
     galaxies=[lens_galaxy, source_galaxy],
-    cosmology=al.cosmo.Planck15(),
+    cosmology=al.cosmo.Planck18(),
 )
 
 """

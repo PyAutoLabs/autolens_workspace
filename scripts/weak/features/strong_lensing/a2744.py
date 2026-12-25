@@ -208,8 +208,6 @@ for name in ("lens_0", "lens_1"):
         lower_limit=50.0, upper_limit=600.0
     )
     galaxy_models[name].mass.r_cut = af.UniformPrior(lower_limit=2.0, upper_limit=40.0)
-    galaxy_models[name].mass.H0 = 67.66
-    galaxy_models[name].mass.Om0 = 0.30966
 
 galaxy_models["host_halo"].dark.mass_at_200 = af.LogUniformPrior(
     lower_limit=10**14.5, upper_limit=10**16.0
@@ -246,8 +244,6 @@ for centre, luminosity in zip(
     mass.r_cut = scaling_r_cut_ref_fixed * luminosity_ratio**scaling_rcut_exponent
     mass.redshift_object = redshift_lens
     mass.redshift_source = source_redshift_max
-    mass.H0 = 67.66
-    mass.Om0 = 0.30966
 
     scaling_galaxies_list.append(af.Model(al.Galaxy, redshift=redshift_lens, mass=mass))
 

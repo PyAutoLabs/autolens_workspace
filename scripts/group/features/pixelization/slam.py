@@ -259,8 +259,6 @@ def source_lp_1(
         mass.r_cut = 10.0  # truncation fixed at a fiducial radius
         mass.redshift_object = redshift_lens
         mass.redshift_source = redshift_source
-        mass.H0 = 67.66  # pinned: model constants, not parameters to sample
-        mass.Om0 = 0.30966
 
         extra_mass_models.append(
             af.Model(
@@ -696,8 +694,6 @@ def mass_total(
         mass.r_cut = 10.0  # truncation fixed at a fiducial radius
         mass.redshift_object = redshift_lens
         mass.redshift_source = redshift_source
-        mass.H0 = 67.66  # pinned: model constants, not parameters to sample
-        mass.Om0 = 0.30966
 
         extra_models.append(
             af.Model(
