@@ -754,17 +754,14 @@ sub-size of 2, concentrating the over-sampling where the pixelization gains accu
 the rest of the mask cheap. The sibling `independent.py` and
 `imaging/features/advanced/subhalo/detect/start_here.py` both fit this way.
 
-A simultaneous fit does not, because the saving does not survive the JAX compiler. A uniform sub-size bins
-the over-sampled grid with one fixed-shape reshape and average; a non-uniform one has to bin ragged
-sub-pixel blocks with a segmented sum, which costs far more to trace and compile even though it evaluates
-fewer sub-pixels. No script pays that compilation more often than this one: once per SLaM stage, over every
-band at once, and again for every cell of the SUBHALO grid search. Measured under the release-fidelity
-validation environment, the adaptive map roughly tripled the SOURCE PIX PIPELINE 2 compile (12 s to 38 s)
-and took the script from 367 s to past its 1800 s per-script cap, while the same change left the
-single-dataset scripts faster.
+This script keeps the uniform sub-size because an earlier version with the adaptive map ran past its
+time limit in our automated tests, which was put down to a slower JAX compile. Timings of a single-dataset
+fit no longer show this: the adaptive and uniform maps now compile in the same time to within 4%. The
+comparison has not been repeated for a simultaneous fit, so the uniform sub-size is kept here as the tested
+choice, not because the adaptive map is known to be slow.
 
-If you adapt this script for your own multi-wavelength fit, keep the uniform sub-size and raise it before
-you make it adaptive.
+If you adapt this script for your own multi-wavelength fit, either choice is valid. If you use the adaptive
+map, compare the compile and run times on your own data first.
 """
 adapt_images_list = []
 
