@@ -9,13 +9,14 @@ __Scientific Use Cases__
 - Study wavelength-dependent sizes or other chosen morphology parameters.
 - Connect multi-band measurements without requiring all bands to look identical.
 - Compare a smooth wavelength relation against more independent band-by-band descriptions.
+- Reconstruct the source in a faint band with the help of a bright one.
 
 __This Dataset and Lens Regime__
 
 The parametric example links lens and source effective radii to wavelength through fitted straight-line
-relations. This is a chosen morphology model, not a law that galaxy sizes must obey. The source-mesh discussion
-also distinguishes shared geometry from band-dependent brightness: using a common mesh does not require
-identical source colours or identical intensities in every band.
+relations. This is a chosen morphology model, not a law that galaxy sizes must obey. The pixelized example uses
+one source mesh for every band. A common mesh does not require identical source colours or identical intensities
+in every band.
 
 ![wavelength dependence](../../../../images/new_user_guide/dataset_types.png)
 
@@ -28,6 +29,12 @@ function of wavelength. These are different models with different amounts of fre
 
 A smooth relationship may reduce the number of free parameters and connect weakly constrained bands, but it
 also restricts the changes the model can describe. The observations must still support the adopted form.
+
+__A Pixelized Source in Every Band__
+
+A pixelized source has no size parameter to link. Instead, a colour regularization penalizes differences between the
+shapes of the source in different bands. Its strength is a free parameter, so the data decide how similar the
+bands are. The source in a faint band is then reconstructed with far less noise than from its own data alone.
 
 __Follow the Linked Parameters__
 
@@ -43,6 +50,7 @@ accordingly.
 __Choose An Example__
 
 - [modeling.py](https://github.com/PyAutoLabs/autolens_workspace/blob/main/notebooks/multi_dataset/features/wavelength_dependence/modeling.ipynb) — Fit the model with a non-linear search.
+- [pixelization.py](https://github.com/PyAutoLabs/autolens_workspace/blob/main/notebooks/multi_dataset/features/wavelength_dependence/pixelization.ipynb) — Reconstruct the source in every band, linked by a colour regularization.
 - [simulator.py](https://github.com/PyAutoLabs/autolens_workspace/blob/main/notebooks/multi_dataset/features/wavelength_dependence/simulator.ipynb) — Generate the example dataset.
 
 The links open notebook versions. The corresponding Python scripts are in this folder; run them from the workspace root.

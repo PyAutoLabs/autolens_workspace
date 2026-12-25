@@ -7344,6 +7344,35 @@
   },
   {
     "contents": [
+      "Prerequisites",
+      "This Script",
+      "Dataset",
+      "Settings AutoFit",
+      "Compute Setup",
+      "Redshifts",
+      "Joint Model",
+      "Adapt Images",
+      "SLaM Pipeline Functions",
+      "SLaM Pipeline",
+      "Result"
+    ],
+    "cross_refs": [
+      "//github.com/PyAutoLabs/autolens_workspace/blob/main/notebooks/multi_dataset/features/slam/start_here.ipynb",
+      "guides/advanced/auto_setup.py",
+      "guides/modeling/slam_start_here.ipynb",
+      "imaging/features/pixelization/delaunay.py",
+      "multi_dataset/features/same_wavelength/pixelization.py",
+      "multi_dataset/features/wavelength_dependence/pixelization.py",
+      "simultaneous.py",
+      "wavelength_dependence/pixelization.py"
+    ],
+    "notebook": "notebooks/multi_dataset/features/slam/joint.ipynb",
+    "path": "scripts/multi_dataset/features/slam/joint.py",
+    "summary": "Read the [feature introduction](https://github.com/PyAutoLabs/autolens_workspace/blob/main/notebooks/multi_dataset/features/slam/start_here.ipynb) for the shared concepts and a guide to the examples.",
+    "title": "SLaM: Multi Wavelength Joint"
+  },
+  {
+    "contents": [
       "Preqrequisites",
       "This Script",
       "Dataset",
@@ -7358,7 +7387,8 @@
       "guides/advanced/auto_setup.py",
       "guides/modeling/slam_start_here.ipynb",
       "imaging/features/advanced/subhalo/detect/start_here.py",
-      "independent.py"
+      "independent.py",
+      "joint.py"
     ],
     "notebook": "notebooks/multi_dataset/features/slam/simultaneous.ipynb",
     "path": "scripts/multi_dataset/features/slam/simultaneous.py",
@@ -7370,8 +7400,10 @@
     "cross_refs": [
       "//github.com/PyAutoLabs/autolens_workspace/blob/main/notebooks/guides/modeling/slam_start_here.ipynb",
       "//github.com/PyAutoLabs/autolens_workspace/blob/main/notebooks/multi_dataset/features/slam/independent.ipynb",
+      "//github.com/PyAutoLabs/autolens_workspace/blob/main/notebooks/multi_dataset/features/slam/joint.ipynb",
       "//github.com/PyAutoLabs/autolens_workspace/blob/main/notebooks/multi_dataset/features/slam/simultaneous.ipynb",
       "independent.py",
+      "joint.py",
       "simultaneous.py"
     ],
     "notebook": "notebooks/multi_dataset/features/slam/start_here.ipynb",
@@ -7388,19 +7420,44 @@
       "Dataset & Mask",
       "Analysis",
       "Model",
-      "Shared Source Mesh (Pixelization)",
+      "Pixelized Sources",
       "Search",
       "Result"
     ],
     "cross_refs": [
       "//github.com/PyAutoLabs/autolens_workspace/blob/main/notebooks/multi_dataset/features/wavelength_dependence/start_here.ipynb",
-      "features/same_wavelength/modeling.py",
+      "pixelization.py",
       "start.here.py"
     ],
     "notebook": "notebooks/multi_dataset/features/wavelength_dependence/modeling.ipynb",
     "path": "scripts/multi_dataset/features/wavelength_dependence/modeling.py",
     "summary": "Read the [feature introduction](https://github.com/PyAutoLabs/autolens_workspace/blob/main/notebooks/multi_dataset/features/wavelength_dependence/start_here.ipynb) for the shared concepts and a guide to the examples.",
     "title": "Modeling: Mass Total + Source Parametric"
+  },
+  {
+    "contents": [
+      "Dataset & Mask",
+      "Image Mesh",
+      "Colour Regularization",
+      "Model",
+      "Analysis",
+      "Fit",
+      "Search",
+      "Run Time",
+      "Result"
+    ],
+    "cross_refs": [
+      "//github.com/PyAutoLabs/autolens_workspace/blob/main/notebooks/multi_dataset/features/wavelength_dependence/start_here.ipynb",
+      "imaging/features/pixelization/delaunay.py",
+      "imaging/features/pixelization/modeling.py",
+      "multi_dataset/features/same_wavelength/pixelization.py",
+      "multi_dataset/features/slam/joint.py",
+      "start_here.py"
+    ],
+    "notebook": "notebooks/multi_dataset/features/wavelength_dependence/pixelization.ipynb",
+    "path": "scripts/multi_dataset/features/wavelength_dependence/pixelization.py",
+    "summary": "Read the [feature introduction](https://github.com/PyAutoLabs/autolens_workspace/blob/main/notebooks/multi_dataset/features/wavelength_dependence/start_here.ipynb) for the shared concepts and a guide to the examples.",
+    "title": "Pixelization: Wavelength Dependence"
   },
   {
     "contents": [
@@ -7426,8 +7483,10 @@
     "contents": [],
     "cross_refs": [
       "//github.com/PyAutoLabs/autolens_workspace/blob/main/notebooks/multi_dataset/features/wavelength_dependence/modeling.ipynb",
+      "//github.com/PyAutoLabs/autolens_workspace/blob/main/notebooks/multi_dataset/features/wavelength_dependence/pixelization.ipynb",
       "//github.com/PyAutoLabs/autolens_workspace/blob/main/notebooks/multi_dataset/features/wavelength_dependence/simulator.ipynb",
       "modeling.py",
+      "pixelization.py",
       "simulator.py"
     ],
     "notebook": "notebooks/multi_dataset/features/wavelength_dependence/start_here.ipynb",

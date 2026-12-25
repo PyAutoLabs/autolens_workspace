@@ -25,6 +25,8 @@ Simultaneous fitting SLaM pipelines are not designed for customization, for exam
 set up above. This is because we are still figuring out the best way to perform multi-wavelength modeling, but have
 so far figured the above settings are important.
 
+To also link the source reconstructions of the datasets, see `joint.py` in this folder.
+
 If you need customization of the model or pipeline, you should pick apart the SLaM pipeline and customize
 them as you see fit.
 
