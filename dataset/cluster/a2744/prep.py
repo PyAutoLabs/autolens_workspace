@@ -142,7 +142,7 @@ with open(OUT / "mass.csv", "w", newline="") as f:
              290.0, 0.0, 20.0, "", 0.308, redshift_source_max, 67.66, 0.30966, 0.308]
         )
     writer.writerow(
-        ["host_halo", "dark", "NFWMCRLudlowSph", f"{bcg_1[1]:.4f}", f"{bcg_1[2]:.4f}",
+        ["host_halo", "dark", "NFWM200Sph", f"{bcg_1[1]:.4f}", f"{bcg_1[2]:.4f}",
          "", "", "", 2e15, 0.308, redshift_source_max, "", "", 0.308]
     )
 

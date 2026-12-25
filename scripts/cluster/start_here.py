@@ -288,7 +288,7 @@ The model has four tiers, one per cluster component:
    BCG's F160W flux, so ``L_ref = 1.0`` anchors the relation to the BCG itself.
    **1 free parameter total for the whole tier — independent of the number of members.**
 
- - **Host dark matter halo:** a standalone ``Galaxy`` carrying an ``NFWMCRLudlowSph`` halo with
+ - **Host dark matter halo:** a standalone ``Galaxy`` carrying an ``NFWM200Sph`` halo with
    centre fixed on the BCG and a free ``mass_at_200``. (Abell 2744 is a merging cluster — published
    models use several halos; one halo is the deliberately simple starting point, and adding a second
    is a CSV-level edit.) **1 free parameter.**
@@ -309,7 +309,7 @@ __Redshifts__
 The seven sources sit at different spectroscopic redshifts (``z = 1.688`` to ``z = 5.662``); the
 ``Tracer`` automatically ray-traces through every source plane when solving the further sources.
 Lens galaxies (main + scaling) and the host halo all sit at the cluster redshift ``z = 0.308``.
-``NFWMCRLudlowSph`` needs ``redshift_source`` to evaluate the Ludlow et al. (2016)
+``NFWM200Sph`` needs ``redshift_source`` to evaluate the Ludlow et al. (2016)
 concentration-mass relation — we anchor it to the *furthest* source.
 
 __Model__

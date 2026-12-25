@@ -131,7 +131,7 @@ lens_true = al.Galaxy(
         einstein_radius=1.4,
         ell_comps=al.convert.ell_comps_from(axis_ratio=0.9, angle=0.0),
     ),
-    subhalo=al.mp.NFWMCRLudlowSph(
+    subhalo=al.mp.NFWM200Sph(
         centre=(1.41, 0.0),
         mass_at_200=1.0e10,
         redshift_object=0.2,

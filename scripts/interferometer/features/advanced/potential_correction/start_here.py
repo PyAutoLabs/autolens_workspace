@@ -115,7 +115,7 @@ real_space_mask = al.Mask2D.circular(
 grid = al.Grid2D.from_mask(mask=real_space_mask)
 
 subhalo_centre = (1.41, 0.0)
-true_subhalo = al.mp.NFWMCRLudlowSph(
+true_subhalo = al.mp.NFWM200Sph(
     centre=subhalo_centre, mass_at_200=1.0e10, redshift_object=0.2, redshift_source=0.6
 )
 lens_true = al.Galaxy(

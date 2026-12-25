@@ -34,7 +34,7 @@ fits `Imaging` of a strong lens system, where in the final model:
 
  - The lens galaxy's light is an MGE bulge.
  - The lens galaxy's total mass distribution is an `Isothermal`.
- - A dark matter subhalo near The lens galaxy mass is included as a`NFWMCRLudlowSph`.
+ - A dark matter subhalo near The lens galaxy mass is included as a `NFWM200Sph`.
  - The source galaxy is an `Inversion`.
 
 This uses the SLaM pipelines:
@@ -429,7 +429,7 @@ Additional attributes required to simulate the data (mask, PSF) can be passed to
 simulation is  performed in the `__call__` method.
 
 When this dataset is simulated, the quantity `instance.perturb` is used in `__call__`. This is an instance
-of the `NFWMCRLudlowSph`, and it is different every time the `simulate_cls` is called based on the value of sensitivity
+of the `NFWM200Sph`, and it is different every time the `simulate_cls` is called based on the value of sensitivity
 being computed.
 
 In this example, this `instance.perturb` corresponds to subhalos at different centres on the sensitivity grid, each
@@ -1191,7 +1191,7 @@ The SUBHALO PIPELINE (sensitivity mapping) performs sensitivity mapping of the d
 fitted above, so as to determine where subhalos of what mass could be detected in the data. A full description of
 Sensitivity mapping if given in the SLaM pipeline script `imaging/features/advanced/subhalo/sensitivity/start_here.py`.
 """
-subhalo_mass = af.Model(al.mp.NFWMCRLudlowSph)
+subhalo_mass = af.Model(al.mp.NFWM200Sph)
 grid_dimension_arcsec = 3.0
 number_of_steps = 2
 sensitivity_mask = None

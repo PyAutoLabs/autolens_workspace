@@ -31,7 +31,7 @@ __Contents__
 - **Over Sampling:** Adaptive over-sampling grid for accurate light profile evaluation near galaxy centres.
 - **Main Lens Galaxies:** The 2 individually-modelled cluster members — each has a `SersicSph` light profile and a `dPIEMassSph` mass.
 - **Scaling Member Galaxies:** 10 lower-mass members on a luminosity-mass relation — collectively important, individually weak.
-- **Host Dark Matter Halo:** A standalone `NFWMCRLudlowSph` halo with `mass_at_200 = 10^15.3` at z=0.5.
+- **Host Dark Matter Halo:** A standalone `NFWM200Sph` halo with `mass_at_200 = 10^15.3` at z=0.5.
 - **Source Galaxies:** The 2 multi-plane background sources, each a `SersicCore` light + a `Point` model.
 - **Ray Tracing:** Combine all galaxies into a single `Tracer` capable of multi-plane ray tracing.
 - **Point Solver:** Solve for the image-plane multiple-image positions of each source with the `CertifiedPointSolver`.
@@ -54,7 +54,7 @@ configuration — the `Tracer` ray-traces through *both* source planes when solv
 of the further source, exercising the multi-plane code path.
 
 The host halo's ``redshift_source`` parameter is anchored to the *furthest* source (``z = 2.0``) so its
-``NFWMCRLudlow`` concentration is set against the deepest light cone in the system. The halo mass
+``NFWM200`` concentration is set against the deepest light cone in the system. The halo mass
 ``10^15.3 M_sun`` is large enough that *both* sources end up multiply-imaged.
 
 __Main Lens vs Scaling Members vs Host Halo vs Source Galaxies__
@@ -71,7 +71,7 @@ __Main Lens vs Scaling Members vs Host Halo vs Source Galaxies__
   dispersion of a galaxy at the reference magnitude, with the relation's exponents fixed at the
   Faber-Jackson values) determines every member's mass from its luminosity.
 
-- `host_halo_galaxy`: A standalone `Galaxy` holding the cluster's `NFWMCRLudlowSph` dark matter halo. It
+- `host_halo_galaxy`: A standalone `Galaxy` holding the cluster's `NFWM200Sph` dark matter halo. It
   is not tied to any individual member galaxy — the halo is a separate mass component sitting "on top of"
   the members.
 
@@ -98,7 +98,7 @@ appear in a Lenstool ``.par`` file or a published cluster paper's results table:
  - `redshift_object` / `redshift_source`: the redshifts entering the D_LS / D_S normalization of the
    internal lens strength ``b0 = 6 * 648000 * (sigma / c)^2 * (D_LS / D_S)`` arcsec. In this multi-plane
    cluster, ``redshift_source`` is anchored to the *furthest* source (``z = 2.0``) — the same convention
-   as the ``NFWMCRLudlowSph`` host halo below, because the tracer normalizes profile deflections to the
+   as the ``NFWM200Sph`` host halo below, because the tracer normalizes profile deflections to the
    final source plane.
 
 The truncation is the physics of the cluster regime, not a numerical convenience: member galaxies orbiting
@@ -155,11 +155,11 @@ Kinematic calibrations of the exponent exist for when higher fidelity is needed 
 measure sigma ∝ L^0.27-0.28 from MUSE member kinematics and derive the r_cut exponent from the
 fundamental plane (beta_cut = gamma - 2*alpha + 1) — but 0.25 / 0.7 are the standard defaults.
 
-__NFWMCRLudlow Host Halo__
+__NFWM200Sph Host Halo__
 
-The host dark matter halo uses `NFWMCRLudlowSph`, which parameterises an NFW profile by the physical mass
-within r_200 (`mass_at_200`) and the lens and source redshifts. Internally the concentration-mass
-relation of Ludlow et al. (2016) sets the concentration, which together with the cosmology determines
+The host dark matter halo uses `NFWM200Sph`, which parameterises an NFW profile by the physical mass
+within r_200 (`mass_at_200`) and the lens and source redshifts. By default its concentration (`c200`) is set by
+the concentration-mass relation of Ludlow et al. (2016), which together with the cosmology determines
 ``kappa_s`` and ``scale_radius``. ``mass_at_200 = 10^15.3`` (~2e15 M_sun) is chosen so the combined
 halo + member lensing produces genuinely multiply-imaged sources within the field — lighter halos
 (``10^14.5``) would only weakly lens these source positions and give a single image each, which is not
@@ -391,12 +391,13 @@ for centre, luminosity in zip(scaling_galaxies_centres, scaling_galaxies_luminos
 __Host Dark Matter Halo__
 
 A standalone galaxy holding the cluster's NFW dark matter halo. It has no light profile — it sits in the
-tracer solely to contribute mass. `NFWMCRLudlowSph` is parameterised by the physical halo mass within
-r_200 and the redshifts; the concentration is set by the Ludlow et al. (2016) concentration-mass relation.
+tracer solely to contribute mass. `NFWM200Sph` is parameterised by the physical halo mass within
+r_200 and the redshifts; by default the concentration is set by the Ludlow et al. (2016) concentration-mass
+relation.
 The ``redshift_source`` argument is anchored to the *furthest* source (``z = 2.0``) so the concentration
 is computed against the deepest light cone in the multi-plane system.
 """
-host_halo = al.mp.NFWMCRLudlowSph(
+host_halo = al.mp.NFWM200Sph(
     centre=host_halo_centre,
     mass_at_200=10**15.3,
     redshift_object=redshift_lens,

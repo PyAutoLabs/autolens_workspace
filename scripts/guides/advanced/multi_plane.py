@@ -37,7 +37,7 @@ __Contents__
   modeling samples physical masses.
 - **The PyAutoLens Convention:** Deflections are normalized to the final plane; `redshift_source` of every physical
   profile is the highest redshift plane; the scaling factor is a ratio of critical surface densities.
-- **Profiles With Physical Units:** A worked 3-plane example using the `NFWMCRLudlow` profile, with numerical checks
+- **Profiles With Physical Units:** A worked 3-plane example using the `NFWM200` profile, with numerical checks
   of the convention.
 - **Science Corollaries:** Mass-sheet degeneracy breaking and multi-plane cosmography.
 - **Cross Validation:** Independent oracles for the recursion — astropy distances, the papers' equations,
@@ -350,7 +350,7 @@ plane of the multi-plane system.**
 
 Concretely:
 
- - For a profile defined in physical units (e.g. the dark matter profile `NFWMCRLudlow`, defined by a `mass_at_200`
+ - For a profile defined in physical units (e.g. the dark matter profile `NFWM200`, defined by a `mass_at_200`
  in solar masses), the constructor converts the physical parameters to dimensionless ones (`kappa_s`,
  `scale_radius`) using $\\Sigma_{\\rm crit}$(`redshift_object`, `redshift_source`). In a multi-plane system you must
  therefore set `redshift_source` to the redshift of the **highest redshift plane** for *every* profile, whichever
@@ -377,7 +377,7 @@ and a plane with no mass deflects nothing — the algorithm only cares about red
 __Profiles With Physical Units__
 
 The example below puts the convention into practice for a 3-plane system with two dark matter halos, defined
-physically via `NFWMCRLudlow`, at z=0.5 and z=1.0, and a source plane at z=2.0.
+physically via `NFWM200`, at z=0.5 and z=1.0, and a source plane at z=2.0.
 
 Note that both halos receive `redshift_source=2.0` — the highest redshift plane of the system — even though one of
 them sits at z=1.0.
@@ -386,7 +386,7 @@ cosmology = al.cosmo.Planck15()
 
 halo_0 = al.Galaxy(
     redshift=0.5,
-    mass=al.mp.NFWMCRLudlow(
+    mass=al.mp.NFWM200(
         centre=(0.0, 0.0),
         mass_at_200=1e13,
         redshift_object=0.5,
@@ -396,7 +396,7 @@ halo_0 = al.Galaxy(
 
 halo_1 = al.Galaxy(
     redshift=1.0,
-    mass=al.mp.NFWMCRLudlow(
+    mass=al.mp.NFWM200(
         centre=(0.1, 0.1),
         mass_at_200=5e12,
         redshift_object=1.0,
@@ -414,10 +414,10 @@ for plane_index, traced_grid in enumerate(traced_grid_list):
     print(f"plane {plane_index}: traced (y,x) = {np.asarray(traced_grid.array)}")
 
 """
-The constructor of each `NFWMCRLudlow` has already converted `mass_at_200` to the dimensionless `kappa_s` used
+The constructor of each `NFWM200` has already converted `mass_at_200` to the dimensionless `kappa_s` used
 internally, via $\\Sigma_{\\rm crit}$(`redshift_object`, `redshift_source`) (and the critical *density* of the
 Universe at the halo's redshift, which sets the NFW's physical normalization and scale radius from the
-mass-concentration relation):
+mass-concentration relation, which by default is that of Ludlow et al. 2016):
 """
 print(f"kappa_s of the z=0.5 halo = {halo_0.mass.kappa_s:.4f}")
 

@@ -156,7 +156,7 @@ __Galaxy Model CSV API__
 The model CSV API stores every galaxy component (main galaxies, the dark
 matter halo, sources) in three family-level CSVs:
 
- - ``mass.csv``   — all mass profiles (``dPIEMassSph``, ``NFWMCRLudlowSph``, etc.)
+ - ``mass.csv``   — all mass profiles (``dPIEMassSph``, ``NFWM200Sph``, etc.)
  - ``light.csv``  — all light profiles (``SersicSph``, ``SersicCore``, etc.)
  - ``point.csv``  — all point-source components (``Point``)
 
@@ -179,8 +179,13 @@ Each row carries:
 **Sparse columns are supported.** Different profile classes inside the
 same family CSV can use disjoint parameter columns; cells unused by a
 row's class are simply blank. This is what lets one ``main_lens_mass.csv``
-carry both 2 ``dPIEMassSph`` cluster members and 1 ``NFWMCRLudlowSph``
+carry both 2 ``dPIEMassSph`` cluster members and 1 ``NFWM200Sph``
 host halo even though their parameter sets don't overlap.
+
+**The concentration of a halo.** The ``c200`` cell of an ``NFWM200Sph`` row is a
+number (``5.0``) or a mass-concentration relation (``Duffy08()`` or
+``Ludlow16(scatter_sigma=0.7)``). If it is blank, or there is no ``c200`` column,
+the halo uses the ``Ludlow16`` relation without scatter, as it does below.
 
 We start by building a small illustrative cluster in Python.
 
@@ -214,7 +219,7 @@ mass_profiles = {
         )
     },
     "host_halo": {
-        "dark": al.mp.NFWMCRLudlowSph(
+        "dark": al.mp.NFWM200Sph(
             centre=(0.0, 0.0),
             mass_at_200=10**15.3,
             redshift_object=redshift_lens,

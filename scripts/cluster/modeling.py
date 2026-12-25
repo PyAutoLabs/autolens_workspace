@@ -49,7 +49,7 @@ This script fits a ``PointDataset`` of a small multi-plane cluster where:
  - There are 10 scaling-tier member galaxies. Each carries a ``dPIEMassSph`` mass with centre fixed,
    ``sigma`` / ``r_cut`` derived from the shared reference-anchored scaling relation and the per-member
    luminosity, and ``r_core`` fixed at 0 [1 parameter total for the entire tier].
- - There is 1 standalone ``NFWMCRLudlowSph`` host dark matter halo with its centre fixed and a free
+ - There is 1 standalone ``NFWM200Sph`` host dark matter halo with its centre fixed and a free
    ``mass_at_200`` [1 parameter].
  - There are 2 source galaxies modeled as parameter-free ``PointSolved`` sources, each with its redshift
    pinned to the value in its ``PointDataset`` row; their source-plane centres are solved analytically
@@ -289,7 +289,7 @@ We organise the lensing objects into four distinct categories that map directly 
    The whole tier contributes 1 free parameter to the model regardless of how many members are in
    the CSV.
 
- - ``host_halo``: A single standalone ``Galaxy`` carrying the cluster's ``NFWMCRLudlowSph`` dark matter
+ - ``host_halo``: A single standalone ``Galaxy`` carrying the cluster's ``NFWM200Sph`` dark matter
    halo. The halo is *not* tied to any individual member — it sits "on top of" the members and
    dominates the large-scale lensing.
 
@@ -311,7 +311,7 @@ We pin each source's ``Galaxy.redshift`` to the redshift carried by its ``PointD
 whole point of the CSV ``redshift`` column. Hardcoding ``redshift=1.0`` here would silently produce the
 wrong multi-plane geometry.
 
-For the host halo, ``NFWMCRLudlowSph`` requires ``redshift_object`` and ``redshift_source`` to evaluate
+For the host halo, ``NFWM200Sph`` requires ``redshift_object`` and ``redshift_source`` to evaluate
 the Ludlow et al. (2016) concentration-mass relation. We anchor ``redshift_source`` to the *furthest*
 source redshift (matching the convention used by the simulator), so the concentration is computed
 against the deepest light cone in the system.
@@ -327,7 +327,7 @@ We compose a lens model where:
    ``sigma_ref * (L / L_ref) ** 0.25`` and ``r_cut_ref * (L / L_ref) ** 0.7`` with the exponents fixed
    and tied; ``r_cut_ref`` (5.0") is held fixed at the simulator truth value and every member's
    ``r_core`` is fixed at 0 [1 parameter].
- - The host halo has an ``NFWMCRLudlowSph`` mass profile with centre fixed and a free ``mass_at_200``
+ - The host halo has an ``NFWM200Sph`` mass profile with centre fixed and a free ``mass_at_200``
    [1 parameter].
  - Each source has a parameter-free ``PointSolved`` model — the fit solves its source-plane centre
    analytically, so the sources contribute no free parameters [0 parameters].

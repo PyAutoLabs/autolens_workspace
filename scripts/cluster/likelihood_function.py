@@ -211,7 +211,7 @@ The tracer carries:
  - 10 scaling-tier member galaxies — dPIE mass profiles whose ``sigma`` and ``r_cut`` derive from the
    reference-anchored scaling relation ``sigma = sigma_ref × (L/L_ref)^0.25``,
    ``r_cut ∝ (L/L_ref)^0.7`` (the Bergamini+19 tied-exponent convention), with vanishing cores.
- - 1 host dark matter halo — ``NFWMCRLudlowSph`` at the cluster centre.
+ - 1 host dark matter halo — ``NFWM200Sph`` at the cluster centre.
  - 2 source galaxies — ``Point`` profiles at distinct redshifts (multi-plane).
 
 PyAutoLens automatically groups galaxies by redshift into ``planes`` and ray-traces through them

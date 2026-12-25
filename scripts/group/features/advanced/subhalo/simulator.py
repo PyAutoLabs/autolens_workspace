@@ -29,7 +29,7 @@ __Model__
 This script simulates ``Imaging`` of a 'group-scale' strong lens where:
 
  - The main lens galaxy's light is a ``SersicSph``, total mass is an ``IsothermalSph``, and it includes
-   a dark matter subhalo modeled as an ``NFWTruncatedMCRLudlowSph``.
+   a dark matter subhalo modeled as an ``NFWTruncatedM200Sph``.
  - The extra galaxies have ``SersicSph`` light and tidally truncated ``dPIEMassSph`` mass profiles.
  - A single source galaxy with ``SersicCore`` light.
 """
@@ -110,7 +110,7 @@ simulator = al.SimulatorImaging(
 """
 __Main Lens Galaxies__
 
-The main lens galaxy includes a dark matter subhalo as an ``NFWTruncatedMCRLudlowSph`` mass component. The
+The main lens galaxy includes a dark matter subhalo as an ``NFWTruncatedM200Sph`` mass component. The
 subhalo is positioned near the lensed images at (1.6, 0.0) with a mass of 1e10 solar masses.
 """
 lens_0 = al.Galaxy(
@@ -119,7 +119,7 @@ lens_0 = al.Galaxy(
         centre=(0.0, 0.0), intensity=0.7, effective_radius=2.0, sersic_index=4.0
     ),
     mass=al.mp.IsothermalSph(centre=(0.0, 0.0), einstein_radius=4.0),
-    subhalo=al.mp.NFWTruncatedMCRLudlowSph(centre=(1.6, 0.0), mass_at_200=1.0e10),
+    subhalo=al.mp.NFWTruncatedM200Sph(centre=(1.6, 0.0), mass_at_200=1.0e10),
 )
 
 main_lens_galaxies = [lens_0]

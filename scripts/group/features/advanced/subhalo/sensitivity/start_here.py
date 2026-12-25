@@ -226,13 +226,13 @@ base_model = result.model
 """
 __Perturb Model__
 
-The `perturb_model` is the injected halo: an `NFWMCRLudlowSph` dark matter subhalo at the lens redshift. Many
+The `perturb_model` is the injected halo: an `NFWM200Sph` dark matter subhalo at the lens redshift. Many
 instances of it are created, one per grid cell, to simulate the datasets. It is fitted only in the perturbed fits.
 
 The analysis adds the `perturb` galaxy of each instance to the tracer, beside the main lens, extra and source
 galaxies.
 """
-perturb_model = af.Model(al.Galaxy, redshift=0.5, mass=al.mp.NFWMCRLudlowSph)
+perturb_model = af.Model(al.Galaxy, redshift=0.5, mass=al.mp.NFWM200Sph)
 
 """
 __Mapping Grid__
@@ -783,7 +783,7 @@ def injected_snr_map_from(deflector_galaxies):
         for j, centre_x in enumerate(grid_centres):
             halo = al.Galaxy(
                 redshift=0.5,
-                mass=al.mp.NFWMCRLudlowSph(
+                mass=al.mp.NFWM200Sph(
                     centre=(centre_y, centre_x),
                     mass_at_200=1e10,
                     redshift_object=0.5,

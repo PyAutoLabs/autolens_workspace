@@ -104,7 +104,7 @@ lens_galaxy = al.Galaxy(
         einstein_radius=1.6,
         ell_comps=al.convert.ell_comps_from(axis_ratio=0.9, angle=45.0),
     ),
-    subhalo=al.mp.NFWTruncatedMCRLudlowSph(centre=(1.601, 0.0), mass_at_200=1.0e10),
+    subhalo=al.mp.NFWTruncatedM200Sph(centre=(1.601, 0.0), mass_at_200=1.0e10),
 )
 
 field = al.MassField(

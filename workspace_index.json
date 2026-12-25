@@ -2531,6 +2531,8 @@
       "Stellar Mass Detailed Example",
       "Dark Mass Detailed Example",
       "NFW Variants",
+      "Halos Set By Their Mass",
+      "Fitting The Concentration",
       "Combined Light + Mass Profiles (`al.lmp`)",
       "Linear Combined Light + Mass (`al.lmp_linear`)",
       "Composing a Decomposed Bulge+Halo Model",

@@ -860,7 +860,7 @@ subhalo_grid_search_result_2 = subhalo_grid_search(
     analysis_list=analysis_list,
     mass_result=mass_result,
     subhalo_result_1=subhalo_result_1,
-    subhalo_mass=af.Model(al.mp.NFWMCRLudlowSph),
+    subhalo_mass=af.Model(al.mp.NFWM200Sph),
     dataset_model_list=dataset_model_list,
     grid_dimension_arcsec=3.0,
     number_of_steps=2,
@@ -871,6 +871,6 @@ subhalo_result_3 = subhalo_refine(
     analysis_list=analysis_list,
     subhalo_result_1=subhalo_result_1,
     subhalo_grid_search_result_2=subhalo_grid_search_result_2,
-    subhalo_mass=af.Model(al.mp.NFWMCRLudlowSph),
+    subhalo_mass=af.Model(al.mp.NFWM200Sph),
     dataset_model_list=dataset_model_list,
 )

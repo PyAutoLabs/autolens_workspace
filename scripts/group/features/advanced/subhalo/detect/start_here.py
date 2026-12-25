@@ -63,7 +63,7 @@ group-scale strong lens where in the final model:
  - The main lens galaxy's light is an MGE bulge.
  - The main lens galaxy's total mass distribution is a ``PowerLaw``.
  - Extra galaxies have MGE light and tidally truncated ``dPIEMassSph`` mass with fixed centres.
- - A dark matter subhalo near the lens galaxy mass is included as an ``NFWMCRLudlowSph``.
+ - A dark matter subhalo near the lens galaxy mass is included as an ``NFWM200Sph``.
  - The source galaxy is an ``Inversion``.
 """
 
@@ -1016,7 +1016,7 @@ result_subhalo_grid_search = subhalo_grid_search(
     source_pix_result_1=source_pix_result_1,
     mass_result=mass_result,
     subhalo_no_subhalo_result=result_no_subhalo,
-    subhalo_mass=af.Model(al.mp.NFWMCRLudlowSph),
+    subhalo_mass=af.Model(al.mp.NFWM200Sph),
     positions_likelihood=positions_likelihood,
     grid_dimension_arcsec=5.0,
     number_of_steps=2,
@@ -1030,7 +1030,7 @@ result_with_subhalo = subhalo_refine(
     mass_result=mass_result,
     subhalo_no_subhalo_result=result_no_subhalo,
     subhalo_grid_search_result=result_subhalo_grid_search,
-    subhalo_mass=af.Model(al.mp.NFWMCRLudlowSph),
+    subhalo_mass=af.Model(al.mp.NFWM200Sph),
     positions_likelihood=positions_likelihood,
 )
 

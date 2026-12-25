@@ -163,7 +163,7 @@ A positive evidence difference by itself is not a universal detection criterion.
 #
 # """
 # We now define the `perturb_model`, which is the model component whose parameters we iterate over to perform
-# sensitivity mapping. In this case, this model is a `NFWMCRLudlowSph` model and we will iterate over its
+# sensitivity mapping. In this case, this model is a `NFWM200Sph` model and we will iterate over its
 # `centre` and `mass_at_200`. We set it up as a `Model` so it has an associated redshift and can be directly
 # passed to the tracer in the simulate function below.
 #
@@ -177,7 +177,7 @@ A positive evidence difference by itself is not a universal detection criterion.
 # subhalo the model-fit including a subhalo provide higher values of Bayesian evidence than the simpler model-fit (and
 # therefore when it is detectable!).
 # """
-# perturb_model = af.Model(al.Galaxy, redshift=0.5, mass=al.mp.NFWMCRLudlowSph)
+# perturb_model = af.Model(al.Galaxy, redshift=0.5, mass=al.mp.NFWM200Sph)
 #
 # """
 # Sensitivity mapping is typically performed over a large range of parameters. However, to make this demonstration quick
@@ -203,7 +203,7 @@ A positive evidence difference by itself is not a universal detection criterion.
 # simulate a dataset which is subsequently fitted.
 #
 # Note that when this dataset is simulated, the quantity `instance.perturb` is used in the `simulate_cls`.
-# This is an instance of the `NFWMCRLudlowSph`, and it is different every time the `simulate_cls` is called
+# This is an instance of the `NFWM200Sph`, and it is different every time the `simulate_cls` is called
 # based on the value of sensitivity being computed.
 #
 # In this example, this `instance.perturb` corresponds to two different subhalos with values of `mass_at_200` of
@@ -295,7 +295,7 @@ A positive evidence difference by itself is not a universal detection criterion.
 # this example is composed of an `Isothermal` lens and MGE source.
 #
 # - `perturb_model`: This is the extra model component that alongside the `base_model` is fitted to every simulated
-# dataset. In this example it is a `NFWMCRLudlowSph` dark matter subhalo.
+# dataset. In this example it is a `NFWM200Sph` dark matter subhalo.
 #
 # - `simulate_cls`: This is the function that uses the `simulation_instance` and many instances of the `perturb_model`
 # to simulate many datasets that are fitted with the `base_model` and `base_model` + `perturb_model`.

@@ -97,7 +97,7 @@ fits `Interferometer` of a strong lens system, where in the final model:
 
  - The lens galaxy's light is an MGE bulge.
  - The lens galaxy's total mass distribution is an `Isothermal`.
- - A dark matter subhalo near The lens galaxy mass is included as a`NFWMCRLudlowSph`.
+ - A dark matter subhalo near The lens galaxy mass is included as a `NFWM200Sph`.
  - The source galaxy is an `Inversion`.
 
 This uses the SLaM pipelines:
@@ -791,7 +791,7 @@ result_subhalo_grid_search = subhalo_grid_search(
     dataset=dataset,
     source_pix_result_1=source_pix_result_1,
     mass_result=mass_result,
-    subhalo_mass=af.Model(al.mp.NFWMCRLudlowSph),
+    subhalo_mass=af.Model(al.mp.NFWM200Sph),
     settings=settings,
     positions_likelihood=positions_likelihood,
     grid_dimension_arcsec=3.0,
@@ -805,7 +805,7 @@ result_with_subhalo = subhalo_refine(
     source_pix_result_1=source_pix_result_1,
     mass_result=mass_result,
     subhalo_grid_search_result=result_subhalo_grid_search,
-    subhalo_mass=af.Model(al.mp.NFWMCRLudlowSph),
+    subhalo_mass=af.Model(al.mp.NFWM200Sph),
     settings=settings,
     positions_likelihood=positions_likelihood,
 )
