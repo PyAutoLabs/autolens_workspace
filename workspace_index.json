@@ -2302,6 +2302,25 @@
   },
   {
     "contents": [
+      "Default",
+      "Choosing A Cosmology",
+      "Mass Profiles",
+      "Dataset",
+      "Fixed Cosmology",
+      "Free Cosmology",
+      "Likelihood",
+      "Search",
+      "One Profile",
+      "Wrap Up"
+    ],
+    "cross_refs": [],
+    "notebook": "notebooks/guides/modeling/cosmology.ipynb",
+    "path": "scripts/guides/modeling/cosmology.py",
+    "summary": "This guide shows how to choose the cosmology of a lens model and how to fit its parameters.",
+    "title": "Modeling: Cosmology"
+  },
+  {
+    "contents": [
       "Dataset & Mask",
       "Over Sampling",
       "Positions"

@@ -111,9 +111,6 @@ tier between the models means the comparison isolates exactly one question: does
 redshift_lens = 0.5
 redshift_source = 1.0
 
-H0 = 67.66
-Om0 = 0.30966
-
 # Member luminosity ratios relative to the BGG — matching the simulator truth here
 # (in a real analysis these come from photometry).
 member_luminosity_ratios = [1.0, 0.25, 0.15]
@@ -132,8 +129,6 @@ def member_tier_models():
     bgg_mass.r_cut = af.UniformPrior(lower_limit=2.0, upper_limit=30.0)
     bgg_mass.redshift_object = redshift_lens
     bgg_mass.redshift_source = redshift_source
-    bgg_mass.H0 = H0
-    bgg_mass.Om0 = Om0
 
     galaxies = [af.Model(al.Galaxy, redshift=redshift_lens, mass=bgg_mass)]
 
@@ -147,8 +142,6 @@ def member_tier_models():
         mass.r_cut = bgg_mass.r_cut * luminosity_ratio**beta_cut  # tied truncation
         mass.redshift_object = redshift_lens
         mass.redshift_source = redshift_source
-        mass.H0 = H0
-        mass.Om0 = Om0
         galaxies.append(af.Model(al.Galaxy, redshift=redshift_lens, mass=mass))
 
     return galaxies
@@ -197,8 +190,6 @@ halo_mass.r_core = af.UniformPrior(lower_limit=2.0, upper_limit=30.0)
 halo_mass.r_cut = 200.0  # unconstrained within the field; fixed large
 halo_mass.redshift_object = redshift_lens
 halo_mass.redshift_source = redshift_source
-halo_mass.H0 = H0
-halo_mass.Om0 = Om0
 
 members_b = member_tier_models()
 

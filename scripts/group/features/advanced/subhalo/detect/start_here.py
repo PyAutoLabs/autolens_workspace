@@ -158,8 +158,6 @@ def source_lp(
         mass.r_cut = 10.0  # truncation fixed at a fiducial radius
         mass.redshift_object = 0.5
         mass.redshift_source = 1.0
-        mass.H0 = 67.66  # pinned: model constants, not parameters to sample
-        mass.Om0 = 0.30966
 
         extra_galaxy = af.Model(
             al.Galaxy, redshift=redshift_lens, bulge=bulge, mass=mass

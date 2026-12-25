@@ -212,7 +212,7 @@ def traced_grid_2d_list_from(
     traced_grid_list
         A list of 2D (y,x) grids each of which are the input grid ray-traced to a redshift of the input list of planes.
     """
-    cosmology = cosmology or al.cosmo.Planck15()
+    cosmology = cosmology or al.cosmo.Planck18()
 
     traced_grid_list = []
     traced_deflection_list = []
@@ -382,7 +382,7 @@ physically via `NFWM200`, at z=0.5 and z=1.0, and a source plane at z=2.0.
 Note that both halos receive `redshift_source=2.0` — the highest redshift plane of the system — even though one of
 them sits at z=1.0.
 """
-cosmology = al.cosmo.Planck15()
+cosmology = al.cosmo.Planck18()
 
 halo_0 = al.Galaxy(
     redshift=0.5,
@@ -718,23 +718,23 @@ and select the plane index, never rebuild a shorter system.
 __Oracle 1: Scaling Factors From Astropy__
 
 The scaling factors are the first thing to check, because every other quantity is downstream of them.
-`ag.cosmo.Planck15` is a hand-rolled `FlatLambdaCDM` that integrates $1/E(z)$ with its own Simpson rule, so
-recomputing $\\beta_{ij}$ from `astropy.cosmology.Planck15` angular diameter distances is genuinely independent
+`ag.cosmo.Planck18` is a hand-rolled `FlatLambdaCDM` that integrates $1/E(z)$ with its own Simpson rule, so
+recomputing $\\beta_{ij}$ from `astropy.cosmology.Planck18` angular diameter distances is genuinely independent
 evidence rather than a tautology.
 """
 import astropy.units as u
-from astropy.cosmology import Planck15 as astropy_planck15
+from astropy.cosmology import Planck18 as astropy_planck18
 
 
 def angular_diameter_distance_from(redshift_0, redshift_1):
     """
-    Angular diameter distance between two redshifts in Mpc, from astropy's `Planck15`. Astropy 7 renamed
+    Angular diameter distance between two redshifts in Mpc, from astropy's `Planck18`. Astropy 7 renamed
     the two-redshift form, so both spellings are tried.
     """
     try:
-        distance = astropy_planck15.angular_diameter_distance(redshift_0, redshift_1)
+        distance = astropy_planck18.angular_diameter_distance(redshift_0, redshift_1)
     except TypeError:
-        distance = astropy_planck15.angular_diameter_distance_z1z2(
+        distance = astropy_planck18.angular_diameter_distance_z1z2(
             redshift_0, redshift_1
         )
 
@@ -791,7 +791,7 @@ print(f"max relative difference, astropy vs PyAutoGalaxy = {max(residual_list):.
 
 """
 The two agree to about $2 \\times 10^{-7}$, and that number is not noise — it is the difference between two
-quadratures of the same integral, with all six Planck15 parameters (H0, Om0, Ob0, Tcmb0, Neff, m_nu) matching
+quadratures of the same integral, with all six Planck18 parameters (H0, Om0, Ob0, Tcmb0, Neff, m_nu) matching
 astropy exactly.
 
 That floor is why the next arm is run **twice**. An oracle built on astropy scaling factors can only ever test

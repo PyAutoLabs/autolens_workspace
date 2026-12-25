@@ -602,7 +602,7 @@ Below, is an example of how to convert the y centre of the source galaxy from ar
 """
 tracer = result.max_log_likelihood_tracer
 
-cosmology = al.cosmo.Planck15()
+cosmology = al.cosmo.Planck18()
 
 source = tracer.planes[1][0]
 source_kpc_per_arcsec = cosmology.kpc_per_arcsec_from(redshift=source.redshift)

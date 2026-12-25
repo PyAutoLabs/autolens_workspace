@@ -364,12 +364,13 @@ __Mass CSV__
 
 The whole optimized model — 5 named halos + 144 scaling members — becomes one canonical ``mass.csv``:
 each ``potential`` section is a ``dPIEMass`` row whose columns are the ``.par`` keywords verbatim
-(``sigma``, ``r_core``, ``r_cut``, ``ellipticity``, ``angle_pos``) plus the run's redshifts and
-cosmology as flat values. ``modeling.py`` reads it back with the same ``al.galaxy_models_from_csv``
+(``sigma``, ``r_core``, ``r_cut``, ``ellipticity``, ``angle_pos``) plus the run's
+redshifts as flat values. ``modeling.py`` reads it back with the same ``al.galaxy_models_from_csv``
 call used throughout ``scripts/cluster/``.
 
 Every profile is normalized against the tracer's *final* source plane (the multi-plane convention
-``modeling.py`` explains) using the run's own cosmology (H0=70, Om0=0.3).
+``modeling.py`` explains). The run's own cosmology (H0=70, Om0=0.3) is not stored per profile: ``modeling.py``
+inputs it once, to the ``Tracer`` and the analysis.
 """
 Z_FINAL_PLANE = max(z_by_system.values())
 
@@ -386,8 +387,6 @@ for h in halos:
             r_cut=h["r_cut"],
             redshift_object=h["z_lens"],
             redshift_source=Z_FINAL_PLANE,
-            H0=70.0,
-            Om0=0.3,
         )
     }
 

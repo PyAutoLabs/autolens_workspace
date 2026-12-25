@@ -75,9 +75,8 @@ efficiency). We wrap it into the single constant ``K`` so the ``b0 <-> sigma`` c
 line. These are the same redshifts as the ``dataset/cluster/simple`` example (``z_lens = 0.5``,
 ``z_source = 2.0``).
 
-The cosmology **must be the one ``dPIEMass`` uses internally** to build ``b0`` — a flat
-``H0 = 67.66``, ``Om0 = 0.30966`` (the profile's ``H0`` / ``Om0`` defaults) — so the round-trip is
-exact. Using a different cosmology here (e.g. ``Planck15`` with massive neutrinos) shifts the
+The cosmology **must be the one ``dPIEMass`` uses** to build ``b0`` — that of its ``Tracer``, by default
+``al.cosmo.Planck18()`` — so the round-trip is exact. Using a different cosmology here shifts the
 distance ratio by ~0.01% and the mapping is then only approximate.
 
 ``K`` depends *only* on the redshifts and cosmology — **not** on the galaxy. Every member of a
@@ -89,8 +88,8 @@ C_KM_S = 299792.458
 redshift_lens = 0.5
 redshift_source = 2.0
 
-# Match dPIEMass's internal cosmology (flat H0=67.66, Om0=0.30966) so b0 <-> sigma is exact.
-cosmology = ag.cosmo.FlatLambdaCDM(H0=67.66, Om0=0.30966)
+# The default cosmology, which dPIEMass uses too, so b0 <-> sigma is exact.
+cosmology = al.cosmo.Planck18()
 
 d_s = cosmology.angular_diameter_distance_to_earth_in_kpc_from(redshift=redshift_source)
 d_ls = cosmology.angular_diameter_distance_between_redshifts_in_kpc_from(
@@ -278,8 +277,6 @@ for centre, luminosity in zip(member_centres, member_luminosities):
     mass.r_cut = r_cut_ref * ratio**0.5
     mass.redshift_object = redshift_lens
     mass.redshift_source = redshift_source
-    mass.H0 = 67.66
-    mass.Om0 = 0.30966
     lenstool_member_models.append(
         af.Model(al.Galaxy, redshift=redshift_lens, mass=mass)
     )

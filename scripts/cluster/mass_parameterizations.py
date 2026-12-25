@@ -67,9 +67,9 @@ import autogalaxy as ag
 """
 __Shared Setup__
 
-Redshifts and cosmology are the same as the ``dataset/cluster/simple`` example. The cosmology is the flat
-``H0 = 67.66``, ``Om0 = 0.30966`` that the dPIE profile uses internally, so nothing is approximate.
-For a real cluster, set these to the measured lens redshift and the run's cosmology.
+Redshifts and cosmology are the same as the ``dataset/cluster/simple`` example. The cosmology is
+PyAutoLens's default, ``al.cosmo.Planck18()``. For a real cluster, set the measured lens redshift and
+input the run's cosmology to the analysis.
 
 The photometry below is illustrative. In a real analysis it comes from a member catalogue (one
 magnitude per galaxy in the band the scaling relation is calibrated in — e.g. F160W) plus each
@@ -79,9 +79,6 @@ freeing (e.g. a galaxy near a multiple image). The BCG's magnitude also anchors 
 """
 redshift_lens = 0.5
 redshift_source = 2.0
-
-H0 = 67.66
-Om0 = 0.30966
 
 # Scaling-relation members (the "potfile" population): (y, x) arc-second position + apparent magnitude.
 scaling_centres = [(5.5, -6.5), (-7.5, 3.0), (3.0, 13.0), (12.0, -5.0), (-6.5, 11.0)]
@@ -189,8 +186,6 @@ halo_mass.r_cut = (
 )
 halo_mass.redshift_object = redshift_lens
 halo_mass.redshift_source = redshift_source
-halo_mass.H0 = H0
-halo_mass.Om0 = Om0
 cluster_halo = af.Model(al.Galaxy, redshift=redshift_lens, mass=halo_mass)
 
 # --- Individually-modelled galaxies: the BCG (first) + any freed member, each its own free dPIE ---
@@ -218,8 +213,6 @@ for centre, (sigma_lo, sigma_hi), (rcut_lo, rcut_hi) in zip(
     )  # [FREE] this galaxy's own truncation
     mass.redshift_object = redshift_lens
     mass.redshift_source = redshift_source
-    mass.H0 = H0
-    mass.Om0 = Om0
     individual_galaxies.append(af.Model(al.Galaxy, redshift=redshift_lens, mass=mass))
 
 # --- Members: one free sigma_ref; Bergamini+19 tied exponents (2*alpha + beta_cut = 1 + gamma) ---
@@ -250,8 +243,6 @@ for centre, magnitude in zip(scaling_centres, scaling_magnitudes):
     mass.r_cut = r_cut_ref * luminosity_ratio**rcut_exponent
     mass.redshift_object = redshift_lens
     mass.redshift_source = redshift_source
-    mass.H0 = H0
-    mass.Om0 = Om0
     scaling_galaxies.append(af.Model(al.Galaxy, redshift=redshift_lens, mass=mass))
 
 model_1 = af.Collection(
@@ -418,9 +409,7 @@ comparison, never inside the b0 model), and check three things:
  (c) a fitted ``b0_ref`` converts back to the Model 1 ``sigma_ref`` exactly.
 """
 C_KM_S = 299792.458
-cosmology = ag.cosmo.FlatLambdaCDM(
-    H0=H0, Om0=Om0
-)  # matches dPIEMass's internal cosmology
+cosmology = al.cosmo.Planck18()  # the default, which dPIEMass uses too
 d_s = cosmology.angular_diameter_distance_to_earth_in_kpc_from(redshift=redshift_source)
 d_ls = cosmology.angular_diameter_distance_between_redshifts_in_kpc_from(
     redshift_0=redshift_lens, redshift_1=redshift_source
@@ -466,8 +455,6 @@ for centre, magnitude in zip(scaling_centres, scaling_magnitudes):
         r_cut=rs_ref * ratio**rs_exponent,
         redshift_object=redshift_lens,
         redshift_source=redshift_source,
-        H0=H0,
-        Om0=Om0,
     )
     worst_defl = max(
         worst_defl,
@@ -527,8 +514,6 @@ halo_mass.r_core = af.UniformPrior(lower_limit=20.0, upper_limit=150.0)  # [FREE
 halo_mass.r_cut = 1000.0  # [FIXED]
 halo_mass.redshift_object = redshift_lens
 halo_mass.redshift_source = redshift_source
-halo_mass.H0 = H0
-halo_mass.Om0 = Om0
 cluster_halo = af.Model(al.Galaxy, redshift=redshift_lens, mass=halo_mass)
 
 # --- The BCG: the ANCHOR. Its free sigma sets its own mass AND normalizes every member. ---
@@ -543,8 +528,6 @@ bcg_mass.r_cut = af.UniformPrior(
 )  # [FREE] BCG's own truncation
 bcg_mass.redshift_object = redshift_lens
 bcg_mass.redshift_source = redshift_source
-bcg_mass.H0 = H0
-bcg_mass.Om0 = Om0
 bcg = af.Model(al.Galaxy, redshift=redshift_lens, mass=bcg_mass)
 
 # --- Other individually-freed galaxies (still independent — e.g. a member on an arc) ---
@@ -564,8 +547,6 @@ for centre, (sigma_lo, sigma_hi), (rcut_lo, rcut_hi) in zip(
     mass.r_cut = af.UniformPrior(lower_limit=rcut_lo, upper_limit=rcut_hi)  # [FREE]
     mass.redshift_object = redshift_lens
     mass.redshift_source = redshift_source
-    mass.H0 = H0
-    mass.Om0 = Om0
     other_individual_galaxies.append(
         af.Model(al.Galaxy, redshift=redshift_lens, mass=mass)
     )
@@ -589,8 +570,6 @@ for centre, magnitude in zip(scaling_centres, scaling_magnitudes):
     mass.r_cut = r_cut_ref * luminosity_ratio**rcut_exponent
     mass.redshift_object = redshift_lens
     mass.redshift_source = redshift_source
-    mass.H0 = H0
-    mass.Om0 = Om0
     mass_anchored_members.append(af.Model(al.Galaxy, redshift=redshift_lens, mass=mass))
 
 model_3 = af.Collection(
@@ -689,8 +668,6 @@ halo_mass.r_core = af.UniformPrior(lower_limit=20.0, upper_limit=150.0)  # [FREE
 halo_mass.r_cut = 1000.0  # [FIXED]
 halo_mass.redshift_object = redshift_lens
 halo_mass.redshift_source = redshift_source
-halo_mass.H0 = H0
-halo_mass.Om0 = Om0
 cluster_halo = af.Model(al.Galaxy, redshift=redshift_lens, mass=halo_mass)
 
 # --- Individually-modelled galaxies: as Model 1 ---
@@ -708,8 +685,6 @@ for centre, (sigma_lo, sigma_hi), (rcut_lo, rcut_hi) in zip(
     mass.r_cut = af.UniformPrior(lower_limit=rcut_lo, upper_limit=rcut_hi)  # [FREE]
     mass.redshift_object = redshift_lens
     mass.redshift_source = redshift_source
-    mass.H0 = H0
-    mass.Om0 = Om0
     individual_galaxies.append(af.Model(al.Galaxy, redshift=redshift_lens, mass=mass))
 
 # --- Members: TWO free normalizations, sigma_ref and r_cut_ref ---
@@ -734,8 +709,6 @@ for centre, magnitude in zip(scaling_centres, scaling_magnitudes):
     mass.r_cut = r_cut_ref * luminosity_ratio**rcut_exponent  # tied to free r_cut_ref
     mass.redshift_object = redshift_lens
     mass.redshift_source = redshift_source
-    mass.H0 = H0
-    mass.Om0 = Om0
     scaling_galaxies.append(af.Model(al.Galaxy, redshift=redshift_lens, mass=mass))
 
 model_4 = af.Collection(

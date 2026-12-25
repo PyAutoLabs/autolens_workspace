@@ -125,7 +125,7 @@ for dataset_list, tracer_list in zip(dataset_gen, tracer_gen):
     einstein_mass = tracer.galaxies[0].einstein_mass_angular_from(grid=grid)
     print("Einstein Mass (angular units) = ", einstein_mass)
 
-    cosmology = al.cosmo.Planck15()
+    cosmology = al.cosmo.Planck18()
 
     critical_surface_density = (
         cosmology.critical_surface_density_between_redshifts_from(

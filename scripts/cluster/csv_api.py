@@ -479,11 +479,11 @@ __Lenstool-Parameterized Rows__
 The default dPIE classes ARE Lenstool's native parameterization, so an elliptical ``dPIEMass``
 row's columns are the ``.par``-file keywords verbatim::
 
-    galaxy,attr_name,profile_class,y,x,ellipticity,angle_pos,sigma,r_core,r_cut,redshift_object,redshift_source,H0,Om0,redshift
-    O1,mass,dPIEMass,1.479,-2.997,0.678,8.971,987.34,18.96,283.54,0.39,11.76,70.0,0.3,0.39
+    galaxy,attr_name,profile_class,y,x,ellipticity,angle_pos,sigma,r_core,r_cut,redshift_object,redshift_source,redshift
+    O1,mass,dPIEMass,1.479,-2.997,0.678,8.971,987.34,18.96,283.54,0.39,11.76,0.39
 
 ``sigma`` is Lenstool's fiducial ``v_disp`` (sigma_LT), radii are in arcsec, and the run's own
-cosmology travels as the flat ``H0`` / ``Om0`` columns. ``scripts/cluster/lenstool/`` builds its
+cosmology is input to the ``Tracer`` or analysis. ``scripts/cluster/lenstool/`` builds its
 entire 149-component published model this way — the ``.par`` file becomes one canonical CSV. Note
 the multi-plane convention: ``redshift_source`` must be the tracer's *final* (highest) source
 plane. (The internal ``(ra, rs, b0)`` parameterization remains available for CSV rows via the

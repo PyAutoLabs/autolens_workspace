@@ -282,7 +282,7 @@ print(model.info)
 
 """
 The cosmology enters the model as a component of its own beside `galaxies`: `FlatLambdaCDM`, with `H0` free and 
-`Om0`, `Tcmb0`, `Neff`, `m_nu` and `Ob0` fixed to their Planck18 values. The lens's `centre` and 
+the other parameters fixed to their Planck18 values. The lens's `centre` and 
 `einstein_radius` were fixed just above, so this fit samples the lens ellipticity and the Hubble constant and 
 nothing else.
 """

@@ -76,7 +76,7 @@ If you are wondering why changing the redshifts does not change a lensed image i
 Below, we compute the effective radii of the source in kiloparsecs. To do this, we assume a cosmology which 
 allows us to compute the conversion factor `kpc_per_arcsec`.
 """
-cosmology = al.cosmo.Planck15()
+cosmology = al.cosmo.Planck18()
 
 source = tracer.planes[1][0]
 source_plane_kpc_per_arcsec = cosmology.kpc_per_arcsec_from(redshift=source.redshift)
@@ -131,7 +131,7 @@ print("Einstein Radius (arcsec) = ", einstein_radius)
 """
 If we know the redshift of the lens galaxy and assume an cosmology we can convert this to kilo-parsecs.
 """
-cosmology = al.cosmo.Planck15()
+cosmology = al.cosmo.Planck18()
 
 kpc_per_arcsec = cosmology.kpc_per_arcsec_from(redshift=tracer.planes[0].redshift)
 einstein_radius_kpc = einstein_radius * kpc_per_arcsec
@@ -171,7 +171,7 @@ it being a strong lens with not only a lens redshift (e.g. the redshift of the p
 If we use the `tracer`'s galaxies for the redshifts, where the lens is at redshift 0.5 and it is lensing a source at 
 redshift 1.0, we can compute its mass in solar masses.
 """
-cosmology = al.cosmo.Planck15()
+cosmology = al.cosmo.Planck18()
 
 critical_surface_density = cosmology.critical_surface_density_between_redshifts_from(
     redshift_0=tracer.planes[0].redshift, redshift_1=tracer.planes[1].redshift

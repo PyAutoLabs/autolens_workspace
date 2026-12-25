@@ -161,7 +161,7 @@ here we use three of them:
 
 Multiplying the angular Einstein mass by $\\Sigma_{\\rm crit}$ gives the mass in solar masses.
 """
-cosmology = al.cosmo.Planck15()
+cosmology = al.cosmo.Planck18()
 
 # A coarser grid than the one used for the images is enough to locate the critical curve.
 grid_calc = al.Grid2D.uniform(shape_native=(100, 100), pixel_scales=0.1)

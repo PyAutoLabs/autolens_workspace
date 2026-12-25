@@ -1255,7 +1255,7 @@ grid shows, these five are not representative of the outside-caustic regime.
 """
 
 z_lens, z_source = 0.5, 1.5
-cosmology = al.cosmo.Planck15()
+cosmology = al.cosmo.Planck18()
 
 grid = al.Grid2D.uniform(shape_native=(200, 200), pixel_scales=0.05)
 solver = al.PointSolver.for_grid(

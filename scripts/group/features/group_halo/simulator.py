@@ -104,9 +104,6 @@ __Redshifts / Cosmology__
 redshift_lens = 0.5
 redshift_source = 1.0
 
-H0 = 67.66
-Om0 = 0.30966
-
 """
 __Group Halo__
 
@@ -125,8 +122,6 @@ halo = al.Galaxy(
         r_cut=200.0,
         redshift_object=redshift_lens,
         redshift_source=redshift_source,
-        H0=H0,
-        Om0=Om0,
     ),
 )
 
@@ -163,8 +158,6 @@ for centre, luminosity_ratio in zip(member_centres, member_luminosity_ratios):
                 r_cut=bgg_r_cut * luminosity_ratio**beta_cut,
                 redshift_object=redshift_lens,
                 redshift_source=redshift_source,
-                H0=H0,
-                Om0=Om0,
             ),
         )
     )

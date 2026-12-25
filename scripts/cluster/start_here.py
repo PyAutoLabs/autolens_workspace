@@ -336,17 +336,14 @@ galaxy_models = al.galaxy_af_models_from_csv_tables(mass_table, point_table)
 """
 The main lens galaxies get free dPIE ``sigma`` / ``r_cut``; their centres and redshifts stay fixed at
 the CSV values, and ``r_core`` stays fixed at the CSV's 0.0 — the vanishing-core standard for BCGs
-and members alike (the dPIE is analytic at ``r_core = 0``). The cosmology constants ``H0`` / ``Om0``
-are pinned: they are model *constants*, not parameters to sample — left unset they would inherit the
-config's default priors and float.
+and members alike (the dPIE is analytic at ``r_core = 0``). ``sigma`` is converted to a lens strength
+with the cosmology of the lens model, which is input once to the analysis.
 """
 for name in ("lens_0", "lens_1"):
     galaxy_models[name].mass.sigma = af.UniformPrior(
         lower_limit=50.0, upper_limit=600.0
     )
     galaxy_models[name].mass.r_cut = af.UniformPrior(lower_limit=2.0, upper_limit=40.0)
-    galaxy_models[name].mass.H0 = 67.66
-    galaxy_models[name].mass.Om0 = 0.30966
 
 # Host Halo: free mass_at_200; centre + redshift_object + redshift_source fixed.
 galaxy_models["host_halo"].dark.mass_at_200 = af.LogUniformPrior(
@@ -391,8 +388,6 @@ for centre, luminosity in zip(
     mass.r_cut = scaling_r_cut_ref_fixed * luminosity_ratio**scaling_rcut_exponent
     mass.redshift_object = redshift_lens
     mass.redshift_source = max(source_redshifts)
-    mass.H0 = 67.66
-    mass.Om0 = 0.30966
 
     scaling_galaxies_list.append(af.Model(al.Galaxy, redshift=redshift_lens, mass=mass))
 

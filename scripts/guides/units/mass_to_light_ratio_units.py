@@ -3,7 +3,6 @@
 import numpy as np
 import autolens as al
 import autogalaxy as ag
-import astropy.cosmology as cosmology
 
 """
 Author: Kaihao Wang

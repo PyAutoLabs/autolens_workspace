@@ -280,8 +280,6 @@ for i, centre in enumerate(extra_galaxies_centres):
     mass.r_cut = 10.0  # truncation fixed at a fiducial radius
     mass.redshift_object = 0.5
     mass.redshift_source = 1.0
-    mass.H0 = 67.66  # pinned: model constants, not parameters to sample
-    mass.Om0 = 0.30966
 
     lens_dict[f"extra_{i}"] = af.Model(al.Galaxy, redshift=0.5, bulge=bulge, mass=mass)
 
@@ -309,8 +307,6 @@ for i, (centre, luminosity) in enumerate(zip(scaling_centres, scaling_luminositi
     mass.r_cut = scaling_r_cut_ref_fixed * luminosity_ratio**scaling_rcut_exponent
     mass.redshift_object = 0.5
     mass.redshift_source = 1.0
-    mass.H0 = 67.66
-    mass.Om0 = 0.30966
 
     lens_dict[f"scaling_{i}"] = af.Model(al.Galaxy, redshift=0.5, mass=mass)
 

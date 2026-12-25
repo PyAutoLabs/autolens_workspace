@@ -54,7 +54,8 @@ __Three traps to know about__
 __Cosmology__
 
 Mahler et al. use flat LCDM with H0 = 70, Omega_m = 0.3 — the Lenstool-typical choice, *not*
-PyAutoLens's Planck15 default. It is passed explicitly everywhere below; forgetting it shifts
+PyAutoLens's Planck18 default. It is input to the ``Tracer`` and the analysis below, and every
+``dPIEMass`` follows it; forgetting it shifts
 D_LS/D_S and hence every mass normalization at the percent level.
 
 __Contents__
@@ -94,7 +95,7 @@ RUN_IMAGE_PLANE = False
 """
 __Cosmology__
 """
-cosmology = al.cosmo.FlatLambdaCDM(H0=70.0, Om0=0.3)
+cosmology = al.cosmo.FlatLambdaCDM(H0=70.0, Om0=0.3, m_nu=0.0)
 
 Z_LENS = 0.39
 
@@ -153,8 +154,8 @@ Normalize to any other plane and every deflection is off by a constant D-ratio (
 to the same beta = D_LS/D_S ratios in the same cosmology.
 
 One ``al.galaxies_from_csv_tables`` call instantiates every ``mass.csv`` row's ``dPIEMass`` with its
-``.par`` values — the ``redshift_source`` (final-plane) normalization and the run's ``H0``/``Om0``
-travel inside the CSV columns, so nothing here needs to remember them.
+``.par`` values — the ``redshift_source`` (final-plane) normalization
+travels inside the CSV columns, and the cosmology is that of the ``Tracer`` below.
 """
 Z_REF_SOURCE = max(float(dataset.redshift) for dataset in dataset_list)
 
@@ -343,16 +344,14 @@ for centre, luminosity, ellipticity, angle_pos in zip(
     mass.sigma = sigma_star * luminosity**0.25
     mass.redshift_object = Z_LENS
     mass.redshift_source = Z_REF_SOURCE
-    mass.H0 = 70.0
-    mass.Om0 = 0.3
     member_models.append(af.Model(al.Galaxy, redshift=Z_LENS, mass=mass))
 
 
 """
 The named halos start as ``af.Model``s straight from ``mass.csv`` — the canonical
 ``al.galaxy_af_models_from_csv_tables`` call gives every row's values as fixed defaults, and we
-promote exactly the parameters ``input.par`` optimized to priors (in Lenstool units). Redshifts and
-``H0``/``Om0`` ride in from the CSV already fixed.
+promote exactly the parameters ``input.par`` optimized to priors (in Lenstool units). Redshifts
+ride in from the CSV already fixed.
 """
 halo_af_models = al.galaxy_af_models_from_csv_tables(mass_table)
 

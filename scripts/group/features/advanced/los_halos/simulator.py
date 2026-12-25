@@ -53,7 +53,6 @@ from pathlib import Path
 import autolens as al
 import autolens.plot as aplt
 
-from autogalaxy.cosmology import Planck15
 from autolens.lens.los import LOSSampler
 
 """
@@ -245,8 +244,7 @@ sampler = LOSSampler(
     cone_radius_arcsec=8.0,
     c_scatter=0.15,
     truncation_factor=100.0,
-    cosmology=Planck15(),
-    cosmology_name_colossus="planck15",
+    cosmology=al.cosmo.Planck18(),
     seed=42,
 )
 
