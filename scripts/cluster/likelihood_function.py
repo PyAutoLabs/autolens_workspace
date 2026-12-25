@@ -64,13 +64,14 @@ __Contents__
 - **Image-Plane Chi Squared: Concept:** Forward-solve, pair, measure.
 - **Point Solver Setup:** Starting grid, precision, magnification threshold.
 - **Forward Solving Model Positions:** Per source, via the multi-plane-aware solver.
-- **Pairing Model to Observed:** Three pairing schemes + the too-many / too-few pathology.
-- **Image-Plane Residual Map:** Image-plane distances per pair.
+- **Pairing Model to Observed:** Three pairing schemes, and what happens when the image counts differ.
+- **Image-Plane Residual Map:** Image-plane distance per observed position.
 - **Chi Squared Map (Image):** ``residual² / noise²`` — no Jacobian weighting here.
-- **Per-Source / Total Chi Squared:** Sum across pairs and sources.
+- **Per-Source / Total Chi Squared:** Sum across observed positions and sources.
 - **Noise Normalization (Image):** ``sum log(2π × noise²)``.
 - **Image-Plane Log Likelihood:** ``-0.5 × (chi² + noise_normalization)``.
 - **Image-Plane Validation:** ``al.FitPositionsImagePair`` matches the step-by-step result.
+- **Missing Images:** The same check for a model that does not produce every observed image.
 
 - **Source-Plane vs Image-Plane: When to Use Which:** Practical comparison.
 - **Wrap Up:** Pointers to ``modeling.py``, ``csv_api.py``, and the test-workspace sanity diagnostic.
@@ -545,6 +546,7 @@ print(f"Library source-plane log likelihood = {sum_library_log_likelihood_source
 print(
     f"Match: {np.isclose(log_likelihood_source, sum_library_log_likelihood_source, rtol=1e-6)}"
 )
+assert np.isclose(log_likelihood_source, sum_library_log_likelihood_source, rtol=1e-6)
 
 
 r"""
@@ -692,106 +694,108 @@ don't match:
     predicted image via the **Hungarian algorithm** (also called linear sum assignment). The
     algorithm finds the unique 1-to-1 pairing that *globally minimises the total distance* —
     not greedy. Two consequences: (a) it gives the optimal assignment even when greedy would
-    fail; (b) when counts differ, unmatched positions still get unpaired and contribute nothing
-    to chi².
+    fail; (b) when counts differ, some positions are left unpaired. An unpaired *observed*
+    position contributes its distance to the nearest model position; an unpaired *model*
+    position contributes nothing.
 
- 2. **``FitPositionsImagePairAll`` (closest, with replacement).** Each model position pairs to its
-    nearest observed position independently. A single observed position may be paired to multiple
-    model positions. Every model position contributes to chi².
+ 2. **``FitPositionsImagePairAll`` (all-to-all).** Every model position is paired with every observed
+    position, weighted by the probability that it explains it, and the result is a log likelihood
+    rather than a chi² with a residual map.
 
  3. **``FitPositionsImagePairRepeat`` (repeats allowed).** Similar to (2) but with explicit
     handling of cases where the model genuinely predicts multiple images at nearly the same
     location (e.g. near a caustic crossing).
 
-This walkthrough uses scheme (1) — ``FitPositionsImagePair`` — which is the historical default and
-the one ``al.FitPointDataset`` constructs by default. We follow that convention.
+This walkthrough uses scheme (1) — ``FitPositionsImagePair`` — because its one-to-one pairing is the
+simplest to follow step by step. It is not the default: ``al.FitPointDataset`` and ``al.AnalysisPoint``
+use ``FitPositionsImagePairAllSolved``, which is scheme (2) with the source centre solved for
+analytically, so pass ``fit_positions_cls`` to choose another scheme.
 
-**The known pathology** (documented in the PyAutoLens source for ``FitPositionsImagePair``):
+**When the image counts differ**, ``FitPositionsImagePair`` treats the two cases differently:
 
  - **Model predicts too many images** (more model than observed). The pairing leaves some model
    positions unpaired. These model positions contribute *nothing* to chi². A model that
    spuriously generates extra demagnified images can therefore have its chi² artificially
    *reduced* compared to a model that produces exactly the observed count.
- - **Model predicts too few images** (fewer model than observed). Some observed positions go
-   unpaired and also contribute nothing. The chi² is similarly artificially reduced.
+ - **Model predicts too few images** (fewer model than observed). Each unpaired observed position
+   contributes its distance to the nearest model position, which is usually arc-seconds and so
+   gives an enormous chi². A model that cannot produce an observed image is therefore penalised.
+   If the model predicts no images at all, every observed position is given a residual of
+   ``FitPositionsImagePair.no_image_residual`` (1e4").
 
-In both cases the optimiser can prefer pathological solutions with the wrong image count over the
-correct solution. ``magnification_threshold`` partially mitigates this by discarding very
+The first case is a known pathology: the optimiser can prefer a solution that predicts images which
+were not observed. ``magnification_threshold`` partially mitigates this by discarding very
 demagnified spurious images, but it is not a complete fix. ``FitPositionsImagePairAll`` /
 ``...Repeat`` address some of the cases, at the cost of other failure modes. Selecting the right
 scheme for a real cluster fit is a per-dataset judgement call.
 
 In code we do the same pairing the library does — Hungarian / linear sum assignment — by
-computing the pairwise distance matrix and handing it to ``scipy.optimize.linear_sum_assignment``:
+computing the pairwise distance matrix and handing it to ``scipy.optimize.linear_sum_assignment``.
+The function returns one residual per *observed* position, whether or not it was paired:
 """
 from scipy.optimize import linear_sum_assignment
 
 
-def _pair_hungarian(model_positions, observed_positions):
-    """Optimal 1-1 pairing via Hungarian algorithm.
-
-    Returns a list of (model_position, observed_position, distance) tuples. When the number of
-    model and observed positions differ, only ``min(N_model, N_observed)`` pairs are returned
-    — the excess positions on the larger side go unpaired and contribute nothing to chi².
+def _residuals_hungarian(model_positions, observed_positions):
     """
-    model_arr = np.asarray(model_positions)
+    The image-plane residual of every observed position, using the optimal 1-1 pairing.
+
+    A paired observed position has the distance to its paired model position. When there are fewer
+    model than observed positions, each unpaired observed position has the distance to its nearest
+    model position. With no model positions, every residual is ``no_image_residual``.
+    """
+    model_arr = np.asarray(model_positions).reshape(-1, 2)
     observed_arr = np.asarray(observed_positions)
 
-    # Pairwise distance matrix: distances[i, j] = ||model_i - observed_j||.
+    if len(model_arr) == 0:
+        return np.full(len(observed_arr), al.FitPositionsImagePair.no_image_residual)
+
+    # Pairwise distance matrix: distances[i, j] = ||observed_i - model_j||.
     distances = np.linalg.norm(
-        model_arr[:, np.newaxis, :] - observed_arr[np.newaxis, :, :], axis=2
+        observed_arr[:, np.newaxis, :] - model_arr[np.newaxis, :, :], axis=2
     )
 
-    row_ind, col_ind = linear_sum_assignment(distances)
+    observed_index, model_index = linear_sum_assignment(distances)
 
-    return [
-        (model_arr[i], observed_arr[j], float(distances[i, j]))
-        for i, j in zip(row_ind, col_ind)
-    ]
+    residuals = np.min(distances, axis=1)
+    residuals[observed_index] = distances[observed_index, model_index]
 
-
-pairs_per_source = []
-for i, dataset in enumerate(dataset_list):
-    pairs = _pair_hungarian(model_positions_per_source[i], dataset.positions)
-    pairs_per_source.append(pairs)
-    print(
-        f"  {dataset.name}: {len(pairs)} pairs / {len(dataset.positions)} observed / "
-        f"{len(model_positions_per_source[i])} model"
-    )
+    return residuals
 
 
 """
 __Image-Plane Residual Map__
 
-Residual per pair = image-plane Euclidean distance between model and observed (in arc-seconds).
-This is what ``_pair_hungarian`` already returned as the third element of each tuple.
+Residual per observed position = image-plane Euclidean distance to its paired model position (in
+arc-seconds). At the truth every observed image is reproduced, so every position is paired.
 """
 residual_maps_image_per_source = []
-for i, pairs in enumerate(pairs_per_source):
-    residuals = np.array([p[2] for p in pairs])
+for i, dataset in enumerate(dataset_list):
+    residuals = _residuals_hungarian(model_positions_per_source[i], dataset.positions)
     residual_maps_image_per_source.append(residuals)
+    print(
+        f"  {dataset.name}: {len(dataset.positions)} observed / "
+        f"{len(model_positions_per_source[i])} model, residuals = {residuals}"
+    )
 
 
 """
 __Chi Squared Map (Image)__
 
-Image-plane chi² per pair:
+Image-plane chi² per observed position:
 
 .. math::
 
     \\chi^{2}_{i} = \\frac{r_{i}^{2}}{\\sigma_{i}^{2}}
 
 No Jacobian weighting — the residual is already in image-plane arc-seconds, the same units
-as the noise.
-
-Each pair should use the noise of its paired observed position. For simplicity we use the dataset's
-mean noise, since all positions in the cluster simulator share the same σ; a real analysis should
-index per-observed-position.
+as the noise. The residuals are ordered by observed position, so each one is divided by that
+position's own noise.
 """
 chi_squared_maps_image_per_source = []
 for i, dataset in enumerate(dataset_list):
     r = residual_maps_image_per_source[i]
-    sigma = float(np.mean(np.asarray(dataset.positions_noise_map)))
+    sigma = np.asarray(dataset.positions_noise_map)
     chi_sq_map = r**2 / sigma**2
     chi_squared_maps_image_per_source.append(chi_sq_map)
 
@@ -815,13 +819,13 @@ The Gaussian-log normalisation for image-plane chi² is the standard form:
 
     \\mathcal{N} = \\sum_{i} \\log \\left( 2\\pi \\, \\sigma_{i}^{2} \\right)
 
-No Jacobian or magnification factor (residuals are already in image-plane units).
+No Jacobian or magnification factor (residuals are already in image-plane units). The sum runs over
+every observed position, so it does not depend on how many images the model predicts.
 """
 noise_normalizations_per_source_image = []
 for i, dataset in enumerate(dataset_list):
-    n_pairs = len(residual_maps_image_per_source[i])
-    sigma = float(np.mean(np.asarray(dataset.positions_noise_map)))
-    nn = float(n_pairs * np.log(2 * np.pi * sigma**2))
+    sigma = np.asarray(dataset.positions_noise_map)
+    nn = float(np.sum(np.log(2 * np.pi * sigma**2)))
     noise_normalizations_per_source_image.append(nn)
 
 total_noise_normalization_image = float(sum(noise_normalizations_per_source_image))
@@ -840,9 +844,10 @@ print(f"Image-plane log likelihood = {log_likelihood_image:.4e}")
 """
 __Image-Plane Validation__
 
-Instantiate ``al.FitPositionsImagePair`` and confirm match. Note: ``FitPositionsImagePair`` uses
-the same Hungarian (linear-sum-assignment) pairing scheme as our manual implementation above, so the
-chi² values should agree to within numerical precision.
+Instantiate ``al.FitPositionsImagePair`` and confirm match. ``FitPositionsImagePair`` uses the same
+solver and the same Hungarian (linear-sum-assignment) pairing scheme as our manual implementation
+above, so the log likelihoods agree to within numerical precision. We check them to a relative
+tolerance of 1e-6, which is far above floating-point rounding and far below any real difference.
 """
 sum_library_log_likelihood_image = 0.0
 for i, dataset in enumerate(dataset_list):
@@ -859,9 +864,66 @@ for i, dataset in enumerate(dataset_list):
 
 print(f"Library image-plane log likelihood = {sum_library_log_likelihood_image:.4e}")
 print(
-    f"Match (rtol=1e-2): "
-    f"{np.isclose(log_likelihood_image, sum_library_log_likelihood_image, rtol=1e-2)}"
+    f"Match: {np.isclose(log_likelihood_image, sum_library_log_likelihood_image, rtol=1e-6)}"
 )
+assert np.isclose(log_likelihood_image, sum_library_log_likelihood_image, rtol=1e-6)
+
+
+"""
+__Missing Images__
+
+At the truth the image counts agree, so the check above does not use the rule for unpaired observed
+positions. We therefore repeat it for a model which misses images.
+
+The simplest way to get one is a solver with ``magnification_threshold=10.0``, which discards the two
+fainter images of ``point_0``. Three model positions are then compared to five observed positions. The
+two unpaired observed positions are arc-seconds from the nearest model position, compared to a noise
+of 0.005", so the log likelihood falls by many orders of magnitude.
+
+This is also what happens if a solver fails to find an image that the lens model does produce, which
+is why the choice of solver matters for cluster lenses.
+"""
+solver_bright_images = al.CertifiedPointSolver.for_grid(
+    grid=al.Grid2D.uniform(
+        shape_native=(100, 100), pixel_scales=1.0, respect_small_datasets=False
+    ),
+    magnification_threshold=10.0,
+)
+
+dataset = dataset_list[0]
+point_profile = getattr(source_galaxies[0], dataset.name)
+
+model_positions = solver_bright_images.solve(
+    tracer=tracer,
+    source_plane_coordinate=point_profile.centre,
+    plane_redshift=dataset.redshift,
+)
+assert len(model_positions) < len(dataset.positions)
+
+residuals = _residuals_hungarian(model_positions, dataset.positions)
+sigma = np.asarray(dataset.positions_noise_map)
+log_likelihood_missing = -0.5 * float(
+    np.sum(residuals**2 / sigma**2) + np.sum(np.log(2 * np.pi * sigma**2))
+)
+
+fit = al.FitPositionsImagePair(
+    name=dataset.name,
+    data=dataset.positions,
+    noise_map=dataset.positions_noise_map,
+    tracer=tracer,
+    solver=solver_bright_images,
+    profile=point_profile,
+)
+
+print(
+    f"  {dataset.name}: {len(dataset.positions)} observed / {len(model_positions)} model, "
+    f"residuals = {residuals}"
+)
+print(
+    f"Log likelihood with missing images = {log_likelihood_missing:.4e} "
+    f"(library: {float(fit.log_likelihood):.4e})"
+)
+assert np.isclose(log_likelihood_missing, float(fit.log_likelihood), rtol=1e-6)
 
 
 """
@@ -874,7 +936,7 @@ __Source-Plane vs Image-Plane: When to Use Which__
 | **JAX-friendly?** | Yes | The solver is JAX-jitted, but each evaluation triggers a forward solve regardless |
 | **Noise weighting** | Lensing Jacobian maps residuals to the image-plane noise ellipse | None needed |
 | **Depends on the point solver?** | No solver used | Yes: a flagged solve is resampled or re-solved |
-| **Pairing pathology** | None (uses all images) | Yes (too-many / too-few; see above) |
+| **Pairing pathology** | None (uses all images) | Yes (extra model images are free; see above) |
 | **Best for** | Fast Nautilus fits; JAX-jit'd parameter estimation | Final residual visualisation; cases where pairing is unambiguous |
 
 For most cluster fits the source-plane chi² is the right default: it's faster, JAX-compatible,
