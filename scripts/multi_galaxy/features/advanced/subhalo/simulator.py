@@ -164,18 +164,18 @@ field = al.MassField(
 """
 __Subhalo__
 
-An `NFWMCRLudlowSph` at the lens redshift, carrying mass and no light.
+An `NFWM200Sph` at the lens redshift, carrying mass and no light.
 
-`mass_at_200` is the halo's virial mass. `NFWMCRLudlowSph` derives the concentration from it using the
-Ludlow et al. mass-concentration relation, so the halo is described by a mass and a position rather than by
-independent profile parameters — which is what makes it usable as a grid-search model.
+`mass_at_200` is the halo's virial mass. By default, `NFWM200Sph` derives the concentration from it
+using the Ludlow et al. (2016) mass-concentration relation, so the halo is described by a mass and a position rather
+than by independent profile parameters — which is what makes it usable as a grid-search model.
 
 `redshift_object` and `redshift_source` are required for that derivation: the concentration depends on the
 halo's redshift, and converting it to a deflection depends on the source's.
 """
 subhalo = al.Galaxy(
     redshift=0.5,
-    mass=al.mp.NFWMCRLudlowSph(
+    mass=al.mp.NFWM200Sph(
         centre=(1.1, 0.6),
         mass_at_200=1.0e10,
         redshift_object=0.5,

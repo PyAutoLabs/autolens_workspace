@@ -32,7 +32,8 @@ fits `Imaging` dataset of a strong lens system, where in the final model:
 
  - The lens galaxy's light is a `Sersic` linear light profile.
  - The lens galaxy's stellar mass distribution is a `Sersic` tied to the light model above.
- - The lens galaxy's dark matter mass distribution is modeled as a `NFWMCRLudlow`.
+ - The lens galaxy's dark matter mass distribution is modeled as a `NFWM200`, with its concentration given by
+ the Ludlow et al. (2016) mass-concentration relation.
  - The source galaxy's light is a `Pixelization`.
 
 Each SLaM pipeline is implemented as a Python function below, with a documentation string above each function
@@ -350,7 +351,7 @@ The MASS LIGHT DARK PIPELINE fits a mass model where the stellar mass is tied to
 separate dark matter halo is included.
 
 The lens bulge is modeled as a `LightMassProfile` (`al.lmp.Sersic`) whose parameters are initialized from the
-LIGHT LP PIPELINE result via `al.util.chaining.mass_light_dark_from`. The dark matter halo (`NFWMCRLudlow`) centre
+LIGHT LP PIPELINE result via `al.util.chaining.mass_light_dark_from`. The dark matter halo (`NFWM200`) centre
 is aligned with the stellar bulge centre.
 
 The light-tied mass profiles take their geometry from the fixed light model, so their deflection angles depend
@@ -423,7 +424,7 @@ def mass_light_dark(
         disk=lens_disk,
     )
 
-    dark = af.Model(al.mp.NFWMCRLudlow)
+    dark = af.Model(al.mp.NFWM200)
 
     try:
         dark.centre = lens_bulge.centre

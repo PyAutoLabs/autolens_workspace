@@ -238,7 +238,7 @@ base_model = result.model
 __Perturb Model__
 
 We now define the `perturb_model`, which is the model component whose parameters we iterate over to perform 
-sensitivity mapping. In this case, this model is a `NFWMCRLudlowSph` model and we will iterate over its
+sensitivity mapping. In this case, this model is a `NFWM200Sph` model and we will iterate over its
 `centre` at fixed injected `mass_at_200` in this example. A larger study can vary both. We set it up as a `Model` so it has an associated redshift and can be directly
 passed to the tracer in the simulate function below.
 
@@ -252,7 +252,7 @@ dataset. Sensitivity mapping therefore maps out for what values of `centre` and 
 subhalo the model-fit including a subhalo provides an evidence increase over the simpler model-fit. Compare
 these differences with the chosen detection threshold to classify recovery.
 """
-perturb_model = af.Model(al.Galaxy, redshift=0.5, mass=al.mp.NFWMCRLudlowSph)
+perturb_model = af.Model(al.Galaxy, redshift=0.5, mass=al.mp.NFWM200Sph)
 
 """
 __Mapping Grid__
@@ -372,7 +372,7 @@ Additional attributes required to simulate the data (mask, PSF) can be passed to
 simulation is  performed in the `__call__` method.
 
 When this dataset is simulated, the quantity `instance.perturb` is used in `__call__`. This is an instance 
-of the `NFWMCRLudlowSph`, and it is different every time the `simulate_cls` is called based on the value of sensitivity 
+of the `NFWM200Sph`, and it is different every time the `simulate_cls` is called based on the value of sensitivity 
 being computed. 
 
 In this example, this `instance.perturb` corresponds to subhalos at different centres on the sensitivity grid, each
@@ -795,7 +795,7 @@ mapping on.
 this example is composed of an `Isothermal` lens and MGE source.
 
 - `perturb_model`: This is the extra model component that alongside the `base_model` is fitted to every simulated 
-dataset. In this example it is a `NFWMCRLudlowSph` dark matter subhalo.
+dataset. In this example it is a `NFWM200Sph` dark matter subhalo.
 
 - `simulate_cls`: This is the function that uses the `simulation_instance` and many instances of the `perturb_model` 
 to simulate many datasets that are fitted with the `base_model` and `base_model` + `perturb_model`.

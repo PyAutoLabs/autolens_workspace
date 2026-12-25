@@ -16,6 +16,7 @@ defaults:
   PYAUTO_SMALL_DATASETS: "1"                # Cap grids/masks to 15x15, reduce MGE gaussians
   PYAUTO_DISABLE_JAX: "1"                   # Force use_jax=False, avoid JIT compilation overhead
   PYAUTO_FAST_PLOTS: "1"                    # Skip tight_layout() + critical curve/caustic overlays
+  PYAUTO_SKIP_WORKSPACE_VERSION_CHECK: "1"  # Library source checkouts carry an old version stamp, below the workspace floor
   JAX_ENABLE_X64: "True"                    # Enable 64-bit precision in JAX
   NUMBA_CACHE_DIR: "/tmp/numba_cache"       # Writable cache dir for numba
   MPLCONFIGDIR: "/tmp/matplotlib"           # Writable config dir for matplotlib

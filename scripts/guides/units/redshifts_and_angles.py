@@ -366,7 +366,7 @@ PyAutoLens has mass profiles for both approaches:
  - **Angular profiles** such as `Isothermal`, `NFW` and `dPIEMassB0` take angular or dimensionless parameters (an
  `einstein_radius`, a `kappa_s` and `scale_radius`, a `b0`) and need no redshifts.
 
- - **Physical profiles** such as `NFWMCRLudlow` (a halo mass `mass_at_200`) and `dPIEMass` (Lenstool's `sigma`,
+ - **Physical profiles** such as `NFWM200` (a halo mass `mass_at_200`) and `dPIEMass` (Lenstool's `sigma`,
  with `r_core` and `r_cut` in arcseconds) take physical quantities and the redshifts `redshift_object` and
  `redshift_source`, and convert to angles when you create them.
 
@@ -374,7 +374,7 @@ Below, the same physical halo is created for a source at redshift 1.0 and at red
 strength, `kappa_s`, is different for each, as the sections above predict.
 """
 for redshift_source in [1.0, 2.0]:
-    halo = al.mp.NFWMCRLudlow(
+    halo = al.mp.NFWM200(
         centre=(0.0, 0.0),
         mass_at_200=1e13,
         redshift_object=0.5,

@@ -29,8 +29,12 @@ __Contents__
   the lensed source image via `Tracer`.
 - **Dark Mass Detailed Example:** `al.mp.NFW` — the standard cuspy dark-matter halo.
   Convergence in linear and log10 scales.
-- **NFW Variants:** `gNFW`, `cNFW`, `NFWTruncated`, plus the MCR (mass-concentration), Virial-
-  mass, and Scatter reparameterisations.  One-liner construction and when to reach for each.
+- **NFW Variants:** `gNFW`, `cNFW` and `NFWTruncatedSph`.  One-liner construction and when to
+  reach for each.
+- **Halos Set By Their Mass:** `NFWM200` and its siblings, parameterised by the halo mass
+  `mass_at_200` and a concentration `c200`, which is a number or a mass-concentration relation.
+- **Fitting The Concentration:** The three ways to treat `c200` in a model: from a relation,
+  from a relation with free scatter, or as a free parameter.
 - **Combined Light + Mass Profiles (`al.lmp`):** The headline feature — one Sersic-shaped
   object emits BOTH `image_2d_from` (light) AND `convergence_2d_from` (mass) via a shared
   `mass_to_light_ratio`.
@@ -94,8 +98,7 @@ __All Profiles (Survey)__
 - `al.mp.*` *stellar* mass — Sersic-like profiles parameterised by light shape plus a
   `mass_to_light_ratio` that converts intensity into surface mass density.
 - `al.mp.*` *dark-matter* mass — NFW family halos parameterised by `kappa_s` /
-  `scale_radius`, or alternatively by halo mass + concentration via the MCR and Virial
-  variants.
+  `scale_radius`, or alternatively by halo mass + concentration via the `M200` classes.
 - `al.lmp.*` *combined light-and-mass* profiles — one object that emits both
   `image_2d_from` (light) and `convergence_2d_from` (mass) via a shared
   `mass_to_light_ratio`.
@@ -115,8 +118,7 @@ dark_nfw = al.mp.NFW()
 dark_gnfw = al.mp.gNFW()
 dark_cnfw = al.mp.cNFW()
 dark_nfw_truncated = al.mp.NFWTruncatedSph()
-dark_nfw_mcr = al.mp.NFWMCRLudlow()
-dark_nfw_virial = al.mp.NFWVirialMassConcSph()
+dark_nfw_m200 = al.mp.NFWM200()
 
 # Combined light-and-mass — one object, two outputs
 lmp_sersic = al.lmp.Sersic()
@@ -135,12 +137,11 @@ Two things worth knowing about this list before we move on:
    profiles (Sersic, Chameleon, Gaussian, ...).  Their `convergence_2d_from` is the
    profile's light shape multiplied by `mass_to_light_ratio` — this is a fundamentally
    different parameterisation from the dark-matter halos, which are governed by halo-mass
-   physics (concentration-mass relations, virial parameters).
-2. The dark-matter NFW family has *many* variants that are physically equivalent but
-   parameterised differently — they trade `kappa_s` / `scale_radius` for `mass_at_200` +
-   concentration (via MCR), or for `virial_mass` + concentration (Virial).  Picking the
-   right parameterisation matters for prior choice and degeneracy management; the NFW
-   Variants section below is a one-page tour of the menagerie.
+   physics (a halo mass and a mass-concentration relation).
+2. Each dark-matter halo shape has two parameterisations — `NFW` takes `kappa_s` and
+   `scale_radius`, `NFWM200` takes a halo mass `mass_at_200` and a concentration `c200`.
+   Picking the right one matters for prior choice and degeneracy management; the Halos Set
+   By Their Mass section below explains the second.
 
 __Stellar Mass Detailed Example__
 
@@ -206,7 +207,8 @@ parameterised by:
   ~r^-1 (inner cusp) to ~r^-3 (outer fall-off).
 
 This is the "natural" lensing parameterisation; physically equivalent reparameterisations
-in terms of halo mass + concentration are covered in the NFW Variants section below.
+in terms of halo mass + concentration are covered in the Halos Set By Their Mass section
+below.
 
 Build an `al.mp.NFW` and plot its convergence on linear and log10 scales:
 """
@@ -235,10 +237,7 @@ matter mass distinguishable from a steep stellar profile.
 
 __NFW Variants__
 
-The NFW family has several reparameterisations.  All produce identical convergence maps
-for matched halo parameters — they differ only in which parameters the *user* specifies
-and which are derived.  Picking the right one is mostly about prior choice and parameter
-degeneracies.
+Three profiles change the shape of the NFW halo:
 
 - **Generalised NFW (`al.mp.gNFW`)** — adds a free `inner_slope` parameter.  Reduces to
   `NFW` when `inner_slope=1.0`.  Useful when you want to test whether the inner cusp is
@@ -247,18 +246,8 @@ degeneracies.
   cusp.  Useful for self-interacting dark matter scenarios.
 - **Truncated NFW (`al.mp.NFWTruncatedSph`)** — adds a `truncation_radius` beyond which
   the density is forced to zero.  Useful for satellite halos with stripped outer envelopes.
-- **MCR variants (`NFWMCR*` / `cNFWMCR*` / `gNFWMCR*`)** — replace `kappa_s` /
-  `scale_radius` with `mass_at_200` and use a fixed concentration-mass relation (Duffy
-  2008 or Ludlow 2016) to derive the concentration.  Removes one free parameter at the
-  cost of assuming the concentration follows the relation.
-- **Scatter variants (`NFWMCRScatter*`)** — the Ludlow MCR plus a `scatter_sigma` knob
-  that adds Gaussian scatter on the log-concentration.  Useful when you want to *fit* the
-  concentration but anchor it to the Ludlow relation with finite tolerance.
-- **Virial-mass variants (`*VirialMassConc*`)** — parameterise the halo by its virial mass
-  and concentration directly, instead of the `mass_at_200` convention.  Choose whichever
-  matches the units used in your cosmology pipeline.
 
-One-liner construction of the major variants:
+One-liner construction of each:
 """
 nfw_gnfw = al.mp.gNFW(
     centre=(0.0, 0.0),
@@ -283,30 +272,6 @@ nfw_truncated = al.mp.NFWTruncatedSph(
     truncation_radius=4.0,
 )
 
-nfw_mcr = al.mp.NFWMCRLudlowSph(
-    centre=(0.0, 0.0),
-    mass_at_200=1.0e12,
-    redshift_object=0.5,
-    redshift_source=1.0,
-)
-
-nfw_mcr_scatter = al.mp.NFWMCRScatterLudlowSph(
-    centre=(0.0, 0.0),
-    mass_at_200=1.0e12,
-    scatter_sigma=0.1,
-    redshift_object=0.5,
-    redshift_source=1.0,
-)
-
-nfw_virial = al.mp.NFWVirialMassConcSph(
-    centre=(0.0, 0.0),
-    virial_mass=1.0e12,
-    concentration=10.0,
-    virial_overdens=200.0,
-    redshift_object=0.5,
-    redshift_source=1.0,
-)
-
 """
 For comparison, here is the cored variant's convergence — note the flat central plateau:
 """
@@ -317,13 +282,118 @@ aplt.plot_array(
 )
 
 """
-And the MCR variant produced from a halo mass rather than `kappa_s` / `scale_radius`:
+__Halos Set By Their Mass__
+
+Simulations and observations describe a halo by its mass, not by `kappa_s`.  The `M200`
+classes take the physical parameters and convert them to `kappa_s` and `scale_radius`:
+
+- `mass_at_200` — the mass in solar masses inside r200, the radius within which the mean
+  density is 200 times the critical density of the Universe at the halo's redshift.
+- `c200` — the concentration, r200 divided by the scale radius.
+- `redshift_object` / `redshift_source` — the redshifts of the halo and of the source, used
+  to convert to arc-seconds and to the dimensionless `kappa_s`.
+
+There is one class per halo shape: `NFWM200`, `gNFWM200` (adds `inner_slope`), `cNFWM200`
+(adds `f_c`, the core radius in units of the scale radius), their spherical versions
+`NFWM200Sph`, `gNFWM200Sph` and `cNFWM200Sph`, and `NFWTruncatedM200Sph` (adds
+`truncation_factor`, the truncation radius in units of r200).
+
+The concentration `c200` is either a number or a **mass-concentration relation**, which
+gives the concentration from the mass and redshift of the halo:
+
+- `al.mp.Ludlow16()` — Ludlow et al. (2016).  This is the default if `c200` is omitted.  Its
+  `scatter_sigma` offsets the halo from the relation, in units of the relation's scatter
+  (0.15 dex in concentration).
+- `al.mp.Duffy08()` — Duffy et al. (2008).
+
+Every relation works with every halo shape.  The four halos below have the same mass and
+differ only in their concentration:
 """
+nfw_ludlow = al.mp.NFWM200Sph(
+    centre=(0.0, 0.0),
+    mass_at_200=1.0e12,
+    c200=al.mp.Ludlow16(),
+    redshift_object=0.5,
+    redshift_source=1.0,
+)
+
+nfw_ludlow_scatter = al.mp.NFWM200Sph(
+    centre=(0.0, 0.0),
+    mass_at_200=1.0e12,
+    c200=al.mp.Ludlow16(scatter_sigma=1.0),
+    redshift_object=0.5,
+    redshift_source=1.0,
+)
+
+nfw_duffy = al.mp.NFWM200Sph(
+    centre=(0.0, 0.0),
+    mass_at_200=1.0e12,
+    c200=al.mp.Duffy08(),
+    redshift_object=0.5,
+    redshift_source=1.0,
+)
+
+nfw_c200 = al.mp.NFWM200Sph(
+    centre=(0.0, 0.0),
+    mass_at_200=1.0e12,
+    c200=10.0,
+    redshift_object=0.5,
+    redshift_source=1.0,
+)
+
+for name, halo in [
+    ("Ludlow16", nfw_ludlow),
+    ("Ludlow16 + 1 sigma", nfw_ludlow_scatter),
+    ("Duffy08", nfw_duffy),
+    ("c200 = 10", nfw_c200),
+]:
+    print(
+        f"{name}: kappa_s = {halo.kappa_s:.4f}, scale_radius = {halo.scale_radius:.4f} arcsec"
+    )
+
 aplt.plot_array(
-    array=nfw_mcr.convergence_2d_from(grid=grid),
-    title="NFWMCRLudlowSph Convergence (mass=1e12, concentration via Ludlow)",
+    array=nfw_ludlow.convergence_2d_from(grid=grid),
+    title="NFWM200Sph Convergence (mass=1e12, concentration via Ludlow16)",
     use_log10=True,
 )
+
+"""
+Scripts written before the `M200` classes used a separate class for each combination of halo
+shape and relation.  Those classes still work, and the docstring of each names the `M200`
+class which gives the same halo.
+
+__Fitting The Concentration__
+
+In a model there are three ways to treat the concentration.
+
+**From a relation.**  `c200` is not a free parameter, so a spherical halo has only its centre
+and `mass_at_200` free.  Lensing data often cannot constrain the concentration, and this is
+the simplest choice.  For another relation, set `c200` to it, for example
+`halo.c200 = al.mp.Duffy08()`:
+"""
+halo_relation = af.Model(al.mp.NFWM200Sph)
+
+print(halo_relation.info)
+
+"""
+**From a relation with free scatter.**  Make the relation itself a model.  This adds the free
+parameter `c200.scatter_sigma`, whose default prior is a Gaussian of mean 0 and width 1, the
+scatter of the relation.  The fit can then move the concentration away from the relation, by
+an amount which the scatter of real halos allows:
+"""
+halo_scatter = af.Model(al.mp.NFWM200Sph)
+halo_scatter.c200 = af.Model(al.mp.Ludlow16)
+
+print(halo_scatter.info)
+
+"""
+**Free.**  Give `c200` a prior of its own, which uses no relation.  There is no default prior,
+so you must choose the limits:
+"""
+halo_free = af.Model(al.mp.NFWM200Sph)
+halo_free.c200 = af.UniformPrior(lower_limit=2.0, upper_limit=20.0)
+
+print(halo_free.info)
 
 """
 __Combined Light + Mass Profiles (`al.lmp`)__
@@ -603,50 +673,50 @@ aplt.plot_array(
 )
 
 aplt.plot_array(
-    array=al.mp.NFWMCRDuffySph(
+    array=al.mp.NFWM200Sph(
         centre=(0.0, 0.0),
         mass_at_200=1.0e12,
+        c200=al.mp.Duffy08(),
         redshift_object=0.5,
         redshift_source=1.0,
     ).convergence_2d_from(grid=grid),
-    title="NFWMCRDuffySph Convergence (Duffy 2008 MCR)",
+    title="NFWM200Sph Convergence (Duffy08 concentration)",
     use_log10=True,
 )
 
 aplt.plot_array(
-    array=al.mp.NFWMCRScatterLudlowSph(
+    array=al.mp.NFWM200Sph(
         centre=(0.0, 0.0),
         mass_at_200=1.0e12,
-        scatter_sigma=0.1,
+        c200=al.mp.Ludlow16(scatter_sigma=0.1),
         redshift_object=0.5,
         redshift_source=1.0,
     ).convergence_2d_from(grid=grid),
-    title="NFWMCRScatterLudlowSph Convergence (Ludlow + sigma=0.1)",
+    title="NFWM200Sph Convergence (Ludlow16, scatter_sigma=0.1)",
     use_log10=True,
 )
 
 aplt.plot_array(
-    array=al.mp.NFWVirialMassConcSph(
+    array=al.mp.NFWM200Sph(
         centre=(0.0, 0.0),
-        virial_mass=1.0e12,
-        concentration=10.0,
-        virial_overdens=200.0,
+        mass_at_200=1.0e12,
+        c200=10.0,
         redshift_object=0.5,
         redshift_source=1.0,
     ).convergence_2d_from(grid=grid),
-    title="NFWVirialMassConcSph Convergence",
+    title="NFWM200Sph Convergence (c200=10)",
     use_log10=True,
 )
 
 aplt.plot_array(
-    array=al.mp.cNFWMCRLudlowSph(
+    array=al.mp.cNFWM200Sph(
         centre=(0.0, 0.0),
         mass_at_200=1.0e12,
         f_c=0.05,
         redshift_object=0.5,
         redshift_source=1.0,
     ).convergence_2d_from(grid=grid),
-    title="cNFWMCRLudlowSph Convergence (cored + Ludlow MCR)",
+    title="cNFWM200Sph Convergence (cored, Ludlow16 concentration)",
     use_log10=True,
 )
 

@@ -93,7 +93,7 @@ simulator = al.SimulatorImaging(
 lens_true = al.Galaxy(
     redshift=0.2,
     mass=al.mp.IsothermalSph(centre=(0.0, 0.0), einstein_radius=1.4),
-    subhalo=al.mp.NFWMCRLudlowSph(
+    subhalo=al.mp.NFWM200Sph(
         centre=(1.41, 0.0), mass_at_200=1.0e10, redshift_object=0.2, redshift_source=0.6
     ),
 )

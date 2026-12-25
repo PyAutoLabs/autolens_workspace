@@ -753,7 +753,7 @@ __Follow-Up: Stellar, Dark Matter, and Combined Light+Mass Profiles__
 This guide deliberately stops at the parametric lensing mass profiles.  The remaining mass
 families — *stellar* mass profiles (e.g. `al.mp.Sersic`, `al.mp.Chameleon`,
 `al.mp.GaussianGradient`), the *dark-matter* NFW family (`al.mp.NFW`, `al.mp.gNFW`,
-`al.mp.cNFW`, all their MCR / virial / scatter variants), and the combined *light-and-mass*
+`al.mp.cNFW`, and the halos set by their mass, such as `al.mp.NFWM200`), and the combined *light-and-mass*
 namespaces `al.lmp.*` and `al.lmp_linear.*` — are the subject of a separate companion
 guide:
 
