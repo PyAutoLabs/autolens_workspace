@@ -25,15 +25,6 @@ This is an advanced script and assumes previous knowledge of the core **PyAutoLe
 (see `point_source/modeling.py`) and the multi-dataset/factor-graph API (see `multi_dataset/modeling.py` and `cluster/modeling.py`).
 Common boilerplate is therefore not re-explained in detail here.
 
-__Currently Blocked By PyAutoLens #480__
-
-This script does not run end-to-end on the current PyAutoLens release. The `PointSolver` magnification filter
-uses the tracer's last-plane magnification instead of the requested `plane_redshift`'s magnification, so every
-likelihood evaluation finds 0 image positions for source_0 (whose plane z=1.0 is intermediate). See
-https://github.com/PyAutoLabs/PyAutoLens/issues/480 — both this script and `simulator.py` are listed in
-`config/build/no_run.yaml` until that bug is fixed. The script is left here in its intended form so the example
-is correct as soon as #480 lands; no script changes will be needed once it does.
-
 __Contents__
 
 - **Dataset:** Load the list of `PointDataset` objects, one per lensed source.
@@ -131,7 +122,7 @@ We compose a multi-plane lens model where:
 
  - The first source galaxy at z=1.0 has its own `Isothermal` mass distribution and a `PointSolved` source
    [5 parameters]. The mass of this galaxy is what makes the system genuinely multi-plane: it lenses the further
-   source behind it in addition to the foreground lens, doubling the number of images of source_1.
+   source behind it in addition to the foreground lens, moving the images of source_1 by ~0.3".
 
  - The second source galaxy at z=2.0 is a `PointSolved` only [0 parameters] — its source-plane centre, like
    source_0's, is solved analytically at every likelihood evaluation rather than sampled.

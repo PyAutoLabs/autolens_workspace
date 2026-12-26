@@ -19,15 +19,6 @@ The lens model below uses:
  - The first source `Galaxy` (at z=1.0) is itself a `Galaxy` with a mass profile and a `Point`.
  - The second source `Galaxy` (at z=2.0) is a `Point`-only galaxy.
 
-__Currently Blocked By PyAutoLens #480__
-
-This script does not run end-to-end on the current PyAutoLens release. The `PointSolver` magnification filter
-uses the tracer's last-plane magnification instead of the requested `plane_redshift`'s magnification, so every
-candidate image position for source_0 (which is at the intermediate plane z=1.0) is rejected and the solver
-returns 0 positions. See https://github.com/PyAutoLabs/PyAutoLens/issues/480 — the simulator and modeling scripts
-in this folder are listed in `config/build/no_run.yaml` until that bug is fixed. The script is left here in its
-intended form so the example is correct as soon as #480 lands; no script changes will be needed once it does.
-
 __Contents__
 
 - **Dataset Paths:** The `dataset_type` describes the type of data being simulated and `dataset_name` gives it a.
@@ -176,12 +167,18 @@ positions_1_with_noise = al.Grid2DIrregular(
 
 """
 Use the positions to compute the magnification of the `Tracer` at every position.
+
+Each source's magnification is that of its own plane, so we pass the index of the plane at its redshift as 
+`plane_j`. Without it, the magnification of the furthest plane (z=2.0) is used, where the mass of source_0 changes
+the values at the positions of its own images by orders of magnitude.
 """
 magnifications_0 = al.LensCalc.from_tracer(
-    tracer=tracer
+    tracer=tracer,
+    plane_j=tracer.plane_index_via_redshift_from(redshift=source_galaxy_0.redshift),
 ).magnification_2d_via_hessian_from(grid=positions_0)
 magnifications_1 = al.LensCalc.from_tracer(
-    tracer=tracer
+    tracer=tracer,
+    plane_j=tracer.plane_index_via_redshift_from(redshift=source_galaxy_1.redshift),
 ).magnification_2d_via_hessian_from(grid=positions_1)
 
 """
