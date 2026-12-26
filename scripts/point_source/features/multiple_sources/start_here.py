@@ -16,14 +16,6 @@ The example assigns a separate point dataset to each source family. Its foregrou
 the nearer source at redshift 1.0 also carries mass and deflects the farther source at redshift 2.0.
 These values define the demonstration, not a general restriction on multiple-source models.
 
-__Example Status__
-
-The simulator and modeling scripts remain listed in `config/build/no_run.yaml`. Their comments cite
-[PyAutoLens #480](https://github.com/PyAutoLabs/PyAutoLens/issues/480), which is now closed. That stale exclusion
-is not proof that the current example fails, but this documentation review has not validated it end to end.
-Read it as a worked model construction pending a separate execution check; do not infer runnable status from
-the resolved issue alone.
-
 ![multiple sources](../../../../images/new_user_guide/dataset_types.png)
 
 Reused new-user-guide schematic. The interferometer panel shows sampling locations, not visibility amplitudes or phases; cube slices are spectral channels. These are conceptual dataset representations, not measurements.

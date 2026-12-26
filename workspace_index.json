@@ -9677,8 +9677,7 @@
       "multi_dataset/modeling.ipynb",
       "multi_dataset/modeling.py",
       "point_source/modeling.ipynb",
-      "point_source/modeling.py",
-      "simulator.py"
+      "point_source/modeling.py"
     ],
     "notebook": "notebooks/point_source/features/multiple_sources/modeling.ipynb",
     "path": "scripts/point_source/features/multiple_sources/modeling.py",
