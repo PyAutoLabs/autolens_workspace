@@ -1,5 +1,6 @@
 The `multiple_sources` folder contains example scripts for simulating and fitting a strong lens with
-multiple lensed point sources at different redshifts (e.g. an Einstein Cross configuration).
+multiple lensed point sources at different redshifts (a "double Einstein cross" configuration). The nearer
+source has mass of its own, so it lenses the further source in addition to the foreground lens galaxy.
 
 # Files
 
