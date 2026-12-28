@@ -15,7 +15,8 @@ Lenstool analysis — Mahler et al. 2023's model of SMACS J0723, the first JWST 
     parameters, same priors as ``input.par``, same positional likelihood — so the posterior can be
     compared with Table 3 of the paper number for number.
 
-Run ``data.py`` first; it downloads the public model files and writes the CSVs read here.
+The CSVs read here are written by ``data.py``, which downloads the public model files. It is run
+below if they are missing, and is worth reading first for the conventions it converts.
 
 __The .par → PyAutoLens dictionary__
 
@@ -82,6 +83,8 @@ without running the sampler.
 
 # from autolens import setup_notebook; setup_notebook()
 
+import subprocess
+import sys
 from pathlib import Path
 
 import numpy as np
@@ -122,6 +125,12 @@ __Load Data__
    ``potfile`` does).
 """
 dataset_path = Path("dataset") / "cluster" / "smacs0723"
+
+if not all(
+    (dataset_path / name).exists()
+    for name in ("point_datasets.csv", "mass.csv", "members.csv")
+):
+    subprocess.run([sys.executable, "scripts/cluster/lenstool/data.py"], check=True)
 
 dataset_list = al.list_from_csv(file_path=dataset_path / "point_datasets.csv")
 print(f"{len(dataset_list)} point-source systems loaded.")
