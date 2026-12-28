@@ -3959,6 +3959,7 @@
       "Solve",
       "Dkappa Map",
       "Evidence Terms",
+      "Source Pseudo-Determinant",
       "Verification",
       "JAX / xp",
       "Wrap Up"
@@ -5667,6 +5668,7 @@
       "Solve",
       "Dkappa Map",
       "Evidence Terms",
+      "Source Pseudo-Determinant",
       "Verification",
       "JAX / xp",
       "Wrap Up"
