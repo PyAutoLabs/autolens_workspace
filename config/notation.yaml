@@ -16,6 +16,8 @@ label:
   label:
     # Plot label used for the sigma parameter.
     sigma: \sigma
+    # Plot label used for the sigma_0 parameter.
+    sigma_0: \sigma_{\rm 0}
     # Plot label used for the alpha parameter.
     alpha: \alpha
     # Plot label used for the angle_binary parameter.
@@ -174,6 +176,8 @@ label_format:
   format:
     # Python format string used for sigma in result summaries.
     sigma: '{:.4f}'
+    # Python format string used for sigma_0 in result summaries.
+    sigma_0: '{:.4f}'
     # Python format string used for alpha in result summaries.
     alpha: '{:.4f}'
     # Python format string used for angle_binary in result summaries.

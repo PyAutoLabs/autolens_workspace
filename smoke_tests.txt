@@ -1,3 +1,4 @@
+# CI runs this list in 2 parts on 2 machines (.github/smoke_shards), so an entry cannot use a file which another entry writes.
 # imaging/start_here.py  # disabled: uses checked-in real data incompatible with PYAUTO_SMALL_DATASETS=1
 imaging/modeling.py
 imaging/fit.py

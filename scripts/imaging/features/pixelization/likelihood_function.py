@@ -923,11 +923,21 @@ These two terms therefore counteract the `chi_squared` and `regularization_term`
 `log_likelihood` to solutions which fit the data with a more smoothed and less complex source (e.g. one with a higher 
 `regularization_coefficient`).
 
+One detail matters when we compute $\mathrm{det} (H)$. The `Constant` scheme penalizes only the differences between
+neighboring pixels, so a uniform source, in which every pixel has the same value, is not penalized however bright it
+is. One eigenvalue of $H$ is therefore zero, and so is its determinant. (Below it is 1e-8 instead of zero, because the
+function we used to compute $H$ adds this small number to its diagonal.) $H$ is a prior on the source, and in this one
+direction the prior is flat, so there is nothing to normalize. We therefore use the pseudo-determinant: the product of
+all the other eigenvalues. The matrix $F + H$ has no such eigenvalue, because the data constrain the overall level of
+the source, so its ordinary determinant is used.
+
 In **HowToLens** -> `chapter 3` -> `tutorial_2_bayesian_regularization`, we explain how the log evidence
 balances fit quality and reconstruction complexity when choosing the regularization strength and pixelization resolution.
 """
 log_curvature_reg_matrix_term = np.linalg.slogdet(curvature_reg_matrix)[1]
-log_regularization_matrix_term = np.linalg.slogdet(regularization_matrix)[1]
+
+regularization_eigenvalues = np.linalg.eigvalsh(regularization_matrix)  # ascending
+log_regularization_matrix_term = np.sum(np.log(regularization_eigenvalues[1:]))
 
 print(log_curvature_reg_matrix_term)
 print(log_regularization_matrix_term)
@@ -968,14 +978,20 @@ print(log_evidence)
 __Fit__
 
 This process to perform a likelihood function evaluation is what is performed in the `FitImaging` object.
+
+The calculation above solves for the source with `np.linalg.solve`, which allows source pixels to have negative values.
+We therefore set `use_positive_only_solver=False`, so that the fit does the same and the two log evidences agree.
+Lens modeling uses the positive-only solver by default, which gives a different source and log evidence.
 """
 fit = al.FitImaging(
     dataset=masked_dataset,
     tracer=tracer,
-    settings=al.Settings(use_border_relocator=True),
+    settings=al.Settings(use_positive_only_solver=False, use_border_relocator=True),
 )
 fit_log_evidence = fit.log_evidence
 print(fit_log_evidence)
+
+np.testing.assert_allclose(log_evidence, fit_log_evidence, rtol=1e-6)
 
 aplt.subplot_fit_imaging(fit=fit)
 

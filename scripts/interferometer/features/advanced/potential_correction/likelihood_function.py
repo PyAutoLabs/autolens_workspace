@@ -38,6 +38,7 @@ __Contents__
 - **Solve:** Solving the joint linear system for the source and the corrections.
 - **Dkappa Map:** Converting the solved corrections into a convergence-correction map.
 - **Evidence Terms:** The five terms of the Bayesian evidence, computed explicitly.
+- **Source Pseudo-Determinant:** Why the uniform source is left out of the source regularization normalization.
 - **Verification:** The same number from `al.pc.FitDpsiSrcInterferometer.log_evidence`, both routes.
 - **JAX / xp:** The xp-API kernels of the same computation.
 - **Wrap Up:** Summary and next steps.
@@ -364,7 +365,8 @@ visibility-space specifics that the noise normalization and $\chi^2$ run over th
 
  1. the noise normalization $-\frac{1}{2}\sum_i [\log(2\pi\sigma_{R,i}^2) + \log(2\pi\sigma_{I,i}^2)]$;
  2. the Occam term $-\frac{1}{2}\log\det(F + R)$, penalising flexible models;
- 3. the regularization normalizations $+\frac{1}{2}[\log\det R_s + \log\det R_\psi]$;
+ 3. the regularization normalizations $+\frac{1}{2}[\log\det{}^{*} R_s + \log\det R_\psi]$, where $\det{}^{*}$ is the
+    pseudo-determinant explained below;
  4. the regularization penalty of the solution $-\frac{1}{2} x^T R x$;
  5. the $\chi^2$ of the fit, $-\frac{1}{2}\sum_i |d_i - m_i|^2/\sigma_i^2$, where the model visibilities
     $m = T(A x)$ cost one forward transform of the reconstructed real-space image — the only place a transform of
@@ -372,13 +374,42 @@ visibility-space specifics that the noise normalization and $\chi^2$ run over th
 
 Terms 2-4 are what allow the evidence to set both regularization strengths objectively: stronger regularization
 lowers the Occam term but raises the penalty and chi-squared, and the evidence peaks at the balance.
+
+__Source Pseudo-Determinant__
+
+The regularization of the source is a Gaussian prior on its pixels, and term 3 is the normalization of this prior. The
+`Constant` scheme penalizes only the differences between neighboring source pixels. A uniform source, in which every
+pixel has the same value, has no differences, so it is not penalized however bright it is: $R_s$ multiplied by a
+constant vector is zero.
+
+This means that one eigenvalue of $R_s$ is zero, and so is its determinant. Its logarithm is minus infinity (on a
+computer it is the logarithm of a rounding error, which has no meaning). The prior is flat in this one direction,
+called the constant mode, so there is nothing to normalize there. We therefore normalize the prior only in the
+directions it constrains, using the pseudo-determinant: the product of the non-zero eigenvalues of $R_s$.
+
+The other two determinants are ordinary ones:
+
+ - The level of the source is constrained by the data, so $F + R$ has no zero eigenvalue.
+ - The `MaternKernel` scheme constrains every direction of the corrections, including a uniform one, so $R_\psi$ has no
+   zero eigenvalue.
 """
 noise_term = -0.5 * float(aa.util.fit.noise_normalization_complex_from(noise_map=noise))
 occam_term = -0.5 * float(np.linalg.slogdet(curvature_reg_matrix)[1])
-reg_norm_term = 0.5 * (
-    float(np.linalg.slogdet(src_regularization_matrix)[1])
-    + float(np.linalg.slogdet(dpsi_regularization_matrix)[1])
+
+uniform_source = np.ones(n_src)
+print(
+    f"largest value of R_s x uniform source = "
+    f"{np.max(np.abs(src_regularization_matrix @ uniform_source)):.1e}"
 )
+
+src_eigenvalues = np.linalg.eigvalsh(src_regularization_matrix)  # in ascending order
+print(f"smallest eigenvalues of R_s = {src_eigenvalues[:3]}")
+assert np.sum(src_eigenvalues < 1e-10 * src_eigenvalues[-1]) == 1
+
+log_pseudo_det_src = float(np.sum(np.log(src_eigenvalues[1:])))
+log_det_dpsi = float(np.linalg.slogdet(dpsi_regularization_matrix)[1])
+reg_norm_term = 0.5 * (log_pseudo_det_src + log_det_dpsi)
+
 reg_penalty_term = -0.5 * float(solution @ regularization_matrix @ solution)
 
 model_image = aa.Array2D(values=A @ solution, mask=real_space_mask)

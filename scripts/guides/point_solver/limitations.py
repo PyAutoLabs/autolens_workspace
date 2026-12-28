@@ -96,7 +96,7 @@ def oracle(beta, half_width=3.0, h=0.02, fd_step=1e-6):
             axis=-1,
         )
         step = np.linalg.solve(jac, res[..., None])[..., 0]
-        step *= np.minimum(1.0, 4 * h / np.linalg.norm(step, axis=1, keepdims=True))
+        step /= np.maximum(1.0, np.linalg.norm(step, axis=1, keepdims=True) / (4 * h))
         for _ in range(20):  # Backtrack until |r| falls.
             trial = theta - step
             better = np.linalg.norm(traced(trial) - beta, axis=1) < np.linalg.norm(
