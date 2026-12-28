@@ -445,10 +445,13 @@ regularization_term = np.matmul(
 __Complexity Terms__
 
 Identical to `pixelization/likelihood_function.py:__Complexity Terms__`. The `ln det(F + λH)` term is
-per-channel (`F` is per-channel); `ln det(H)` is channel-invariant.
+per-channel (`F` is per-channel); `ln det(H)` is channel-invariant, and is a pseudo-determinant: the smallest
+eigenvalue of `H`, which belongs to a uniform source, is left out.
 """
 log_curvature_reg_matrix_term = np.linalg.slogdet(curvature_reg_matrix)[1]
-log_regularization_matrix_term = np.linalg.slogdet(regularization_matrix)[1]
+
+regularization_eigenvalues = np.linalg.eigvalsh(regularization_matrix)  # ascending
+log_regularization_matrix_term = np.sum(np.log(regularization_eigenvalues[1:]))
 
 """
 __Noise Normalisation Term__
@@ -557,7 +560,10 @@ def per_channel_log_evidence(dataset):
         np.matmul(reconstruction.T, np.matmul(regularization_matrix, reconstruction))
     )
     log_curvature_reg_matrix_term = float(np.linalg.slogdet(curvature_reg_matrix)[1])
-    log_regularization_matrix_term = float(np.linalg.slogdet(regularization_matrix)[1])
+    # `H` is channel-invariant, and so are its eigenvalues.
+    log_regularization_matrix_term = float(
+        np.sum(np.log(regularization_eigenvalues[1:]))
+    )
 
     noise_normalization = float(
         np.sum(np.log(2 * np.pi * dataset.noise_map.real**2.0))
