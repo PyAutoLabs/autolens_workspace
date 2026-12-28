@@ -978,16 +978,22 @@ print(log_evidence)
 __Fit__
 
 This process to perform a likelihood function evaluation performed via the `FitInterferometer` object.
+
+The calculation above solves for the source with `np.linalg.solve`, which allows source pixels to have negative values.
+We therefore set `use_positive_only_solver=False`, so that the fit does the same and the two log evidences agree.
+Lens modeling uses the positive-only solver by default, which gives a different source and log evidence.
 """
 tracer = al.Tracer(galaxies=[lens_galaxy, source_galaxy], fields=[field])
 
 fit = al.FitInterferometer(
     dataset=dataset,
     tracer=tracer,
-    settings=al.Settings(use_border_relocator=True),
+    settings=al.Settings(use_positive_only_solver=False, use_border_relocator=True),
 )
 fit_log_evidence = fit.log_evidence
 print(fit_log_evidence)
+
+np.testing.assert_allclose(log_evidence, fit_log_evidence, rtol=1e-6)
 
 aplt.subplot_fit_interferometer(fit=fit)
 

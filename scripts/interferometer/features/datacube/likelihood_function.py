@@ -29,7 +29,7 @@ line for line:
  - Same `transformed_mapping_matrix` (NUFFT applied per source pixel), with the *same* memory caveat as the
    single-channel case — for `n_vis ≳ 10^6` per channel the matrix becomes prohibitive to store and the
    sparse-operator likelihood function is the production path.
- - Same `data_vector`, `curvature_matrix`, `regularization_matrix`, NNLS reconstruction.
+ - Same `data_vector`, `curvature_matrix`, `regularization_matrix`, and the same linear solve for the reconstruction.
  - Same `chi_squared`, regularization term, complexity terms, noise normalisation, per-channel `log_evidence`.
 
 The **cube log-evidence is the sum** of the per-channel log-evidences. That's it.
@@ -595,11 +595,9 @@ The whole per-channel block above is wrapped inside `al.FitInterferometer` — e
 case at `pixelization/likelihood_function.py:__Fit__`. We loop the `FitInterferometer` construction across
 `dataset_list` and print the summed `fit.log_evidence` alongside our manual computation.
 
-The two values will agree to ~3 significant figures but typically not exactly. The small residual difference
-(~0.05% relative) comes from source-code internals that this walkthrough deliberately doesn't reproduce — the
-`__Log Likelihood Function: Source Code Speed Up__` section below describes the production-fast versions of
-`chi_squared` and `curvature_matrix` that bypass the dense `transformed_mapping_matrix`. The pixelization
-reference exhibits the same discrepancy.
+The calculation above solves for the source with `np.linalg.solve`, which allows source pixels to have negative values.
+We therefore set `use_positive_only_solver=False`, so that the fit does the same and the two values agree.
+Lens modeling uses the positive-only solver by default, which gives a different source and log evidence.
 """
 fits = []
 print(f"\n=== Cross-check vs FitInterferometer ===")
@@ -607,7 +605,7 @@ for c, dataset in enumerate(dataset_list):
     fit = al.FitInterferometer(
         dataset=dataset,
         tracer=tracer,
-        settings=al.Settings(use_border_relocator=True),
+        settings=al.Settings(use_positive_only_solver=False, use_border_relocator=True),
     )
     fits.append(fit)
     print(f"  channel {c}: FitInterferometer.log_evidence = {fit.log_evidence:.6f}")
@@ -619,6 +617,8 @@ print(
     f"  relative difference                   = "
     f"{abs(cube_log_evidence - fit_total_log_evidence) / abs(fit_total_log_evidence):.2e}"
 )
+
+np.testing.assert_allclose(cube_log_evidence, fit_total_log_evidence, rtol=1e-6)
 
 """
 __Lens Modeling__
