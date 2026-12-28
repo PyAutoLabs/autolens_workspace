@@ -1294,7 +1294,11 @@ regularization_term = np.matmul(
 print(regularization_term)
 
 log_curvature_reg_matrix_term = np.linalg.slogdet(curvature_reg_matrix)[1]
-log_regularization_matrix_term = np.linalg.slogdet(regularization_matrix)[1]
+
+# The first eigenvalue, that of a uniform source, is left out: `__Complexity Terms__` in `likelihood_function.py`
+# explains why.
+regularization_eigenvalues = np.linalg.eigvalsh(regularization_matrix)  # ascending
+log_regularization_matrix_term = np.sum(np.log(regularization_eigenvalues[1:]))
 
 print(log_curvature_reg_matrix_term)
 print(log_regularization_matrix_term)
