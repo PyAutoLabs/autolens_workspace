@@ -84,6 +84,7 @@ __Contents__
 - **Border Relocation:** Coordinates that are ray-traced near the mass profile centres are heavily demagnified and may trace.
 - **Delaunay Mesh:** The relocated mesh grid is used to create the `Pixelization`'s Delaunay mesh using the.
 - **Interpolation:** Overview of interpolation for this example.
+- **Regularization Matrix:** The `ConstantSplit` scheme compares each vertex with four points placed in a cross around it.
 - **Lens Modeling:** To fit a lens model to data, the likelihood function illustrated in this tutorial is sampled using.
 - **Sub Gridding:** The calculation above uses a `Grid2D` object, with a `sub-size=1`, meaning it does not perform.
 - **Sourrce Plane Interpolation:** For the `Delaunay` mesh used in this example, every image-sub pixel maps to a single source Voronoi.
@@ -354,7 +355,7 @@ search our lens model is:
  
  - The source-galaxy's light uses a `Delaunay` mesh [0 parameters].
 
- - This pixelization is regularized using a `Constant` scheme [1 parameter]. 
+ - This pixelization is regularized using a `ConstantSplit` scheme [1 parameter]. 
 
 The number of free parameters and therefore the dimensionality of non-linear parameter space is N=8.
 
@@ -1173,7 +1174,7 @@ __Source Galaxy Pixelization and Regularization__
 The source galaxy is reconstructed using a pixel-grid, in this example a Delaunay mesh, which accounts for
 irregularities and asymmetries in the source's surface brightness.
 
-A constant regularization scheme is applied which applies a smoothness prior on the reconstruction.
+A `ConstantSplit` regularization scheme is used, which applies a smoothness prior on the reconstruction.
 
 One of the biggest differences between a Delaunay mesh and rectangular mesh is how the centres of the mesh pixels
 in the source-plane are computed.
@@ -1411,10 +1412,85 @@ array_2d = al.Array2D(
 
 aplt.plot_array(array=array_2d, title="")
 
-regularization_matrix = al.util.regularization.constant_regularization_matrix_from(
-    coefficient=source_galaxy.pixelization.regularization.coefficient,
-    neighbors=mapper.neighbors,
-    neighbors_sizes=mapper.neighbors.sizes,
+"""
+__Regularization Matrix__
+
+The regularization matrix $H$ is what makes this example differ most from a rectangular mesh. There, the `Constant`
+scheme compares every source pixel with its neighbors, which all lie one pixel away. The vertices of a Delaunay mesh
+have different numbers of neighbors, at different distances, so comparing neighbors would smooth the source by an
+amount that depends on the triangulation.
+
+The `ConstantSplit` scheme used here instead compares each vertex with four points placed in a cross around it. In
+steps:
+
+ 1) Compute the area which belongs to each vertex: a third of the area of every triangle it is a corner of.
+
+ 2) Place four points around the vertex: two along each axis, one on either side of it. Their distance to the vertex
+ is half the square root of its area, so the cross adapts to the local size of the mesh.
+
+ 3) The reconstruction at each of these points is interpolated from the three vertices of the triangle it lies in,
+ with the same interpolation that maps image pixels to the source. A point outside the mesh takes the value of the
+ nearest vertex.
+
+ 4) Each point therefore gives one difference: the value at the vertex minus the value at the point. We write these as
+ the rows of a matrix $B$, which has four rows per vertex and one column per vertex.
+
+The scheme penalizes the sum of the squares of all these differences, multiplied by the square of the regularization
+coefficient $c$, so that $H = c^2 B^{T} B$. This is described in the appendix of He et al. (2024),
+https://arxiv.org/abs/2403.16253.
+"""
+from scipy.spatial import Delaunay, cKDTree
+
+vertices = np.array(mapper.source_plane_mesh_grid)
+total_vertices = vertices.shape[0]
+
+delaunay = Delaunay(vertices)
+
+corner_0, corner_1, corner_2 = np.swapaxes(vertices[delaunay.simplices], 0, 1)
+side_0, side_1 = corner_1 - corner_0, corner_2 - corner_0
+
+triangle_areas = 0.5 * np.abs(side_0[:, 0] * side_1[:, 1] - side_0[:, 1] * side_1[:, 0])
+
+vertex_areas = np.zeros(total_vertices)
+for corner in range(3):
+    np.add.at(vertex_areas, delaunay.simplices[:, corner], triangle_areas / 3.0)
+
+cross_directions = np.array([[1.0, 0.0], [-1.0, 0.0], [0.0, 1.0], [0.0, -1.0]])
+cross_distances = 0.5 * np.sqrt(vertex_areas)
+
+difference_matrix = np.zeros((4 * total_vertices, total_vertices))
+
+for vertex in range(total_vertices):
+    for i, direction in enumerate(cross_directions):
+        row = 4 * vertex + i
+        point = vertices[vertex] + cross_distances[vertex] * direction
+        triangle = int(delaunay.find_simplex(point))
+
+        difference_matrix[row, vertex] += 1.0
+
+        if triangle >= 0:
+            # `transform` holds, for each triangle, what is needed to compute the weights of its first two corners.
+            transform = delaunay.transform[triangle]
+            weights = transform[:2] @ (point - transform[2])
+            weights = np.append(weights, 1.0 - np.sum(weights))
+            difference_matrix[row, delaunay.simplices[triangle]] -= weights
+        else:
+            nearest_vertex = cKDTree(vertices).query(point)[1]
+            difference_matrix[row, nearest_vertex] -= 1.0
+
+coefficient = source_galaxy.pixelization.regularization.coefficient
+
+regularization_matrix = coefficient**2.0 * difference_matrix.T @ difference_matrix
+
+"""
+The source code computes the same matrix.
+"""
+np.testing.assert_allclose(
+    regularization_matrix,
+    source_galaxy.pixelization.regularization.regularization_matrix_from(
+        linear_obj=mapper
+    ),
+    atol=1e-6,
 )
 
 plt.imshow(regularization_matrix)
@@ -1492,15 +1568,21 @@ print(log_evidence)
 __Fit__
 
 This process to perform a likelihood function evaluation is what is performed in the `FitImaging` object.
+
+The calculation above solves for the source with `np.linalg.solve`, which allows negative source pixels and also solves
+for the vertices in the edge ring. We set `use_positive_only_solver=False` so that the fit does the same and the two log
+evidences agree. A lens model fit uses the positive-only solver by default, which holds the edge ring at zero.
 """
 fit = al.FitImaging(
     dataset=masked_dataset,
     tracer=tracer,
     adapt_images=adapt_images,
-    settings=al.Settings(use_border_relocator=True),
+    settings=al.Settings(use_positive_only_solver=False, use_border_relocator=True),
 )
 fit_log_evidence = fit.log_evidence
 print(fit_log_evidence)
+
+np.testing.assert_allclose(log_evidence, fit_log_evidence, rtol=1e-6)
 
 aplt.subplot_fit_imaging(fit=fit)
 

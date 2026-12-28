@@ -4893,6 +4893,7 @@
       "Border Relocation",
       "Delaunay Mesh",
       "Interpolation",
+      "Regularization Matrix",
       "Lens Modeling",
       "Sub Gridding",
       "Sourrce Plane Interpolation",
@@ -6479,6 +6480,7 @@
       "Border Relocation",
       "Delaunay Mesh",
       "Interpolation",
+      "Regularization Matrix",
       "Lens Modeling",
       "Wrap Up"
     ],
