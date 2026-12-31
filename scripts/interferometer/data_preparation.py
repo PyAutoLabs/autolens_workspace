@@ -19,6 +19,7 @@ __Contents__
 - **Lens Light Centre (Optional):** Marking the lens galaxy light centre to fix or constrain mass model parameters.
 - **Extra Galaxies (Optional):** Marking centres of nearby extra galaxies for inclusion in the model.
 - **Mask Extra Galaxies (Optional):** Creating masks to remove signal from nearby extra galaxies.
+- **Primary Beam (Optional):** Including the primary beam of the antennas in the dataset.
 - **Info (Optional):** Storing auxiliary information like redshifts as a JSON file.
 
 __SLACK__
@@ -254,6 +255,20 @@ may be a better approach.
 - `data_preparation/gui/mask_extra_galaxies.ipynb` use a Graphical User Interface (GUI) to create the extra galaxies mask.
 
 - `features/extra_galaxies/modeling.py` how to use the extra galaxies mask in a model-fit.
+
+__Primary Beam (Optional)__
+
+Each antenna is less sensitive away from the direction it points. This sensitivity pattern is the primary beam. If it is
+not included, the inferred source is too faint, in particular at high frequencies and for a lens which is not at the
+pointing centre.
+
+An image of the primary beam, on the same real-space grid as the mask, can be input to
+`al.Interferometer(primary_beam=...)`, or loaded from a .fits file with
+`al.Interferometer.from_fits(primary_beam_path=...)`. Do not include it if your data already have the beam corrected.
+
+**Links / Resources:**
+
+- `features/advanced/primary_beam/start_here.py`: simulate and fit a dataset with a primary beam.
 
 __Info (Optional)__
 
