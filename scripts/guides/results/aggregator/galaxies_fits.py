@@ -169,16 +169,22 @@ __Refitting__
 Using the API introduced in the first tutorial, we can also refit the data locally. 
 
 This allows us to inspect how the tracer changes for models with similar log likelihoods. We create and plot
-the tracer of the tenth-last accepted model by Nautilus (clamped to the oldest stored sample when fewer are
-available).
+the tracer of the model with the tenth highest log likelihood (or the lowest, if fewer than ten are stored).
+
+The samples are not stored in order of log likelihood, so we first sort them from best to worst. Some models which
+the search rejected cannot be made into an instance. They have a very low log likelihood, so they come last.
+
+The external shear of this model is not part of a galaxy. It is in `instance.fields`, so we pass this to the `Tracer`
+too. Without it, the fit would not have the log likelihood stored for the sample.
 """
 samples = result.samples
 
-sample_index = max(-10, -len(samples.parameter_lists))
+order = np.argsort(-np.array(samples.log_likelihood_list))  # Best to worst.
+sample_index = order[min(9, len(order) - 1)]
 instance = samples.from_sample_index(sample_index=sample_index)
 
 # Input to FitImaging to solve for linear light profile intensities, see `start_here.py` for details.
-tracer = al.Tracer(galaxies=instance.galaxies)
+tracer = al.Tracer(galaxies=instance.galaxies, fields=instance.fields)
 fit = al.FitImaging(dataset=dataset, tracer=tracer)
 tracer = fit.tracer_linear_light_profiles_to_light_profiles
 
@@ -199,7 +205,7 @@ samples = result.samples
 ml_instance = samples.max_log_likelihood()
 
 # Input to FitImaging to solve for linear light profile intensities, see `start_here.py` for details.
-tracer = al.Tracer(galaxies=instance.galaxies)
+tracer = al.Tracer(galaxies=ml_instance.galaxies, fields=ml_instance.fields)
 fit = al.FitImaging(dataset=dataset, tracer=tracer)
 tracer = fit.tracer_linear_light_profiles_to_light_profiles
 
@@ -233,15 +239,15 @@ __Refitting__
 Using the API introduced in the first tutorial, we can also refit the data locally. 
 
 This allows us to inspect how the fit changes for models with similar log likelihoods. Below, we refit and plot
-the fit of the tenth-last accepted model by Nautilus (clamped to the oldest stored sample when fewer are
-available).
+the fit of the model with the tenth highest log likelihood (or the lowest, if fewer than ten are stored).
 """
 samples = result.samples
 
-sample_index = max(-10, -len(samples.parameter_lists))
+order = np.argsort(-np.array(samples.log_likelihood_list))  # Best to worst.
+sample_index = order[min(9, len(order) - 1)]
 instance = samples.from_sample_index(sample_index=sample_index)
 
-tracer = al.Tracer(galaxies=instance.galaxies)
+tracer = al.Tracer(galaxies=instance.galaxies, fields=instance.fields)
 
 fit = al.FitImaging(dataset=dataset, tracer=tracer)
 
