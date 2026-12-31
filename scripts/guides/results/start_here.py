@@ -474,25 +474,35 @@ The `intensity` value is not a free parameter of the linear light profiles in th
 object the `intensity` are always defaulted to values of 1.0 in the `Samples` object.
 
 You can observe this by comparing the `intensity` values in the `Samples` object to those in
-the `result.max_log_likelihood_galaxies` instance and `result.max_log_likelihood_fit` instance.
+the `result.max_log_likelihood_tracer` instance and `result.max_log_likelihood_fit` instance.
+
+The source's bulge is a multi-Gaussian expansion: a `Basis` of 20 linear Gaussians, each with its own `intensity`. The
+`Basis` itself has no solved `intensity`, so we print the values of the Gaussians in its `profile_list`.
 """
+
+
+def intensities_from(basis):
+    """
+    The `intensity` of every light profile in a `Basis`.
+    """
+    return [float(light_profile.intensity) for light_profile in basis.profile_list]
+
+
 samples = result.samples
 ml_instance = samples.max_log_likelihood()
 
 print(
-    "Intensity of source galaxy's bulge in the Samples object (before solving linear algebra):"
+    "Intensities of source galaxy's bulge in the Samples object (before solving linear algebra):"
 )
-print(ml_instance.galaxies.source.bulge.intensity)
+print(intensities_from(basis=ml_instance.galaxies.source.bulge))
 
 print(
-    "Intensity of source galaxy's bulge in the max log likelihood galaxy (after solving linear algebra):"
+    "Intensities of source galaxy's bulge in the max log likelihood tracer and fit (after solving linear algebra):"
 )
-print(result.max_log_likelihood_tracer.planes[1][0].bulge.intensity)
-print(
-    result.max_log_likelihood_fit.tracer_linear_light_profiles_to_light_profiles.planes[
-        1
-    ][0].bulge.intensity
-)
+print(intensities_from(basis=result.max_log_likelihood_tracer.planes[1][0].bulge))
+
+tracer = result.max_log_likelihood_fit.tracer_linear_light_profiles_to_light_profiles
+print(intensities_from(basis=tracer.planes[1][0].bulge))
 
 """
 To interpret results associated with the linear light profiles, you must input the `Samples` object into a `FitImaging`,
@@ -508,8 +518,8 @@ tracer = al.Tracer(galaxies=ml_instance.galaxies, fields=ml_instance.fields)
 fit = al.FitImaging(dataset=dataset, tracer=tracer)
 tracer = fit.tracer_linear_light_profiles_to_light_profiles
 
-print("Intensity of source galaxy's bulge after conversion using FitImaging:")
-print(tracer.planes[1][0].bulge.intensity)
+print("Intensities of source galaxy's bulge after conversion using FitImaging:")
+print(intensities_from(basis=tracer.planes[1][0].bulge))
 
 """
 Whenever possible, the result already containing the solved `intensity` values is used, for example
