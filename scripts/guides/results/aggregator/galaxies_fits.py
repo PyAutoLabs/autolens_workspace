@@ -173,6 +173,9 @@ the tracer of the model with the tenth highest log likelihood (or the lowest, if
 
 The samples are not stored in order of log likelihood, so we first sort them from best to worst. Some models which
 the search rejected cannot be made into an instance. They have a very low log likelihood, so they come last.
+
+The external shear of this model is not part of a galaxy. It is in `instance.fields`, so we pass this to the `Tracer`
+too. Without it, the fit would not have the log likelihood stored for the sample.
 """
 samples = result.samples
 
@@ -181,7 +184,7 @@ sample_index = order[min(9, len(order) - 1)]
 instance = samples.from_sample_index(sample_index=sample_index)
 
 # Input to FitImaging to solve for linear light profile intensities, see `start_here.py` for details.
-tracer = al.Tracer(galaxies=instance.galaxies)
+tracer = al.Tracer(galaxies=instance.galaxies, fields=instance.fields)
 fit = al.FitImaging(dataset=dataset, tracer=tracer)
 tracer = fit.tracer_linear_light_profiles_to_light_profiles
 
@@ -202,7 +205,7 @@ samples = result.samples
 ml_instance = samples.max_log_likelihood()
 
 # Input to FitImaging to solve for linear light profile intensities, see `start_here.py` for details.
-tracer = al.Tracer(galaxies=instance.galaxies)
+tracer = al.Tracer(galaxies=ml_instance.galaxies, fields=ml_instance.fields)
 fit = al.FitImaging(dataset=dataset, tracer=tracer)
 tracer = fit.tracer_linear_light_profiles_to_light_profiles
 
@@ -244,7 +247,7 @@ order = np.argsort(-np.array(samples.log_likelihood_list))  # Best to worst.
 sample_index = order[min(9, len(order) - 1)]
 instance = samples.from_sample_index(sample_index=sample_index)
 
-tracer = al.Tracer(galaxies=instance.galaxies)
+tracer = al.Tracer(galaxies=instance.galaxies, fields=instance.fields)
 
 fit = al.FitImaging(dataset=dataset, tracer=tracer)
 

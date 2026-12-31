@@ -266,9 +266,12 @@ __FITS Files__
 
 The `image/` folder contains the imaging products of the fit as `.fits` files. These load with the standard
 `al.Imaging` / `al.Array2D` APIs and can be plotted with `aplt`.
+
+The loaded dataset has a noise-map of zero outside the mask of the fit, so we do not overwrite the masked `dataset` above,
+which is used again later in this guide.
 """
 if (image_path / "dataset.fits").exists():
-    dataset = al.Imaging.from_fits(
+    dataset_from_output = al.Imaging.from_fits(
         data_path=image_path / "dataset.fits",
         noise_map_path=image_path / "dataset.fits",
         psf_path=image_path / "dataset.fits",
@@ -495,10 +498,13 @@ print(
 To interpret results associated with the linear light profiles, you must input the `Samples` object into a `FitImaging`,
 which converts the linear light profiles to standard light profiles with `intensity` values solved for using the linear
 algebra.
+
+The external shear of this model is not part of a galaxy. It is in `ml_instance.fields`, so we pass this to the `Tracer`
+too.
 """
 ml_instance = samples.max_log_likelihood()
 
-tracer = al.Tracer(galaxies=ml_instance.galaxies)
+tracer = al.Tracer(galaxies=ml_instance.galaxies, fields=ml_instance.fields)
 fit = al.FitImaging(dataset=dataset, tracer=tracer)
 tracer = fit.tracer_linear_light_profiles_to_light_profiles
 

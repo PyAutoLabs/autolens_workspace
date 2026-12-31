@@ -246,13 +246,14 @@ print(instance.galaxies.lens.mass.einstein_radius)
 
 """
 We can use this list of galaxies to create the maximum log likelihood `Tracer`, which is the property of the result 
-we've used up to now!
+we've used up to now! The external shear of this model is not part of a galaxy. It is in `instance.fields`, so we pass
+this to the `Tracer` too.
 
 Using this tracer is expanded upon in the `tracer.py` results tutorial.
 
 (If we had the `Imaging` available we could easily use this to create the maximum log likelihood `FitImaging`).
 """
-max_lh_tracer = al.Tracer(galaxies=instance.galaxies)
+max_lh_tracer = al.Tracer(galaxies=instance.galaxies, fields=instance.fields)
 
 print(max_lh_tracer)
 print(mask.derive_grid.all_false)
