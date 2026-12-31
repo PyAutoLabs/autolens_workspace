@@ -99,7 +99,7 @@ the precision of the converged multiple images. The grid below matches the simul
 same region of sky used to generate the data.
 
 Strong lens mass models have a "central image" which is nearly always significantly demagnified and not observed.
-Setting `magnification_threshold=0.1` discards this image so it does not contaminate the fit.
+Setting `magnification_threshold=0.5` discards this image so it does not contaminate the fit.
 """
 grid = al.Grid2D.uniform(
     shape_native=(200, 200),
@@ -108,8 +108,8 @@ grid = al.Grid2D.uniform(
 
 solver = al.PointSolver.for_grid(
     grid=grid,
-    pixel_scale_precision=0.001,
-    magnification_threshold=0.1,
+    pixel_scale_precision=1e-5,
+    magnification_threshold=0.5,
 )
 
 """

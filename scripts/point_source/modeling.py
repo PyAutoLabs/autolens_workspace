@@ -145,16 +145,18 @@ that the multiple images can be determine with sub-pixel precision.
 The `PointSolver` requires a starting grid of (y,x) coordinates in the image-plane which defines the first set
 of triangles that are ray-traced to the source-plane. It also requires that a `pixel_scale_precision` is input, 
 which is the resolution up to which the multiple images are computed. The lower the `pixel_scale_precision`, the
-longer the calculation, with the value of 0.001 below balancing efficiency with precision.
+longer the calculation. The value of 1e-5 below is much finer than the noise on the positions, so the log likelihood
+changes smoothly with the lens model, at a modest extra cost.
 
 Strong lens mass models have a multiple image called the "central image". However, the image is nearly always 
 significantly demagnified, meaning that it is not observed and cannot constrain the lens model. As this image is a
 valid multiple image, the `PointSolver` will locate it irrespective of whether its so demagnified it is not observed.
-To ensure this does not occur, we set a `magnification_threshold=0.1`, which discards this image because its
-magnification will be well below this threshold.
+To ensure this does not occur, we set a `magnification_threshold=0.5`, which discards this image because its
+magnification will be well below this threshold. This also discards the faint images which can form beside a small
+galaxy near the lens, which the triangles can miss.
 
-If your dataset contains a central image that is observed you should reduce to include it in
-the analysis.
+If your dataset contains a central image that is observed, or any other image fainter than this, you should reduce the
+threshold to include it in the analysis.
 """
 grid = al.Grid2D.uniform(
     shape_native=(100, 100),
@@ -163,8 +165,8 @@ grid = al.Grid2D.uniform(
 
 solver = al.PointSolver.for_grid(
     grid=grid,
-    pixel_scale_precision=0.001,
-    magnification_threshold=0.1,
+    pixel_scale_precision=1e-5,
+    magnification_threshold=0.5,
 )
 
 """

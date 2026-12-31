@@ -172,7 +172,7 @@ actually move when the tier is removed. The second number is much larger than th
 solved position is not a linear function of the deflection field.
 """
 solver = al.PointSolver.for_grid(
-    grid=grid, pixel_scale_precision=0.001, magnification_threshold=0.1
+    grid=grid, pixel_scale_precision=1e-5, magnification_threshold=0.5
 )
 
 positions = solver.solve(tracer=tracer, source_plane_coordinate=source.point_0.centre)
