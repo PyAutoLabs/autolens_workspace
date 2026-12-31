@@ -108,7 +108,7 @@ point_grid = al.Grid2D.uniform(
 )
 
 solver = al.PointSolver.for_grid(
-    grid=point_grid, pixel_scale_precision=0.001, magnification_threshold=0.1
+    grid=point_grid, pixel_scale_precision=1e-5, magnification_threshold=0.5
 )
 
 # The tracer's `PointFlux` carries a free source centre, so the solved-centre default fit cannot
