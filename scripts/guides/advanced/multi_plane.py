@@ -573,6 +573,11 @@ The configuration below is the one from PyAutoLens#480: a main lens at z=0.5, a 
 is itself compact (it hosts the intermediate source), and a final source plane at z=2.0. We ask for the
 magnification at the **intermediate** plane, z=1.0, two ways.
 
+The image positions below, and the numbers quoted for this configuration, were computed with the Planck15 cosmology. The
+positions are very close to the ones where a ray passes through the centre of the compact deflector, so a small change of
+the scaling factors changes the magnifications a lot. We therefore input Planck15 for this configuration, and not
+Planck18 as in the rest of this guide.
+
 The wrong way is to build a tracer containing only the planes up to z=1.0 and ask for the magnification of that
 system. The right way is to keep the full three-plane tracer and select the plane with `plane_j=1`.
 """
@@ -596,8 +601,14 @@ intermediate_galaxy = al.Galaxy(
 
 far_source = al.Galaxy(redshift=2.0)
 
-tracer_480 = al.Tracer(galaxies=[lens_galaxy, intermediate_galaxy, far_source])
-tracer_480_truncated = al.Tracer(galaxies=[lens_galaxy, intermediate_galaxy])
+cosmology_480 = al.cosmo.Planck15()
+
+tracer_480 = al.Tracer(
+    galaxies=[lens_galaxy, intermediate_galaxy, far_source], cosmology=cosmology_480
+)
+tracer_480_truncated = al.Tracer(
+    galaxies=[lens_galaxy, intermediate_galaxy], cosmology=cosmology_480
+)
 
 positions_480 = [
     (0.89140625, 0.63102580),
@@ -637,10 +648,10 @@ $\\beta_{01} = 0.674$, because the deflections are normalized to z=2.0 and must 
 nearer plane. Truncate the system and z=1.0 *becomes* the final plane, so $\\beta_{01} = 1$ by construction: the
 same mass now deflects the same ray by 48% more.
 """
-beta_full = cosmology.scaling_factor_between_redshifts_from(
+beta_full = cosmology_480.scaling_factor_between_redshifts_from(
     redshift_0=0.5, redshift_1=1.0, redshift_final=2.0
 )
-beta_truncated = cosmology.scaling_factor_between_redshifts_from(
+beta_truncated = cosmology_480.scaling_factor_between_redshifts_from(
     redshift_0=0.5, redshift_1=1.0, redshift_final=1.0
 )
 

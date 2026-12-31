@@ -7,6 +7,7 @@ for specific scientific topics.The following example scripts illustrating lens m
 - `operated_light_profile`: Compact point-source emission (e.g. an AGN) fitted with operated light profiles, whose image-plane shape is specified directly.
 - `shapelets`: The source (or lens) is reconstructed using shapelet basis functions.
 - `potential_correction`: Gravitational imaging — pixelized corrections to the lensing potential reconstructed jointly with the source.
+- `primary_beam`: Including the primary beam of the antennas in a fit, so that the source's flux is not underestimated.
 - `subhalo`: Fitting lens models for dark matter subhalo detection and sensitivity mapping.
 
 # Notes
