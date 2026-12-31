@@ -262,13 +262,14 @@ Each antenna is less sensitive away from the direction it points. This sensitivi
 not included, the inferred source is too faint, in particular at high frequencies and for a lens which is not at the
 pointing centre.
 
-An image of the primary beam, on the same real-space grid as the mask, can be input to
+A 2D image of the primary beam, on the same real-space grid as the mask, can be input to
 `al.Interferometer(primary_beam=...)`, or loaded from a .fits file with
-`al.Interferometer.from_fits(primary_beam_path=...)`. Do not include it if your data already have the beam corrected.
+`al.Interferometer.from_fits(primary_beam_path=...)`. Do not include it if the visibilities themselves were already
+corrected for the beam. CASA's `pbcor` option corrects only the image, so the beam is still needed.
 
 **Links / Resources:**
 
-- `features/advanced/primary_beam/start_here.py`: simulate and fit a dataset with a primary beam.
+- `features/advanced/primary_beam/start_here.py`: simulate and fit a dataset with a primary beam, and export one from CASA.
 
 __Info (Optional)__
 

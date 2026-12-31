@@ -28,7 +28,9 @@ more at high frequencies, for lenses with a large Einstein radius and for lenses
 If the beam is not included in the fit, the lens model fits the apparent sky. The source is then too faint, and because
 the beam varies over the lensed images, the lens model can be biased too.
 
-Do not include the beam if your data already have it corrected, as the correction would then be applied twice.
+Do not include the beam if the visibilities themselves were already corrected for it, as the correction would then be
+applied twice. A primary beam corrected image from CASA (the `pbcor` option) does not mean this: CASA divides the image by
+the beam and does not change the visibilities, so the fit still needs the beam.
 """
 
 from autolens import jax_wrapper  # Sets JAX environment before other imports
@@ -177,9 +179,15 @@ aplt.subplot_fit_interferometer_dirty_images(fit=fit_without_beam)
 """
 __Loading From Fits__
 
-For real data, you may have an image of the primary beam, for example one exported by CASA. It must be on the same
-real-space grid as your mask, with the same shape and pixel scale. You load it with the visibilities, using
+For real data, you may have an image of the primary beam. It must be on the same real-space grid as your mask, with the
+same shape and pixel scale, and have a value at every unmasked pixel. You load it with the visibilities, using
 `primary_beam_path`.
+
+The .fits file must contain a 2D image. If you make the image with CASA's `tclean`, the beam is the output with the
+extension `.pb`. Export it with `dropdeg=True`, which removes the Stokes and frequency axes. A file which still has these
+axes cannot be loaded:
+
+    exportfits(imagename="my_image.pb", fitsimage="primary_beam.fits", dropdeg=True)
 
 Below, we write our dataset and beam to .fits files and load them again. The log likelihood of the fit is unchanged.
 """
