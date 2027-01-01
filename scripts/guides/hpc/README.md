@@ -375,7 +375,7 @@ shows the setup it chose, the number of workers and a run-time estimate. See
 `scripts/guides/advanced/auto_setup.py` for the details and how to override
 the choice.
 
-### JAX and thread pinning (optional)
+### JAX and thread pinning
 
 The CPU script also sets two environment variables that tell JAX to use the
 CPU backend, so it does not look for a GPU that was not allocated. With them
@@ -386,18 +386,24 @@ export JAX_PLATFORM_NAME=cpu
 export JAX_PLATFORMS=cpu
 ```
 
-Its thread-pinning block limits every linear-algebra library to the number
-of CPUs SLURM allocated, so array jobs sharing a node do not overload it.
-`setup="auto"` already limits numba and the linear-algebra libraries to the
-allocated cores, so this block is a safeguard rather than a requirement:
+Its thread-pinning block gives each linear-algebra library one thread. A
+search with several workers runs one process per allocated CPU, and each
+library would otherwise start its own threads in every one of them. With 8
+CPUs that is 64 threads or more, which can make a fit tens of times slower.
+`NPROC` is the number of CPUs JAX uses, which needs no other processes:
 
 ```
-THREADS=$SLURM_CPUS_PER_TASK
-export OPENBLAS_NUM_THREADS=$THREADS
-export MKL_NUM_THREADS=$THREADS
-export OMP_NUM_THREADS=$THREADS
+export OPENBLAS_NUM_THREADS=1
+export MKL_NUM_THREADS=1
+export OMP_NUM_THREADS=1
 ...
+export NPROC=$SLURM_CPUS_PER_TASK
 ```
+
+Do not set the first group to the number of CPUs: PyAutoFit respects the
+values you set, also in each worker. The block also keeps a job under a
+tight limit on processes (`ulimit -u`), because these libraries otherwise
+start all their threads as soon as Python imports them.
 
 ## Submitting Jobs: GPU
 

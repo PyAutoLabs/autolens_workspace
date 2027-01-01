@@ -29,17 +29,16 @@ source $PROJECT_PATH/activate.sh
 export JAX_PLATFORM_NAME=cpu
 export JAX_PLATFORMS=cpu
 
-# Optional: pin every linear algebra library to the CPUs SLURM allocated, so
-# array jobs sharing a node do not oversubscribe it. setup="auto" already limits
-# numba and the linear algebra libraries to the allocated cores, and
-# number_of_cores="auto" reads SLURM_CPUS_PER_TASK; these lines are a safeguard.
-THREADS=$SLURM_CPUS_PER_TASK
-export OPENBLAS_NUM_THREADS=$THREADS
-export MKL_NUM_THREADS=$THREADS
-export OMP_NUM_THREADS=$THREADS
-export VECLIB_MAXIMUM_THREADS=$THREADS
-export NUMEXPR_NUM_THREADS=$THREADS
-export NPROC=$THREADS
+# Give each linear algebra library one thread. A search with number_of_cores > 1
+# runs one process per allocated CPU, and each library would start its threads in
+# every one of them: 8 processes of 8 threads on 8 CPUs, which can make a fit tens
+# of times slower. NPROC is the number of CPUs JAX uses, which is one process.
+export OPENBLAS_NUM_THREADS=1
+export MKL_NUM_THREADS=1
+export OMP_NUM_THREADS=1
+export VECLIB_MAXIMUM_THREADS=1
+export NUMEXPR_NUM_THREADS=1
+export NPROC=$SLURM_CPUS_PER_TASK
 
 # -----------------------------------------------------------------------------
 # Dataset list

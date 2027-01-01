@@ -38,11 +38,17 @@ The automatic setup chooses how each likelihood is computed:
 - **Operator:** the dense mapping-matrix linear algebra, or a precomputed sparse operator for pixelized sources.
 - **Precision:** 64-bit (every designated setup is currently fp64).
 - **Transformer:** for interferometer data, the w-tilde or NUFFT route.
-- **Threads:** how many threads numba and JAX use.
+- **Threads:** how many threads numba, JAX and the linear algebra libraries (e.g. OpenBLAS) use.
 
 With `number_of_cores="auto"` the search also chooses how many likelihoods run in parallel. That is the number of
 detected CPU cores for a numba setup and 1 for a JAX setup (JAX parallelizes inside one process instead). When the
 analysis knows how much memory each likelihood needs, the number is capped so the workers fit in memory.
+
+Each of several workers is held to its share of the cores, one linear algebra thread when there is a worker for every
+core, because every worker starting a thread for every core can make a fit tens of times slower. A value you set
+yourself, e.g. `OPENBLAS_NUM_THREADS`, is respected, so set it to 1 or leave it unset. On a node with a tight limit on
+processes (`ulimit -u`), set `OPENBLAS_NUM_THREADS=1` before Python starts: the main process starts a thread for every
+core as it imports NumPy, as does a worker of Nautilus when it trains its neural network.
 
 The automatic setup never changes your model, your non-linear search or the resources you request from an HPC
 cluster. It decides how the likelihood is computed, never what is computed, so the result of a fit is the same
@@ -226,7 +232,9 @@ PYAUTO_SETUP=gpu python my_script.py
 ```
 
 `PYAUTO_SETUP=<setup_id>` replaces the setup every `setup="auto"` analysis chooses. `cpu` and `gpu` keep the
-automatic choice but tell it which hardware class to choose for.
+automatic choice but tell it which hardware class to choose for. `cpu` also sets `JAX_PLATFORMS=cpu` and, unless you
+have set them, the thread variables of numba and the linear algebra libraries to the detected cores. That suits one
+process, and the workers of a search are still held to their share.
 
 If you set `JAX_PLATFORMS=cpu`, JAX cannot see a GPU, so the automatic setup chooses the CPU row.
 
