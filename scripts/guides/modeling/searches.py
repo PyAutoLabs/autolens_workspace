@@ -187,6 +187,11 @@ sampling (`DynestyStatic` where the number of live point is fixed), dynamic samp
 of live points varies with the fit) and different approaches to point sampling (e.g. slice sampling, uniform sampling). 
 
 If you are familiar with nested sampling you can use all dynesty's different options by customizing the code below.
+
+Always pass `walks`, the number of steps of the random walk which proposes each new sample. **PyAutoFit** chooses its
+default for general problems, and it is 30 in recent versions. Lens models need fewer steps: 5 is enough, and a random
+walk of 30 steps costs several times more likelihood evaluations. The examples below use 10, which is a little more
+careful.
 """
 search = af.DynestyStatic(
     path_prefix=Path("searches"),
