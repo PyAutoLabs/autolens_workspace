@@ -134,7 +134,7 @@ source_galaxy = al.Galaxy(
     bulge=al.lp.SersicCore(
         centre=(0.0, 0.0),
         ell_comps=al.convert.ell_comps_from(axis_ratio=0.8, angle=60.0),
-        intensity=0.3,
+        intensity=10.0,
         effective_radius=1.0,
         sersic_index=2.5,
     ),
