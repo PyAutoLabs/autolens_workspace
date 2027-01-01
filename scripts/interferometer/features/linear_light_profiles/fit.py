@@ -155,8 +155,8 @@ source = al.Galaxy(
     bulge=al.lp_linear.SersicCore(
         centre=(0.0, 0.0),
         ell_comps=al.convert.ell_comps_from(axis_ratio=0.8, angle=60.0),
-        effective_radius=0.1,
-        sersic_index=1.0,
+        effective_radius=1.0,
+        sersic_index=2.5,
     ),
 )
 
@@ -204,9 +204,9 @@ A `Tracer` where all linear light profile objects are replaced with ordinary lig
 solved-for `intensity` values is also accessible from a fit.
 
 For example, the linear `SersicCore` of the source `bulge` component above has a solved-for `intensity` of
-~0.3.
+~10, the value which was used to simulate the dataset.
 
-The `tracer` created below instead has an ordinary `SersicCore` light profile with `intensity` ~0.3. The
+The `tracer` created below instead has an ordinary `SersicCore` light profile with `intensity` ~10. The
 benefit of this tracer is that it can be visualised (linear light profiles cannot be plotted by default
 because they do not have `intensity` values).
 """
