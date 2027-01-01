@@ -270,7 +270,7 @@ Identical configuration to `point_source/start_here.py`.
 grid = al.Grid2D.uniform(shape_native=(100, 100), pixel_scales=0.2)
 
 solver = al.PointSolver.for_grid(
-    grid=grid, pixel_scale_precision=1e-5, magnification_threshold=0.5
+    grid=grid, pixel_scale_precision=1e-5, magnification_threshold=0.1
 )
 
 """
