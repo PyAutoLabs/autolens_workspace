@@ -151,12 +151,16 @@ changes smoothly with the lens model, at a modest extra cost.
 Strong lens mass models have a multiple image called the "central image". However, the image is nearly always 
 significantly demagnified, meaning that it is not observed and cannot constrain the lens model. As this image is a
 valid multiple image, the `PointSolver` will locate it irrespective of whether its so demagnified it is not observed.
-To ensure this does not occur, we set a `magnification_threshold=0.5`, which discards this image because its
-magnification will be well below this threshold. This also discards the faint images which can form beside a small
-galaxy near the lens, which the triangles can miss.
+To ensure this does not occur, we set a `magnification_threshold=0.1`, which discards this image because its
+magnification will be well below this threshold.
 
-If your dataset contains a central image that is observed, or any other image fainter than this, you should reduce the
-threshold to include it in the analysis.
+If your dataset contains a central image that is observed, or any other image fainter than this, you must reduce the
+threshold to include it in the analysis. Otherwise the solver discards the image that explains your data, and the fit
+rejects the correct lens model.
+
+The spacing of the starting grid matters too. The fainter image of a double with a large flux ratio forms near the lens
+centre, where the 0.2" spacing below can miss it. If your data has one, use a spacing of 0.07" (with more pixels), which finds nearly all
+of them but makes each likelihood about five times slower.
 """
 grid = al.Grid2D.uniform(
     shape_native=(100, 100),
@@ -166,7 +170,7 @@ grid = al.Grid2D.uniform(
 solver = al.PointSolver.for_grid(
     grid=grid,
     pixel_scale_precision=1e-5,
-    magnification_threshold=0.5,
+    magnification_threshold=0.1,
 )
 
 """

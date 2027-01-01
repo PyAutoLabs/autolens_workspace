@@ -147,12 +147,16 @@ model, at a modest extra cost.
 
 Strong lens mass models often predict a "central image," a multiple image that is usually heavily demagnified and thus 
 not observed. Since the `PointSolver` finds all valid multiple images, it will locate this central image regardless of 
-its visibility. To avoid including this unobservable image, we set a `magnification_threshold=0.5`, which discards any 
-images with magnifications below this value. This also discards the faint images which can form beside a small galaxy 
-near the lens, which the triangles can miss.
+its visibility. To avoid including this unobservable image, we set a `magnification_threshold=0.1`, which discards any 
+images with magnifications below this value.
 
-If your dataset does include a central image, or any other image fainter than this, you should lower this threshold 
-accordingly to include it in your analysis.
+If your dataset does include a central image, or any other image fainter than this, you must lower this threshold 
+accordingly to include it in your analysis. Otherwise the solver discards the image that explains your data, and the fit
+rejects the correct lens model.
+
+The spacing of the initial grid matters too. The fainter image of a double with a large flux ratio forms near the lens 
+centre, where the 0.2" spacing used here can miss it. If your data has one, use a spacing of 0.07" (with more pixels), which finds nearly all
+of them but makes each likelihood about five times slower.
 
 We now compute the multiple image positions by creating a `PointSolver` object and passing it the tracer of our 
 strong lens system.
@@ -163,7 +167,7 @@ grid = al.Grid2D.uniform(
 )
 
 solver = al.PointSolver.for_grid(
-    grid=grid, pixel_scale_precision=1e-5, magnification_threshold=0.5
+    grid=grid, pixel_scale_precision=1e-5, magnification_threshold=0.1
 )
 
 """
@@ -262,7 +266,7 @@ value per position. In a real analysis the positions would come from your data r
 centroid fit to each multiple image in the calibrated image), but for this demo we reuse the solver's output
 so the script adapts to whatever number of multiple images the mass model produces.
 
-The demagnified central image is excluded by the solver's `magnification_threshold=0.5` setting, so it does not
+The demagnified central image is excluded by the solver's `magnification_threshold=0.1` setting, so it does not
 appear in the dataset either — standard practice in point-source modeling.
 
 The dataset's name `point_0` is an important label, as explained in more detail below.

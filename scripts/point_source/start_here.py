@@ -166,7 +166,7 @@ grid = al.Grid2D.uniform(
 )
 
 solver = al.PointSolver.for_grid(
-    grid=grid, pixel_scale_precision=1e-5, magnification_threshold=0.5
+    grid=grid, pixel_scale_precision=1e-5, magnification_threshold=0.1
 )
 
 """
