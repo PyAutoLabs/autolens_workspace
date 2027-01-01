@@ -146,9 +146,12 @@ function. Here you must pass `xp=jnp` explicitly, because nothing is threading i
 ```python
 @jax.jit
 def log_likelihood(instance):
-    tracer = al.Tracer(galaxies=instance.galaxies)
+    tracer = al.Tracer(galaxies=instance.galaxies, fields=instance.fields)
     return al.FitImaging(dataset=dataset, tracer=tracer, xp=jnp).log_likelihood
 ```
+
+`fields` holds the external shear, which most lens models in this workspace have. Leave it out and the fit silently
+ignores the shear. If your model has no `fields`, remove this argument.
 
 Omit `xp=jnp` and the fit falls back to NumPy internals, raising `TracerArrayConversionError` the moment JAX
 traces it. You do *not* need `register_tracer_classes` here — the tracer is built inside the jitted function
