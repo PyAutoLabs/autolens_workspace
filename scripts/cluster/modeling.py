@@ -38,6 +38,7 @@ __Contents__
 - **Run Times:** Profiling the expected run time of the model-fit.
 - **Output Folder Layout:** Description of the ``output`` folder structure.
 - **Result:** Overview of the results of the model-fit.
+- **Image-Plane Validation:** Check that the best-fit model reproduces every observed image.
 
 __Example__
 
@@ -729,6 +730,86 @@ The ``Samples`` are identical across results (the model is global), so a single 
 first result is enough.
 """
 aplt.corner_anesthetic(samples=result_list[0].samples)
+
+"""
+__Image-Plane Validation__
+
+The search used a source-plane chi-squared, which never solves the lens equation. A good likelihood therefore
+does not prove that the best-fit model produces the images we observed. We check this here, by solving the lens
+equation of the best-fit model for every source and comparing the images it predicts to the observed ones:
+
+ 1. ``source_plane_coordinate`` is the source centre which the fit solved for analytically.
+ 2. ``solver.solve_with_flag`` returns all images of that centre with ``|magnification|`` above 0.1, and a flag
+    which is ``True`` if the solver cannot be sure it found them all.
+ 3. Each observed image is paired to one model image, such that the total distance of all pairs is smallest
+    (``linear_sum_assignment``; see ``cluster/likelihood_function.py`` for a description of this pairing).
+ 4. An observed image is matched if its model image is within ``match_sigma`` times its positional noise.
+
+The ``CertifiedPointSolver`` does not lose images between its grid points. If the flag is ``False``, an unmatched
+observed image therefore tells you about the lens model, not about the solver. There are two cases, which the
+``|magnification|`` column (the model's value at the observed position) tells apart:
+
+ - Above 0.1: the model puts this image in the wrong place, or does not produce it at all.
+ - Below 0.1: the model makes the image so faint that ``magnification_threshold`` removes it.
+
+Model images with no observed counterpart are counted too. They are not always a problem, because the faint images
+of a real cluster are often undetected, but a bright one should be looked for in the data.
+
+The noise of this simulated dataset is 0.005" and the model can describe the cluster exactly, so 5 sigma is a fair
+test. Models of real clusters usually reproduce images only to a few tenths of an arc-second, far above the
+centroiding noise. For real data, replace the limit by the accuracy you need, e.g. 0.5".
+"""
+from scipy.optimize import linear_sum_assignment
+
+match_sigma = 5.0
+
+for dataset, result in zip(dataset_list, result_list):
+    tracer = result.max_log_likelihood_tracer
+    fit_positions = result.max_log_likelihood_fit.positions
+
+    model_positions, flag, _ = solver.solve_with_flag(
+        tracer=tracer,
+        source_plane_coordinate=fit_positions.source_plane_coordinate,
+        plane_redshift=dataset.redshift,
+    )
+
+    observed_positions = np.array(dataset.positions).reshape(-1, 2)
+    model_positions = np.array(model_positions).reshape(-1, 2)
+
+    # The solver returns an array of fixed size, whose unused rows are `inf`.
+
+    model_positions = model_positions[np.isfinite(model_positions).all(axis=1)]
+
+    magnifications = np.array(result.magnifications_at_positions)
+
+    # The distance between every observed image (rows) and every model image (columns).
+
+    distances = np.linalg.norm(
+        observed_positions[:, None, :] - model_positions[None, :, :], axis=2
+    )
+    model_index_of = dict(zip(*linear_sum_assignment(distances)))
+
+    print(f"\n{dataset.name} (redshift {dataset.redshift})")
+    print(f"Solver flag (True = images may be missing): {bool(flag)}")
+    print("observed (y, x)        distance to model image    |magnification|    matched")
+
+    total_matched = 0
+
+    for i, (y, x) in enumerate(observed_positions):
+        # An observed image has no pair if the model predicts fewer images than are observed.
+
+        distance = distances[i, model_index_of[i]] if i in model_index_of else np.inf
+        matched = distance < match_sigma * dataset.positions_noise_map[i]
+        total_matched += int(matched)
+
+        print(
+            f"({y:8.3f}, {x:8.3f})   {distance:17.4f}\"    {magnifications[i]:18.2f}    {matched}"
+        )
+
+    print(f"Observed images matched: {total_matched} of {len(observed_positions)}")
+    print(
+        f"Model images with no observed counterpart: {len(model_positions) - total_matched}"
+    )
 
 """
 This script gives a concise overview of the basic cluster modeling API for a small multi-plane cluster.

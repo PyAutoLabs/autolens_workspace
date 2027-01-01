@@ -174,7 +174,8 @@
       "Factor Graph",
       "Run Times",
       "Output Folder Layout",
-      "Result"
+      "Result",
+      "Image-Plane Validation"
     ],
     "cross_refs": [
       "/cluster/simulator.py",
