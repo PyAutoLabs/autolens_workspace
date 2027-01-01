@@ -45,10 +45,12 @@ detected CPU cores for a numba setup and 1 for a JAX setup (JAX parallelizes ins
 analysis knows how much memory each likelihood needs, the number is capped so the workers fit in memory.
 
 Each of several workers is held to its share of the cores, one linear algebra thread when there is a worker for every
-core, because every worker starting a thread for every core can make a fit tens of times slower. A value you set
-yourself, e.g. `OPENBLAS_NUM_THREADS`, is respected, so set it to 1 or leave it unset. On a node with a tight limit on
-processes (`ulimit -u`), set `OPENBLAS_NUM_THREADS=1` before Python starts: the main process starts a thread for every
-core as it imports NumPy, as does a worker of Nautilus when it trains its neural network.
+core, because every worker running a thread for every core can make a fit tens of times slower. Values you set
+yourself are used in every worker, so for a search with several workers leave them unset or set them to 1. Set
+`NUMBA_NUM_THREADS` together with the others (e.g. `OPENBLAS_NUM_THREADS`), because the automatic setup sets the
+threads of every library to its value. On a node with a tight limit on processes (`ulimit -u`), set them to 1 before
+Python starts: the main process otherwise starts a thread for every core as it imports NumPy, as does a worker of
+Nautilus when it trains its neural network.
 
 The automatic setup never changes your model, your non-linear search or the resources you request from an HPC
 cluster. It decides how the likelihood is computed, never what is computed, so the result of a fit is the same

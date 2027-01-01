@@ -386,13 +386,14 @@ export JAX_PLATFORM_NAME=cpu
 export JAX_PLATFORMS=cpu
 ```
 
-Its thread-pinning block gives each linear-algebra library one thread. A
-search with several workers runs one process per allocated CPU, and each
-library would otherwise start its own threads in every one of them. With 8
-CPUs that is 64 threads or more, which can make a fit tens of times slower.
-`NPROC` is the number of CPUs JAX uses, which needs no other processes:
+Its thread-pinning block uses one thread in each process. A fit which
+does not use JAX runs one process per allocated CPU. With 8 threads in each
+of 8 processes, 64 threads would share 8 CPUs, which can make a fit tens of
+times slower. A JAX fit is one process, and `NPROC` is the number of CPUs it
+uses:
 
 ```
+export NUMBA_NUM_THREADS=1
 export OPENBLAS_NUM_THREADS=1
 export MKL_NUM_THREADS=1
 export OMP_NUM_THREADS=1
@@ -400,10 +401,13 @@ export OMP_NUM_THREADS=1
 export NPROC=$SLURM_CPUS_PER_TASK
 ```
 
-Do not set the first group to the number of CPUs: PyAutoFit respects the
-values you set, also in each worker. The block also keeps a job under a
-tight limit on processes (`ulimit -u`), because these libraries otherwise
-start all their threads as soon as Python imports them.
+Do not set these to the number of CPUs (except `NPROC`), because the values
+you set are used in every process. Keep `NUMBA_NUM_THREADS`:
+`setup="auto"` sets the threads of every library to its value, or to the
+number of CPUs without it. The block also helps a job under a tight limit on
+processes (`ulimit -u`), because these libraries otherwise start a thread
+for every CPU as soon as Python imports them. If you run a fit without JAX
+in a single process, set `NUMBA_NUM_THREADS` to the number of CPUs instead.
 
 ## Submitting Jobs: GPU
 

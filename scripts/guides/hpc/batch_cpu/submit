@@ -29,10 +29,12 @@ source $PROJECT_PATH/activate.sh
 export JAX_PLATFORM_NAME=cpu
 export JAX_PLATFORMS=cpu
 
-# Give each linear algebra library one thread. A search with number_of_cores > 1
-# runs one process per allocated CPU, and each library would start its threads in
-# every one of them: 8 processes of 8 threads on 8 CPUs, which can make a fit tens
-# of times slower. NPROC is the number of CPUs JAX uses, which is one process.
+# Use one thread in each process. A fit which does not use JAX runs one process
+# per allocated CPU. With 8 threads in each of 8 processes, 64 threads would share
+# 8 CPUs, which can make a fit tens of times slower. setup="auto" sets the threads
+# of every library to NUMBA_NUM_THREADS, so the other lines need that one too.
+# A JAX fit is one process, and NPROC is the number of CPUs it uses.
+export NUMBA_NUM_THREADS=1
 export OPENBLAS_NUM_THREADS=1
 export MKL_NUM_THREADS=1
 export OMP_NUM_THREADS=1
