@@ -94,8 +94,13 @@ __Point Solver__
 
 We set up the `PointSolver`, which is used to compute the multiple images of the point source in the image-plane.
 
-There are no special settings or inputs for the fitting of time_delays, therefore the `PointSolver` is set up in the same way
-as in the `imaging/start_here.ipynb` notebook.
+The single-lens examples in `point_source` use the `CertifiedPointSolver`, which finds faint images more reliably but
+occasionally flags a lens model it cannot be sure about. A flagged model is not scored. Here three lenses are fitted
+together, and one flagged lens stops the whole model being scored. About 4% of the models drawn from the priors would be
+lost, compared to about 1% or less for a single lens in those examples, so this example uses the triangle `PointSolver`.
+
+If one of your lenses has an image close to the lens centre, which this 0.2" grid can miss, use a spacing of 0.07" (with
+more pixels).
 """
 grid = al.Grid2D.uniform(
     shape_native=(100, 100),

@@ -6,6 +6,11 @@ Point Solver: Limitations and Assumptions
 to the source plane, and repeatedly halving the triangles that contain the source. It is fast and works inside
 ``jax.jit``, but it is a numerical search, so it has limits.
 
+For fits to galaxy-scale and cluster lenses we recommend the ``CertifiedPointSolver``, which the ``point_source`` and
+``cluster`` modeling examples use. It returns every image above its magnification threshold, or raises a flag when it
+cannot be sure. Use ``PointSolver`` for what it does not support: mass at more than one redshift, other mass profiles,
+and running without JAX. ``PointSolver`` also remains the solver used by the simulators.
+
 This guide puts every known limit and assumption in one place, so you can check them for yourself. Each one is
 short, says whether it matters at the default settings, and shows how to test it, with a demo where that is cheap.
 
@@ -219,7 +224,9 @@ print(f"Oracle: {bright.sum()} images with |mu| > 0.1")
 - *At the defaults?* Yes. In the cluster sweep the production 1.0" grid missed 5 of 300 stress-test images (0.5"
   and 0.7" missed 2); every miss was one of a close, highly magnified pair. On the autolens_visualization cluster
   model, an image with ``mu = -0.89``, 0.39" from a member's core, is missed at every starting grid down to 0.3";
-  only 0.2" finds it. No single starting grid finds every image.
+  only 0.2" finds it. No single starting grid finds every image. Galaxy-scale lenses are affected too: with a 0.2" grid
+  the fainter image of a double was missed in 62 of 165 lenses where its magnification was 0.15 to 0.5. A 0.07" grid
+  missed 1, and the ``CertifiedPointSolver`` missed none.
 - *How to check:* run the oracle above on your best-fit model, or re-solve on a finer grid and compare image counts.
 - *Status:* the 1.0" grid was kept as the default on 2026-10-23, and a validation check is planned. Evidence:
   ``autolens_profiling/wiki/campaigns/cluster/image_plane/cluster_pointsolver.md``.
@@ -364,7 +371,8 @@ that matches no plane raises a ``ValueError``; leaving it as ``None`` means the 
 
 __Wrap Up__
 
-Before trusting the images of a model, especially a cluster:
+If the lens is supported, use the ``CertifiedPointSolver``. Otherwise, before trusting the images of a model,
+especially a cluster:
 
 - Is the grid larger than every image, and is the starting grid fine enough? Re-solve on a finer grid and compare.
 - Does the oracle find the same bright images?

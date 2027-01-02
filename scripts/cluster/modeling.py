@@ -220,8 +220,8 @@ cannot be sure it has found them all. It never misses an image silently.
 
 Clusters are where this matters. Grid-based image finders, including the triangle ``PointSolver``, lose
 images that fall between their grid points: images split off beside a cluster member, and close pairs
-straddling a critical curve, which are often the brightest images in the field. The triangle
-``PointSolver`` is still a good, cheap choice for galaxy-scale lenses.
+straddling a critical curve, which are often the brightest images in the field. The galaxy-scale examples
+in ``point_source`` use the same solver, because a coarse grid can also lose the faint image of a double.
 
 The grid only sets the field (here its full 100" x 100" extent); the solver chooses its own search
 resolution. Strong-lens mass models have a "central image" which is nearly always so demagnified it cannot

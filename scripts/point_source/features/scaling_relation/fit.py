@@ -145,9 +145,7 @@ __Point Solver__
 """
 grid = al.Grid2D.uniform(shape_native=(200, 200), pixel_scales=0.05)
 
-solver = al.PointSolver.for_grid(
-    grid=grid, pixel_scale_precision=1e-5, magnification_threshold=0.1
-)
+solver = al.CertifiedPointSolver.for_grid(grid=grid, magnification_threshold=0.1)
 
 positions = solver.solve(tracer=tracer, source_plane_coordinate=source.point_0.centre)
 
@@ -247,8 +245,8 @@ The ENV line declares the environment applied when this script runs in CI
 stripped from generated notebooks and markdown.
 
 This script asserts on solved image positions. Under SMALL_DATASETS the grid is
-capped to 15x15, at which resolution `PointSolver` returns 2 degenerate images
-instead of 4 and the measured shift collapses to 0 mas, tripping the assertion.
+capped to 15x15, which shrinks the field the solver searches, so it no longer contains
+all 4 images and the assertion is not meaningful.
 
 ENV: full_datasets
 """

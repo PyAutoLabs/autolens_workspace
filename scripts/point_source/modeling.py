@@ -10,7 +10,7 @@ __Contents__
 - **Not Using Light Profiles:** Users who are familiar with analysing imaging or interferometer data will be used to performing.
 - **Model:** Compose the lens model fitted to the data.
 - **Dataset:** Load and plot the strong lens dataset.
-- **Point Solver:** For point-source modeling we require a `PointSolver`, which determines the multiple-images of the.
+- **Point Solver:** For point-source modeling we require a solver, which determines the multiple images of the mass model.
 - **Model Composition:** Compose the lens model using the Model and Collection API.
 - **Name Pairing:** Every point-source dataset in the `PointDataset` has a name, which in this example was `point_0`.
 - **Coordinates:** Coordinate system assumptions for the model-fit.
@@ -135,43 +135,38 @@ aplt.plot_array(array=data, title="")
 """
 __Point Solver__
 
-For point-source modeling we require a `PointSolver`, which determines the multiple-images of the mass model for a 
+For point-source modeling we require a solver, which determines the multiple images of the mass model for a 
 point source at location (y,x) in the source plane. 
 
-It does this by ray tracing triangles from the image-plane to the source-plane and calculating if the 
-source-plane (y,x) centre is inside the triangle. The method gradually ray-traces smaller and smaller triangles so 
-that the multiple images can be determine with sub-pixel precision.
+We use the `CertifiedPointSolver`. It returns every image inside the field it searches whose magnification is above
+`magnification_threshold`. This includes the fainter image of a double with a large flux ratio, which forms near the
+lens centre and is easily missed by a coarse search.
 
-The `PointSolver` requires a starting grid of (y,x) coordinates in the image-plane which defines the first set
-of triangles that are ray-traced to the source-plane. It also requires that a `pixel_scale_precision` is input, 
-which is the resolution up to which the multiple images are computed. The lower the `pixel_scale_precision`, the
-longer the calculation. The value of 1e-5 below is much finer than the noise on the positions, so the log likelihood
-changes smoothly with the lens model, at a modest extra cost.
+The grid passed to `for_grid` only sets the field which is searched, here 20" x 20". The solver chooses its own
+resolution within it, so a finer grid does not make the images more accurate. The grid must be large enough to contain
+every image, because an image outside it is never found.
 
-Strong lens mass models have a multiple image called the "central image". However, the image is nearly always 
-significantly demagnified, meaning that it is not observed and cannot constrain the lens model. As this image is a
-valid multiple image, the `PointSolver` will locate it irrespective of whether its so demagnified it is not observed.
-To ensure this does not occur, we set a `magnification_threshold=0.1`, which discards this image because its
-magnification will be well below this threshold.
+Strong lens mass models often predict a "central image", which is usually heavily demagnified and therefore not
+observed. We set `magnification_threshold=0.1`, which discards images with magnifications below this value.
 
-If your dataset contains a central image that is observed, or any other image fainter than this, you must reduce the
-threshold to include it in the analysis. Otherwise the solver discards the image that explains your data, and the fit
-rejects the correct lens model.
+If your dataset does include a central image, or any other image fainter than this, you must lower the threshold to
+include it. Otherwise the solver discards the image that explains your data, and the fit rejects the correct lens model.
 
-The spacing of the starting grid matters too. The fainter image of a double with a large flux ratio forms near the lens
-centre, where the 0.2" spacing below can miss it. If your data has one, use a spacing of 0.07" (with more pixels), which finds nearly all
-of them but makes each likelihood about five times slower.
+On rare occasions the solver cannot be sure it has found every image, and it flags the lens model. During a model-fit a
+flagged model is solved again with more thorough settings. If it is still flagged its likelihood is not computed and
+the search draws another model. For models drawn from the priors used here, fewer than 1 in 100 are lost this way, and
+nearly all of them have extremely elliptical lens galaxies.
+
+The `CertifiedPointSolver` supports the mass profiles most point-source fits use, including the `Isothermal` and
+`ExternalShear`, with all of the mass at one redshift. It raises an error if it is given a lens it does not support, in
+which case use the triangle `PointSolver` described in `guides/point_solver/limitations.py`.
 """
 grid = al.Grid2D.uniform(
     shape_native=(100, 100),
     pixel_scales=0.2,  # <- The pixel-scale describes the conversion from pixel units to arc-seconds.
 )
 
-solver = al.PointSolver.for_grid(
-    grid=grid,
-    pixel_scale_precision=1e-5,
-    magnification_threshold=0.1,
-)
+solver = al.CertifiedPointSolver.for_grid(grid=grid, magnification_threshold=0.1)
 
 """
 __Model__
@@ -356,7 +351,7 @@ For point-source modeling, there are many different ways to define the likelihoo
 an `image-plane chi-squared` or `source-plane chi-squared`. This determines whether the multiple images of the point
 source are used to compute the likelihood in the source-plane or image-plane.
 
-We will use an "image-plane chi-squared", which uses the `PointSolver` to determine the multiple images of the point
+We will use an "image-plane chi-squared", which uses the solver to determine the multiple images of the point
 source in the image-plane for the given mass model and compares the positions of these model images to the observed
 images to compute the chi-squared and likelihood.
 
@@ -385,7 +380,7 @@ modes and the stricter, tunable over-prediction policies.
 
 For a "source-plane chi-squared", the likelihood is computed in the source-plane. The analysis just ray-traces
 the observed image positions back to the source-plane and defines a chi-squared metric there. This is orders of
-magnitude faster than the image-plane chi-squared (no iterative triangle solve). Both source-plane classes,
+magnitude faster than the image-plane chi-squared (the lens equation is not solved). Both source-plane classes,
 `al.FitPositionsSource` and `al.FitPositionsSourceSolved`, default to `weighting = "jacobian"`, which measures each
 traced image's distance from the source centre in the image-plane noise ellipse via the lensing Jacobian. This
 makes the source-plane fit far more accurate than its traditional reputation: the traditional scalar

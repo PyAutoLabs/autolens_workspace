@@ -2212,8 +2212,7 @@
       "Wrap Up"
     ],
     "cross_refs": [
-      "expectation_propagation.py",
-      "imaging/start_here.ipynb"
+      "expectation_propagation.py"
     ],
     "notebook": "notebooks/guides/modeling/advanced/graphical.ipynb",
     "path": "scripts/guides/modeling/advanced/graphical.py",
@@ -9891,7 +9890,7 @@
       "Point Solver",
       "Number of Solutions",
       "Solving the Lens Equation",
-      "Triangle Tracing",
+      "Finding The Images",
       "Dataset",
       "Name Pairing",
       "Fitting",
@@ -9908,6 +9907,7 @@
     ],
     "cross_refs": [
       "/guides/lens_calc.py",
+      "guides/point_solver/limitations.py",
       "guides/point_solver/pairing.py",
       "modeling.py",
       "point_source/features/fluxes.py",
@@ -9946,6 +9946,7 @@
     ],
     "cross_refs": [
       "/point_source/start_here.py",
+      "guides/point_solver/limitations.py",
       "guides/point_solver/pairing.py",
       "imaging/modeling.py",
       "point_source/fit.py",

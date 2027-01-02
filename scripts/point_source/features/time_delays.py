@@ -111,9 +111,9 @@ aplt.plot_array(array=data, title="")
 """
 __Point Solver__
 
-We set up the `PointSolver`, which is used to compute the multiple images of the point source in the image-plane.
+We set up the `CertifiedPointSolver`, which is used to compute the multiple images of the point source in the image-plane.
 
-There are no special settings or inputs for the fitting of time_delays, therefore the `PointSolver` is set up in the same way
+There are no special settings or inputs for the fitting of time_delays, therefore the solver is set up in the same way
 as in the `point_source/start_here.ipynb` notebook.
 """
 grid = al.Grid2D.uniform(
@@ -121,11 +121,7 @@ grid = al.Grid2D.uniform(
     pixel_scales=0.2,  # <- The pixel-scale describes the conversion from pixel units to arc-seconds.
 )
 
-solver = al.PointSolver.for_grid(
-    grid=grid,
-    pixel_scale_precision=1e-5,
-    magnification_threshold=0.1,
-)
+solver = al.CertifiedPointSolver.for_grid(grid=grid, magnification_threshold=0.1)
 
 """
 __Model__
