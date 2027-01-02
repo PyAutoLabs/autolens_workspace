@@ -304,7 +304,8 @@ derivation note "On the definitions of b0 and velocity dispersion in Lenstool / 
 PyAutoLens keeps ``sigma_LT`` as the ``dPIEMass`` parameter so fitted posteriors read like Lenstool
 results tables — but for physical interpretation (comparison with measured stellar kinematics) convert
 to ``sigma_0 = sqrt(3/2) * sigma``; quoting a measured dispersion directly as ``sigma`` overestimates
-the mass by 50%.
+the mass by 50%. To set a galaxy by its central dispersion, use ``dPIEMassSigma0`` or
+``dPIEMassSigma0Sph``: they take ``sigma_0`` directly, so there is nothing to convert (check (d) below).
 
 **Free vs fixed.** Identical structure to Model 1 (9 free): halo free ``ell_comps`` (2) + ``ra`` + ``b0``;
 individual galaxies free ``b0`` + ``rs``; members one free ``b0_ref``.
@@ -401,12 +402,14 @@ __Model 2 — Numerical Checks__
 
 Model 2 is Model 1 re-expressed, so it must reproduce Model 1's physics once the redshifts are
 supplied. We relate the two with the distance factor ``K`` (redshifts + cosmology used *only* for the
-comparison, never inside the b0 model), and check three things:
+comparison, never inside the b0 model), and check four things:
 
  (a) the Faber-Jackson relation is consistent — a member's ``b0`` from the ``b0``-relation equals
      ``K (sigma/c)^2`` with ``sigma`` from the ``sigma``-relation (the exponent doubling is exact);
  (b) the deflections are identical, profile-for-profile;
- (c) a fitted ``b0_ref`` converts back to the Model 1 ``sigma_ref`` exactly.
+ (c) a fitted ``b0_ref`` converts back to the Model 1 ``sigma_ref`` exactly;
+ (d) ``dPIEMassSigma0``, built from a central dispersion ``sigma_0``, is the ``dPIEMass`` whose
+     ``sigma`` is ``sqrt(2/3) * sigma_0``.
 """
 C_KM_S = 299792.458
 cosmology = al.cosmo.Planck18()  # the default, which dPIEMass uses too
@@ -474,6 +477,27 @@ print(
     f"(c) b0_ref = {b0_ref_value:.5f} arcsec  ->  sigma_ref = {sigma_ref_recovered:.2f} km/s  (input {sigma_ref_value})"
 )
 assert np.isclose(sigma_ref_recovered, sigma_ref_value, rtol=1e-9)
+
+# (d) A galaxy built from its central dispersion sigma_0 (km/s), e.g. a measured one.
+sigma_0 = 300.0
+mass_sigma_0 = al.mp.dPIEMassSigma0(
+    sigma_0=sigma_0, redshift_object=redshift_lens, redshift_source=redshift_source
+)
+mass_sigma_lt = al.mp.dPIEMass(
+    sigma=np.sqrt(2.0 / 3.0) * sigma_0,
+    redshift_object=redshift_lens,
+    redshift_source=redshift_source,
+)
+worst_sigma_0 = np.max(
+    np.abs(
+        np.asarray(mass_sigma_0.deflections_yx_2d_from(grid=grid))
+        - np.asarray(mass_sigma_lt.deflections_yx_2d_from(grid=grid))
+    )
+)
+print(
+    f"(d) sigma_0 = {sigma_0} km/s is sigma = {mass_sigma_lt.sigma:.2f} km/s:  max diff = {worst_sigma_0:.2e}"
+)
+assert worst_sigma_0 < 1e-12
 print("Model 2 checks passed.")
 
 
