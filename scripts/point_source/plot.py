@@ -84,7 +84,7 @@ aplt.subplot_point_dataset(dataset=dataset)
 __Fit__
 
 To fit the positions we compose a tracer whose mass model and point source match the true simulated
-values, and a `PointSolver` which solves the lens equation to find where the point source's multiple
+values, and a `CertifiedPointSolver` which solves the lens equation to find where the point source's multiple
 images appear.
 """
 lens_galaxy = al.Galaxy(
@@ -107,8 +107,8 @@ point_grid = al.Grid2D.uniform(
     pixel_scales=0.2,
 )
 
-solver = al.PointSolver.for_grid(
-    grid=point_grid, pixel_scale_precision=1e-5, magnification_threshold=0.1
+solver = al.CertifiedPointSolver.for_grid(
+    grid=point_grid, magnification_threshold=0.1
 )
 
 # The tracer's `PointFlux` carries a free source centre, so the solved-centre default fit cannot

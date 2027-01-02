@@ -108,8 +108,8 @@ aplt.plot_array(array=data, title="Accompanying Imaging (companions visible)")
 """
 __Point Solver__
 
-Determines the multiple images of the mass model by ray tracing progressively smaller triangles from the image plane to
-the source plane. A full description is in `point_source/modeling.py`.
+The `CertifiedPointSolver` determines the multiple images of the mass model. A full description is in
+`point_source/modeling.py`.
 
 No special settings are needed for a scaling tier: the solver operates on whatever tracer the analysis builds, and the
 tier's galaxies are simply more galaxies in it.
@@ -119,11 +119,7 @@ grid = al.Grid2D.uniform(
     pixel_scales=0.2,
 )
 
-solver = al.PointSolver.for_grid(
-    grid=grid,
-    pixel_scale_precision=1e-5,
-    magnification_threshold=0.1,
-)
+solver = al.CertifiedPointSolver.for_grid(grid=grid, magnification_threshold=0.1)
 
 """
 __Centres__

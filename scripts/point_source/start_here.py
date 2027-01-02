@@ -32,7 +32,7 @@ __Contents__
 - **Google Colab Setup:** The introduction `start_here` examples are available on Google Colab, which allows you to run them.
 - **Imports:** Import the required Python libraries.
 - **Dataset:** Load and plot the strong lens dataset.
-- **Point Solver:** For point-source modeling we require a `PointSolver`, which determines the multiple-images of the.
+- **Point Solver:** For point-source modeling we require a solver, which determines the multiple images of the mass model.
 - **Model:** Compose the lens model fitted to the data.
 - **Name Pairing:** The `PointDataset` above had a name, `point_0`.
 - **Model Fit:** Perform the model-fit using the search and analysis.
@@ -51,8 +51,8 @@ with `autolens` itself), so `AnalysisPoint` needs no JAX option; the
 search driver wraps the likelihood in `jax.vmap(jax.jit(...))`.
 
 For the broader JAX principles see `autolens_workspace/start_here.py`
-`__JAX__`. For the most user-impactful piece — the `PointSolver(use_jax=True)`
-+ `@jax.jit` pattern for fast forward solving — see the `__JAX Variant__`
+`__JAX__`. For fast forward solving in simulations — the triangle `PointSolver(use_jax=True)`
++ `@jax.jit` pattern — see the `__JAX Variant__`
 at the end of `scripts/point_source/simulator.py`. Point-source solving
 is the rare case where the `@jax.jit` wrap really pays off (the
 triangle-refinement loop dominates simulation runtime); the variant
@@ -148,26 +148,21 @@ covered in the `multi_dataset/features/imaging_and_point_source` example.
 
 __Point Solver__
 
-For point-source modeling we require a `PointSolver`, which determines the multiple-images of the mass model for a 
-point source at location (y,x) in the source plane. 
+For point-source modeling we require a solver, which determines the multiple images of the mass model for a
+point source at location (y,x) in the source plane.
 
-It does this by ray tracing triangles from the image-plane to the source-plane and calculating if the 
-source-plane (y,x) centre is inside the triangle. The method gradually ray-traces smaller and smaller triangles so 
-that the multiple images can be determine with sub-pixel precision.
+We use the `CertifiedPointSolver`. It returns every multiple image inside the field of the grid below whose
+magnification is above `magnification_threshold`, or tells the model-fit when it cannot be sure it has found them all.
+This matters because a fit which loses an observed image can reject the correct lens model.
 
-The solver has various settings which are set below to ensure for lens modeling the multiple images are computed
-accurately, precisely and efficiently. These are described elsewhere in the workspace documentation.
-
-The triangle ray-tracing method is fully compatible wit JAX and is significantly accelerated on the GPU.
+The solver's settings are described in `point_source/modeling.py`. It uses JAX, like the rest of the model-fit.
 """
 grid = al.Grid2D.uniform(
     shape_native=(100, 100),
     pixel_scales=0.2,  # <- The pixel-scale describes the conversion from pixel units to arc-seconds.
 )
 
-solver = al.PointSolver.for_grid(
-    grid=grid, pixel_scale_precision=1e-5, magnification_threshold=0.1
-)
+solver = al.CertifiedPointSolver.for_grid(grid=grid, magnification_threshold=0.1)
 
 """
 __Model__
@@ -530,7 +525,7 @@ __Simulator__
 
 We now compute:
 
- - The point source positions, reusing the `PointSolver` above.
+ - The point source positions, reusing the `CertifiedPointSolver` above.
  - The RMS noise map of the positions, set to the centroid precision of PSF fitting on HST imaging
    (~5 mas) — *not* the imaging pixel scale, which is the detector's sampling rather than its
    centroiding precision.

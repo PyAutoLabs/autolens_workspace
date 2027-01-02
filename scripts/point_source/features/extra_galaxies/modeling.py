@@ -132,9 +132,8 @@ aplt.plot_array(array=data, title="Accompanying Imaging (Extra Galaxies Visible)
 """
 __Point Solver__
 
-Set up the `PointSolver` which determines the multiple images of the mass model for a point source at a
-given (y,x) position in the source plane, by ray tracing progressively smaller triangles from the image-plane to
-the source-plane. A full description of the solver and its settings is given in `point_source/modeling.py`.
+Set up the `CertifiedPointSolver` which determines the multiple images of the mass model for a point source at a
+given (y,x) position in the source plane. A full description of the solver and its settings is given in `point_source/modeling.py`.
 
 There are no special solver settings required for extra galaxies. The solver operates on whatever tracer the
 analysis builds from the model, and the extra galaxies are simply additional galaxies in that tracer.
@@ -144,11 +143,7 @@ grid = al.Grid2D.uniform(
     pixel_scales=0.2,  # <- The pixel-scale describes the conversion from pixel units to arc-seconds.
 )
 
-solver = al.PointSolver.for_grid(
-    grid=grid,
-    pixel_scale_precision=1e-5,
-    magnification_threshold=0.1,
-)
+solver = al.CertifiedPointSolver.for_grid(grid=grid, magnification_threshold=0.1)
 
 """
 __Extra Galaxies Centres__
@@ -335,8 +330,8 @@ analysis = al.AnalysisPoint(
 __Run Time__
 
 Adding extra galaxies to a point-source model increases the likelihood evaluation time only slightly, because the
-extra work is computing two spherical isothermal deflection fields — trivial compared to the iterative triangle
-solve the `PointSolver` performs.
+extra work is computing two spherical isothermal deflection fields — trivial compared to solving the lens
+equation.
 
 The real cost is the two extra free parameters, which increase the dimensionality of parameter space and so the
 number of iterations Nautilus needs to converge. Expect a modest increase over the ~20 minute CPU / ~5 minute GPU

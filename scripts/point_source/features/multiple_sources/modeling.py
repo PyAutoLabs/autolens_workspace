@@ -94,6 +94,9 @@ For point-source modeling we require a `PointSolver`, which determines the multi
 a point source at location (y,x) in the source plane. It does this by ray tracing triangles from the image-plane
 to the source-plane and refining the multiple images to sub-pixel precision.
 
+The other `point_source` examples use the `CertifiedPointSolver`. It requires all of the mass to be at one redshift, and
+here the first source also lenses the second, so this example uses the triangle `PointSolver`.
+
 The solver requires a starting grid of (y,x) image-plane coordinates and a `pixel_scale_precision` controlling
 the precision of the converged multiple images. The grid below matches the simulator so the solver covers the
 same region of sky used to generate the data.

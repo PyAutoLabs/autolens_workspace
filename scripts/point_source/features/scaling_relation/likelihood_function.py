@@ -29,7 +29,7 @@ The chain from model to likelihood is:
   1. Each tier member's `einstein_radius` is set by the relation:
      `einstein_radius_j = einstein_radius_anchor * (L_j / L_anchor) ** 0.5`.
   2. The tracer's total deflection field gains each member's contribution — an ordinary sum, as in every other regime.
-  3. The `PointSolver` **solves the lens equation** on that field, returning image positions.
+  3. The `CertifiedPointSolver` **solves the lens equation** on that field, returning image positions.
   4. Those positions (and the fluxes from the magnifications) are compared with the observed ones.
 
 Step 3 is where point sources part company with everything else. A solved position is a non-linear function of the
@@ -171,9 +171,7 @@ Below, the mean magnitude of the tier's deflection contribution is compared with
 actually move when the tier is removed. The second number is much larger than the first would suggest, because a
 solved position is not a linear function of the deflection field.
 """
-solver = al.PointSolver.for_grid(
-    grid=grid, pixel_scale_precision=1e-5, magnification_threshold=0.1
-)
+solver = al.CertifiedPointSolver.for_grid(grid=grid, magnification_threshold=0.1)
 
 positions = solver.solve(tracer=tracer, source_plane_coordinate=source.point_0.centre)
 

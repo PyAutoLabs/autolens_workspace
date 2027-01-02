@@ -27,7 +27,7 @@ __Contents__
 - **Point Solver:** For a point source, our goal is to find the (y, x) coordinates in the image plane that map directly.
 - **Number of Solutions:** The number of solutions (e.g.
 - **Solving the Lens Equation:** In the literature, the process of finding the multiple images of a source in the image-plane is.
-- **Triangle Tracing:** Computing the multiple image positions of a point source is a non-linear problem.
+- **Finding The Images:** Computing the multiple image positions of a point source is a non-linear problem.
 - **Dataset:** Load and plot the strong lens dataset.
 - **Name Pairing:** The names of the point-source datasets have an even more important role, the names are used to pair.
 - **Fitting:** Fit the lens model to the dataset and inspect the results.
@@ -45,8 +45,8 @@ __Contents__
 __JAX__
 
 This guide walks through point-source fitting at a low level (no
-non-linear search) — the `FitPointDataset` and `PointSolver` objects work
-on either NumPy or JAX. For the standard search-driven modeling path
+non-linear search) — the `FitPointDataset` and solver objects work
+on either NumPy or JAX, except the `CertifiedPointSolver`, which always uses JAX. For the standard search-driven modeling path
 where `AnalysisPoint` chooses its compute setup and the JIT happens
 inside the search driver, see `start_here.py` / `modeling.py`. For the
 explicit `@jax.jit + PointSolver(use_jax=True)` pattern (useful for fast
@@ -131,34 +131,24 @@ tracer = al.Tracer(galaxies=[lens_galaxy, source_galaxy])
 __Point Solver__
 
 For a point source, our goal is to find the (y, x) coordinates in the image plane that map directly to the center of 
-the point source in the source plane—these are its "multiple images." This is achieved using a `PointSolver`, which 
-determines the multiple images of the mass model for a point source located at a given (y, x) position in the 
-source plane.
+the point source in the source plane—these are its "multiple images." This is achieved using a solver, which determines 
+the multiple images of the mass model for a point source located at a given (y, x) position in the source plane.
 
-The solver works by ray tracing triangles from the image plane back to the source plane and checking whether the 
-source-plane (y, x) center lies inside each triangle. It iteratively refines this process by ray tracing progressively 
-smaller triangles, allowing the multiple image positions to be determined with sub-pixel precision.
+We use the `CertifiedPointSolver`. It returns every image inside the field it searches whose magnification is above
+`magnification_threshold`, or raises a flag when it cannot be sure it has found them all. This includes the fainter 
+image of a double with a large flux ratio, which forms near the lens centre and is easily missed by a coarse search.
 
-The `PointSolver` requires an initial grid of (y, x) coordinates in the image plane, which defines the first set of 
-triangles to ray trace. It also needs a `pixel_scale_precision` parameter, specifying the resolution at which the 
-multiple images are computed. Smaller values increase precision but require longer computation times. The value 
-of 1e-5 used here is much finer than the noise on the positions, so the log likelihood changes smoothly with the lens
-model, at a modest extra cost.
+The grid passed to `for_grid` only sets the field which is searched, here 20" x 20". The solver chooses its own
+resolution within it, so a finer grid does not make the images more accurate. The grid must be large enough to contain
+every image, because an image outside it is never found.
 
-Strong lens mass models often predict a "central image," a multiple image that is usually heavily demagnified and thus 
-not observed. Since the `PointSolver` finds all valid multiple images, it will locate this central image regardless of 
-its visibility. To avoid including this unobservable image, we set a `magnification_threshold=0.1`, which discards any 
-images with magnifications below this value.
+Strong lens mass models often predict a "central image", which is usually heavily demagnified and therefore not
+observed. We set `magnification_threshold=0.1`, which discards images with magnifications below this value.
 
-If your dataset does include a central image, or any other image fainter than this, you must lower this threshold 
-accordingly to include it in your analysis. Otherwise the solver discards the image that explains your data, and the fit
-rejects the correct lens model.
+If your dataset does include a central image, or any other image fainter than this, you must lower the threshold to
+include it. Otherwise the solver discards the image that explains your data, and the fit rejects the correct lens model.
 
-The spacing of the initial grid matters too. The fainter image of a double with a large flux ratio forms near the lens 
-centre, where the 0.2" spacing used here can miss it. If your data has one, use a spacing of 0.07" (with more pixels), which finds nearly all
-of them but makes each likelihood about five times slower.
-
-We now compute the multiple image positions by creating a `PointSolver` object and passing it the tracer of our 
+We now compute the multiple image positions by creating a `CertifiedPointSolver` object and passing it the tracer of our 
 strong lens system.
 """
 grid = al.Grid2D.uniform(
@@ -166,9 +156,7 @@ grid = al.Grid2D.uniform(
     pixel_scales=0.2,  # <- The pixel-scale describes the conversion from pixel units to arc-seconds.
 )
 
-solver = al.PointSolver.for_grid(
-    grid=grid, pixel_scale_precision=1e-5, magnification_threshold=0.1
-)
+solver = al.CertifiedPointSolver.for_grid(grid=grid, magnification_threshold=0.1)
 
 """
 We now pass the tracer to the solver, to determine the image-plane multiple images for the source centre.
@@ -227,28 +215,27 @@ The lens equation is non-linear, as the deflection angle $\hat{\alpha}$ depends 
 It is therefore called solving the lens equation because we are trying to find the image-plane (y,x) coordinates $\theta$
 that satisfies the equation above for a given source-plane (y,x) coordinate $\beta$.
 
-__Triangle Tracing__
+__Finding The Images__
 
 Computing the multiple image positions of a point source is a non-linear problem. Given a source-plane (y,x) coordinate,
 there are multiple image-plane (y,x) coordinates that trace to that source-plane coordinate, and there is no simple
 analytic solution to determine these image-plane coordinates.
 
-The solver therefore uses a triangulation approach to find the multiple image positions. It first overlays a grid of
-triangles over the image-plane, and uses the mass model to trace these triangles to the source-plane. If a triangle
-contains the source-plane (y,x) coordinate, it is retained and its image-plane coordinates are assigned as a multiple
-image of the source.
+The solver therefore uses a triangulation approach to find the multiple image positions:
 
-We require the grid of triangles to be fine enough such that the source-plane (y,x) coordinate is contained within
-one of the triangles to a sufficient precision for our science case. This is controlled by the `pixel_scale_precision`
-input, which sets the target pixel scale of the grid. 
+ 1. It overlays a grid of triangles over the image-plane, with smaller triangles near the centre of each mass profile, 
+    and uses the mass model to trace these triangles to the source-plane.
+ 2. It keeps every triangle which could contain an image. Tracing only a triangle's corners is an approximation, so the 
+    solver works out how large the error could be and only discards a triangle if the source-plane (y,x) coordinate is 
+    further away than this.
+ 3. It divides the triangles it kept into smaller ones and repeats, until each can be checked to contain exactly one 
+    image, whose position is then refined to around rounding error using the mass model's derivatives.
 
-Triangles of iteratively finer resolution are created until this precision is met, therefore a lower value of
-`pixel_scale_precision` will lead to a more precise estimate of the multiple image positions at the expense of
-increased computational overhead.
+If any triangle is still unresolved at the end, the solver raises a flag rather than return an incomplete set of images.
 
-Here is a visualization of the triangulation approach:
-
-[CODE]
+PyAutoLens also has a `PointSolver`, which only keeps the triangles whose traced corners enclose the source. It supports every mass profile and lenses with multiple planes, which the
+`CertifiedPointSolver` does not, but it can miss images if its starting grid is too coarse. Its settings and limits are
+described in `guides/point_solver/limitations.py`.
 
 __Dataset__
 
@@ -367,7 +354,7 @@ For point-source modeling, there are many different ways to define the likelihoo
 an `image-plane chi-squared` or `source-plane chi-squared`. This determines whether the multiple images of the point
 source are used to compute the likelihood in the source-plane or image-plane.
 
-The default settings used above use the image-plane chi-squared, which uses the `PointSolver` to determine the 
+The default settings used above use the image-plane chi-squared, which uses the solver to determine the 
 multiple images of the point source in the image-plane for the given mass model and compares the positions of these 
 model images to the observed images to compute the chi-squared and likelihood.
 
@@ -715,12 +702,12 @@ __Shape Solver__
 
 All calculations above assumed the source was a point source with no size. 
 
-This was built into the point-solver, for example when we solved for the multiple images of the point source in the 
-image-plane, we ray-traced triangles to the source-plane and asked whether the source-plane (y,x) centre was within 
-the triangle.
+This was built into the solver, for example when we solved for the multiple images of the point source in the 
+image-plane, we searched for the image-plane coordinates which trace exactly to the source-plane (y,x) centre.
 
 There is functionality to include the size and shape of the source in the calculation, which uses the `ShapeSolver`
-class. This still traces triangles, but each iteration of the solver now computes the area of each image-plane triangle 
+class. This ray-traces triangles from the image-plane to the source-plane, dividing them into smaller triangles, and 
+each iteration of the solver computes the area of each image-plane triangle 
 that is within the source-plane shape. This means we can determine the area in the image-plane that maps within an 
 extended region of the source-plane shape.
 
