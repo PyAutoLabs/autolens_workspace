@@ -149,22 +149,23 @@ The following line activates the PyAutoLens virtual environment for this run:
 
     source $PROJECT_PATH/activate.sh
 
-The batch script also contains two optional blocks. These lines tell JAX to use the CPU backend, so it does not
+The batch script also contains two blocks of settings. These lines tell JAX to use the CPU backend, so it does not
 look for a GPU that was not allocated. With them set, `setup="auto"` also chooses the CPU setup:
 
     export JAX_PLATFORM_NAME=cpu
     export JAX_PLATFORMS=cpu
 
-These lines limit the linear algebra libraries to the allocated CPUs, so array jobs sharing a node do not
-oversubscribe it:
+These lines use one thread in each process. A fit which does not use JAX runs one process per allocated CPU, and
+with one thread per CPU in each of them it can be tens of times slower. A JAX fit is one process, and `NPROC` is the
+number of CPUs it uses:
 
-    THREADS=$SLURM_CPUS_PER_TASK
-    export OPENBLAS_NUM_THREADS=$THREADS
-    export MKL_NUM_THREADS=$THREADS
+    export NUMBA_NUM_THREADS=1
+    export OPENBLAS_NUM_THREADS=1
     ...
+    export NPROC=$SLURM_CPUS_PER_TASK
 
-`setup="auto"` already limits numba and the linear algebra libraries to the allocated cores, so the thread lines
-are a safeguard rather than a requirement.
+Keep `NUMBA_NUM_THREADS`: `setup="auto"` sets the threads of every library to its value, or to the number of CPUs
+without it.
 
 The dataset is selected using the array index:
 

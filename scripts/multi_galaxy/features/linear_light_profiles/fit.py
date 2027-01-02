@@ -211,17 +211,21 @@ __Comparison To Truth__
 Because every shape parameter above is set to its true value, the solve should recover the simulator's
 intensities — and it does, to within a fraction of a percent:
 
-    lens_0 solved intensity = 1.2010    (simulated: 1.2)
-    lens_1 solved intensity = 0.9978    (simulated: 1.0)
+    lens_0 solved intensity = 1.2020    (simulated: 1.2)
+    lens_1 solved intensity = 0.9994    (simulated: 1.0)
 
 That is worth dwelling on. The intensities were never sampled, never initialized, and never given a prior. They
 were computed in closed form from the data and the profile shapes, and they came back right. The residual error is
 the Poisson noise in the data plus the faint contaminant's flux, which was noise-scaled rather than modelled.
 
-The likelihood is `12399.8`, against `12583.4` for the simulator's own truth tracer loaded from `tracer.json` — a
-gap of ~180, which is the price of solving the source's intensity linearly rather than knowing it.
+The log likelihood is about `12450`, against about `12610` for the simulator's own truth tracer loaded from
+`tracer.json`. The gap is not the price of solving for the intensities: it is the light of the faint extra galaxy,
+which the truth tracer has and this fit leaves out. Its noise-scaled mask covers most of that light, not all. Without
+the extra galaxy the truth tracer gives about `12447`, slightly less than the fit, because the solver picks the
+intensities which fit this noise best.
 
-Note that these numbers are only reproducible at full resolution. If you are running under the smoke-test profile
+Note that the simulator draws new noise every time it runs, which changes a log likelihood by of order 100 and an
+intensity by a fraction of a percent. The numbers are also only reproducible at full resolution. If you are running under the smoke-test profile
 (`PYAUTO_SMALL_DATASETS=1`), the mask is capped to a handful of pixels and everything printed here will differ.
 """
 true_ratio = 1.2 / 1.0
@@ -250,8 +254,8 @@ This is the multi-galaxy point of the script, and it is worth running yourself. 
 `effective_radius` from `0.6` to `0.8` — one wrong parameter, on one galaxy — and re-run. Measured on the full
 resolution dataset:
 
-    effective_radius_0 = 0.6 (true):  LL = 12399.8   I_0 = 1.2010   I_1 = 0.9978   ratio = 1.204
-    effective_radius_0 = 0.8:         LL =    76.9   I_0 = 0.7646   I_1 = 0.9456   ratio = 0.809
+    effective_radius_0 = 0.6 (true):  LL = 12449.7   I_0 = 1.2020   I_1 = 0.9994   ratio = 1.203
+    effective_radius_0 = 0.8:         LL =   244.7   I_0 = 0.7655   I_1 = 0.9471   ratio = 0.808
 
 The likelihood collapse is unsurprising. The instructive part is the second intensity. `lens_1`'s shape was not
 touched, yet its solved intensity fell by 5.2% — the solver moved flux between the two galaxies, because their

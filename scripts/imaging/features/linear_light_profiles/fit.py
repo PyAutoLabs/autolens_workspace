@@ -196,9 +196,10 @@ print(
 A `Tracer` where all linear light profile objects are replaced with ordinary light profiles using the solved 
 for `intensity` values is also accessible from a fit.
 
-For example, the linear light profile `Sersic` of the `bulge` component above has a solved for `intensity` of ~0.75. 
+For example, the linear light profile `Sersic` of the `bulge` component above has a solved for `intensity` of ~2.0, and the
+`SersicCore` of the source one of ~4.0. These are the values which were used to simulate the dataset.
 
-The `tracer` created below instead has an ordinary light profile with an `intensity` of ~0.75.
+The `tracer` created below instead has ordinary light profiles with these values of `intensity`.
 
 The benefit of using a tracer with standard light profiles is it can be visualized (linear light profiles cannot 
 by default because they do not have `intensity` values).
