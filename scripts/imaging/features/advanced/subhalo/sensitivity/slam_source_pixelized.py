@@ -680,7 +680,8 @@ class SimulateImagingPixelized:
             galaxies=[
                 instance.galaxies.lens,
                 al.Galaxy(redshift=instance.galaxies.source.redshift),
-            ]
+            ],
+            fields=instance.fields,
         )
 
         self.output_info(

@@ -119,12 +119,16 @@ component was given in the model (e.g. `gaussian`, or `lens.mass` for a profile 
 __Dynesty__
 
 We set up the Dynesty non-linear search and perform the fit to get the samples we will plot below.
+
+The input `walks=5` is the number of random walk steps which propose each new sample, and is enough for a lens model
+(see `autolens_workspace/*/guides/modeling/searches`).
 """
 search = af.DynestyStatic(
     path_prefix=Path("plot"),
     name="searches",
     unique_tag=dataset_name,
-    n_live=100,
+    nlive=50,
+    walks=5,
 )
 
 result = search.fit(model=model, analysis=analysis)

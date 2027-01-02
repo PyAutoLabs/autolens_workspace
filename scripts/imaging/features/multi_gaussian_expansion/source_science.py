@@ -197,7 +197,10 @@ we compute the image of the light profile, and then sum the image.
 The units of the light profile `intensity` are the units of the data the light profile was fitted to. In this example
 we will assume everything is in electrons per second (`e- s^-1`), which is typical for Hubble Space Telescope imaging data.
 """
-print(f"Source Galaxy's Intensity {source_galaxy.bulge.intensity} e- s^-1")
+intensity_list = [
+    float(gaussian.intensity) for gaussian in tracer.galaxies[1].bulge.profile_list
+]
+print(f"Intensities of the Source Galaxy's Gaussians: {intensity_list} e- s^-1")
 
 """
 The total flux, in units of `e- s^-1` , is computed by summing the image of the light profile over all pixels.
